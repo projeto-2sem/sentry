@@ -209,7 +209,7 @@ a {
 .dashboard {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 2rem;
   width: 100%;
   min-height: 100vh;
   margin-left: 15%;
@@ -332,7 +332,7 @@ a {
 .panel {
   background-color: var(--panel-color);
   padding: 1.1rem 1.2rem;
-  border: 1px solid red;
+  /* border: 1px solid red; */
 }
 
 .panel_header {
@@ -458,6 +458,76 @@ a {
   justify-content: center;
   gap: 20%;
   
+}
+
+#graphics-wrapper{
+  display: flex;
+  width: 100%;
+  /* border: 1px solid pink; */
+  align-items: center;
+  justify-content: space-between;
+  height: 30rem;
+}
+
+.history_panel{
+  width: 50%;
+  height: 100%;
+}
+
+.component_panel{
+  width: 50%;
+  height: 100%;
+}
+
+.donut-wrapper{
+  width: 100%;
+  height: 100%;
+}
+
+.donut_chart{
+  width: 70%;
+  height: 70%;
+}
+
+.chart_canvas_wrapper{
+  width: 100%;
+  height: 100%;
+}
+
+#grafico_historico{
+  width: 100%;
+  height: 100%;
+  /* border: 1px solid orange; */
+}
+
+.legend-graph{
+  background-color: #111c30;
+  border-radius: 1rem;
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  border: 2px solid var(--third-color);
+  margin-bottom: 3rem;
+
+  .legend{
+    width: fit-content;
+    height: 50%;
+    display: flex;
+    align-items: center;
+    padding: 1rem 1rem;
+    justify-content: space-evenly;
+    background-color: var(--first-color);
+    border-radius: 1rem;
+    gap: 1rem;
+
+    .color{
+      width: 1rem;
+      height: 1rem;
+      background-color: red;
+    }
+
+  }
 }
 
 

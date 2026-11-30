@@ -7,11 +7,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="icon" href="../assets/imgs/logo_oficial.png" />
     <title>Sentry | Análise de alertas</title>
-    <!-- Mantenha aqui os imports de fontes e Bootstrap Icons que seu projeto já utiliza. -->
     <link rel="stylesheet" href="../css/financial-thinking.css">
 </head>
 
-<body>
+<body onload="listarServidoresEmpresa()">
     <div class="container">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar_top_wrapper">
@@ -67,6 +66,7 @@
         </aside>
 
         <main class="dashboard">
+
             <header class="page_header">
                 <div>
                     <h1>Análise de alertas por servidor</h1>
@@ -76,117 +76,119 @@
 
             <section class="filters" aria-label="Filtros da análise">
                 <label class="filter_group">
-                    <span>Servidor</span>
-                    <select id="select_servidor">
-                        <option value="srv-teste">SRV-TESTE</option>
-                    </select>
-                </label>
-
-                <label class="filter_group">
                     <span>Período</span>
-                    <select id="select_periodo">
-                        <option value="dia">Diário</option>
-                        <option value="semana">Semanal</option>
-                        <option value="mes" selected>Mensal</option>
-                        <option value="ano">Anual</option>
+                    <select onchange="" id="selectPeriodo">
+                        <option value="semanal">Semanal</option>
+                        <option value="mensal">Mensal</option>
+                        <option value="anual">Anual</option>
                     </select>
                 </label>
             </section>
 
             <section class="kpi_grid" aria-label="Resumo dos alertas">
                 <div class="kpi_card">
-                    <h2>Alertas totais</h2>
-                    <strong class="kpi_value">54</strong>
+                    <h2>Mediana de alertas</h2>
+                    <strong class="kpi_value" id="medianaKpi"></strong>
+                    <span class="kpi_caption">entre os grupos</span>
                 </div>
 
                 <div class="kpi_card">
                     <h2>Tendência</h2>
-                    <div class="kpi_inline">
-                        <i class="bi bi-graph-up-arrow trend_icon"></i>
-                        <strong class="kpi_value">0%</strong>
-                    </div>
+                    <strong class="kpi_value" id="tendenciaKpi"></strong>
                     <span class="kpi_caption">em relação ao período anterior</span>
                 </div>
 
                 <div class="kpi_card">
-                    <h2>Previsão da próxima leitura</h2>
-                    <strong class="kpi_value">~0</strong>
+                    <h2>Previsão do próximo período</h2>
+                    <strong class="kpi_value" id="previsaoKpi"></strong>
                     <span class="kpi_caption">alertas estimados</span>
                 </div>
 
                 <div class="kpi_card">
                     <h2>Componente crítico</h2>
-                    <strong class="kpi_component">CPU</strong>
-                    <span class="kpi_caption">maior quantidade de alertas críticos</span>
+                    <strong class="kpi_component" id="componenteKpi"></strong>
+                    <span class="kpi_caption">maior quantidade de alertas</span>
                 </div>
             </section>
-
-            <section class="panel history_panel">
-                <div class="panel_header">
-                    <div>
-                        <h2>Distribuição dos alertas no período</h2>
-
+            <section id="graphics-wrapper">
+                <section class="panel history_panel">
+                    <div class="legend-graph">
+                        <div class="legend">
+                            <div class="color" style="background-color: #2f81f7;"></div>
+                            <p>Total</p>
+                        </div>
+                        <div class="legend">
+                            <div class="color" style="background-color: #ef4444;"></div>
+                            <p>Crítico</p>
+                        </div>
+                        <div class="legend">
+                            <div class="color" style="background-color: #f59e0b;"></div>
+                            <p>Atenção</p>
+                        </div>
+                        <div class="legend">
+                            <div class="color" style="background-color: #fff;"></div>
+                            <p>Previsão</p>
+                        </div>
                     </div>
-                    <span class="panel_tag">Alertas por dia</span>
-                </div>
+                    <div class="panel_header">
+                        <div>
+                            <h2>Distribuição dos alertas no período</h2>
 
-                <!-- Área reservada para implementar o gráfico com Chart.js ou outra biblioteca. -->
-                <div class="chart_canvas_wrapper">
-                    <canvas id="grafico_historico"></canvas>
-                </div>
-
-
-            </section>
-
-            <section class="panel component_panel">
-                <div class="panel_header">
-                    <div>
-                        <h2>Distribuição dos alertas no período</h2>
-
+                        </div>
                     </div>
-                    <span class="panel_tag">Alertas por dia</span>
-                </div>
-                <div class="donut-wrapper donut-display">
-                    <div class="donut_chart">
-                        <canvas id="grafico_componentes"></canvas>
+                    <div class="chart_canvas_wrapper">
+                        <canvas id="grafico_historico"></canvas>
                     </div>
-                    <div class="donut-values">
-                        <span>
-                            <div class="legend"></div>
-                            <div class="infos">
-                                <p>CPU</p>
-                                <p>33.3%</p>
-                            </div>
-                        </span>
-                        <span>
-                            <div class="legend"></div>
-                            <div class="infos">
-                                <p>RAM</p>
-                                <p>33.3%</p>
-                            </div>
-                        </span>
-                        <span>
-                            <div class="legend"></div>
-                            <div class="infos">
-                                <p>DISCO</p>
-                                <p>33.3%</p>
-                            </div>
-                        </span>
+                </section>
+                <section class="panel component_panel">
+                    <div class="legend-graph">
+                        <div class="legend">
+                            <div class="color" style="background-color: #38d866;"></div>
+                            <p>CPU</p>
+                        </div>
+                        <div class="legend">
+                            <div class="color" style="background-color: #ae3c6f;"></div>
+                            <p>RAM</p>
+                        </div>
+                        <div class="legend">
+                            <div class="color" style="background-color: #e59438;"></div>
+                            <p>Disco</p>
+                        </div>
+                        <div class="legend">
+                            <div class="color" style="background-color: #58c1c7;"></div>
+                            <p>Pacote</p>
+                        </div>
                     </div>
-                </div>
+                    <div class="panel_header">
+                        <div>
+                            <h2>Distribuição dos alertas no período</h2>
+
+                        </div>
+                    </div>
+                    <div class="donut-wrapper donut-display">
+                        <div class="donut_chart">
+                            <canvas id="grafico_componentes"></canvas>
+                        </div>
+                    </div>
+                </section>
             </section>
         </main>
     </div>
 </body>
 
 </html>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="../js/funcoesAlertasServidor.js"></script>
 <script>
+
     const dataAtual = new Date()
     const dia = dataAtual.getDate()
     const mes = dataAtual.getMonth() + 1
     const ano = dataAtual.getFullYear()
     document.getElementById("date_now").innerHTML = dia + "/" + mes + "/" + ano;
+
+    let componenteMaisFalhas = "aaaaa";
 
 
     function move_aside() {
@@ -207,127 +209,213 @@
         }
     }
 
-    const ctxHistorico = document.getElementById("grafico_historico");
-
-
-    new Chart(ctxHistorico, {
-    type: 'bar',
-
-    data: {
-        labels: ['01/11', '02/11', '03/11', '04/11', '05/11', '06/11', '07/11'],
-
-        datasets: [
-            {
-                label: 'Críticos',
-                data: [12, 8, 15, 10, 18, 7, 11],
-                backgroundColor: '#EF4444',
-                stack: 'alertas',
-                barThickness: 30
-            },
-            {
-                label: 'Atenção',
-                data: [20, 15, 18, 25, 12, 22, 16],
-                backgroundColor: '#F59E0B',
-                stack: 'alertas',
-                barThickness: 30
-            },
-            {
-                label: 'Total de alertas',
-                data: [32, 23, 33, 35, 30, 29, 27],
-                type: 'line',
-                borderColor: '#2F81F7',
-                backgroundColor: '#2F81F7',
-                borderWidth: 2,
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                tension: 0
-            }
-        ]
-    },
-
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-
-        interaction: {
-            mode: 'index',
-            intersect: false
-        },
-
-        plugins: {
-            legend: {
-                position: 'top',
-                labels: {
-                    color: '#FFFFFF',
-                    usePointStyle: true,
-                    padding: 20
-                }
-            },
-
-            tooltip: {
-                backgroundColor: '#111C30',
-                titleColor: '#FFFFFF',
-                bodyColor: '#FFFFFF',
-                borderColor: '#2F81F7',
-                borderWidth: 1
-            }
-        },
-
-        scales: {
-            x: {
-                stacked: true,
-                ticks: {
-                    color: '#A0AEC0'
+    const grafico = new Chart(document.getElementById('grafico_historico'), {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Críticos',
+                    data: [],
+                    backgroundColor: '#EF4444',
+                    stack: 'alertas',
+                    maxBarThickness: 20
                 },
-                grid: {
-                    display: false
-                }
-            },
-
-            y: {
-                stacked: true,
-                beginAtZero: true,
-                ticks: {
-                    color: '#A0AEC0',
-                    precision: 0
+                {
+                    label: 'Atenção',
+                    data: [],
+                    backgroundColor: '#F59E0B',
+                    stack: 'alertas',
+                    maxBarThickness: 20
                 },
-                grid: {
-                    color: 'rgba(255,255,255,0.08)'
+                {
+                    label: 'Total',
+                    data: [],
+                    type: 'line',
+                    borderColor: '#2F81F7'
                 }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true, beginAtZero: true }
             }
         }
+    });
+
+    async function atualizarGrafico() {
+        const servidor = 1;
+        const periodo = document.getElementById('selectPeriodo').value;
+
+        if (!servidor || !periodo) return;
+
+        const resposta = await fetch(`/servidores/${servidor}/alertas?periodo=${periodo}`);
+        const dados = await resposta.json();
+
+        let datas = [];
+        let criticos = [];
+        let atencao = [];
+        let total = [];
+
+
+        for (let i = 0; i < dados.length; i++) {
+            let data = dados[i].data.split('T')[0];
+
+            if (!datas.includes(data)) {
+                datas.push(data);
+                criticos.push(0);
+                atencao.push(0);
+            }
+
+            let indice = datas.indexOf(data);
+
+            if (dados[i].tipo_alerta === 'critico') {
+                criticos[indice] += Number(dados[i].total);
+            } else {
+                atencao[indice] += Number(dados[i].total);
+            }
+        }
+
+
+        for (let i = 0; i < datas.length; i++) {
+            total.push(criticos[i] + atencao[i]);
+        }
+
+        let previsaoCritico = preverProximo(criticos);
+        let previsaoAtencao = preverProximo(atencao);
+        let previsaoTotal = previsaoCritico + previsaoAtencao;
+
+
+        let rotulos = [];
+        let corCritico = [];
+        let corAtencao = [];
+        let colunasCritico = [];
+        let colunasAtencao = [];
+        let linhaTotal = [];
+
+        for (let i = 0; i < datas.length; i++) {
+            rotulos.push(datas[i]);
+            corCritico.push('#ef4444');
+            corAtencao.push('#f59e0b');
+            colunasCritico.push(criticos[i]);
+            colunasAtencao.push(atencao[i]);
+            linhaTotal.push(total[i]);
+        }
+
+        rotulos.push('Previsão');
+        corCritico.push('rgba(239, 68, 68, 0.4)');
+        corAtencao.push('rgba(245, 158, 11, 0.4)');
+        colunasCritico.push(previsaoCritico);
+        colunasAtencao.push(previsaoAtencao);
+        linhaTotal.push(previsaoTotal); 
+        
+        grafico.data.labels = rotulos;
+
+        grafico.data.datasets[0].data = colunasCritico;
+        grafico.data.datasets[0].backgroundColor = corCritico;
+
+        grafico.data.datasets[1].data = colunasAtencao;
+        grafico.data.datasets[1].backgroundColor = corAtencao;
+
+        grafico.data.datasets[2].data = linhaTotal;
+
+        grafico.update();
+
+        
+        let mediana = calcularMediana(total);
+
+        let ultimo = total[total.length - 1];
+        let tendencia = 0;
+
+        if (ultimo > 0) {
+            tendencia = Math.round(((previsaoTotal - ultimo) / ultimo) * 100);
+        }
+
+        let sinal = "";
+        if (tendencia > 0) {
+            sinal = "+";
+        }
+
+        medianaKpi.innerHTML = mediana;
+        previsaoKpi.innerHTML = "~" + previsaoTotal;
+        tendenciaKpi.innerHTML = sinal + tendencia + "%";
     }
-});
 
+    document.getElementById('selectPeriodo').addEventListener('change', atualizarGrafico);
+    atualizarGrafico();
+
+    async function atualizarPizza() {
+        const periodo = document.getElementById('selectPeriodo').value;
+        const servidor = 1;
+
+        const resposta = await fetch(`/servidores/${servidor}/alertas-componentes?periodo=${periodo}`);
+        const dados = await resposta.json();
+
+        
+        let coresPorComponente = {
+            'CPU': '#38d866',
+            'RAM': '#ae3c6f',
+            'Disco': '#e59438',
+            'Pacotes': '#58c1c7'
+        };
+
+        let componentes = [];
+        let totais = [];
+        let cores = [];
+        let componenteMaisFalhas = "Nenhum";
+        let maior = 0;
+
+        for (let i = 0; i < dados.length; i++) {
+            let nome = dados[i].tipoComponente;
+            let qtd = Number(dados[i].totalAlertas);
+
+            componentes.push(nome);
+            totais.push(qtd);
+            cores.push(coresPorComponente[nome] || '#888888');
+
+            if (qtd > maior) {
+                maior = qtd;
+                componenteMaisFalhas = nome;
+            }
+        }
+
+        graficoComponentes.data.labels = componentes;
+        graficoComponentes.data.datasets[0].data = totais;
+        graficoComponentes.data.datasets[0].backgroundColor = cores;
+        graficoComponentes.update();
+
+        componenteKpi.innerHTML = componenteMaisFalhas;
+    }
+
+    document.getElementById('selectPeriodo').addEventListener('change', atualizarPizza);
+    atualizarPizza();
+
+
+    let graficoComponentes;
     const ctxComponentes = document.getElementById("grafico_componentes");
-
-    new Chart(ctxComponentes, {
+    graficoComponentes = new Chart(ctxComponentes, {
         type: "doughnut",
-
         data: {
-            labels: ["CPU", "RAM", "Disco"],
-
+            labels: [],
             datasets: [{
-                data: [24, 18, 12],
-
+                data: [],
                 backgroundColor: [
-                    "#2F81F7",
+                    "#38d866",
                     "#f06432",
-                    "#18b985"
+                    "#18b985",
+                    "#a371f7"
                 ],
-
                 borderWidth: 2,
                 borderColor: "#17191d",
                 hoverOffset: 5
             }]
         },
-
         options: {
             responsive: true,
             maintainAspectRatio: false,
-
             cutout: "68%",
-
             plugins: {
                 legend: {
                     display: false
@@ -335,4 +423,14 @@
             }
         }
     });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        atualizarGraficoPizza();
+    });
+
+    document.getElementById("selectPeriodo").addEventListener("change", () => {
+        atualizarGraficoPizza();
+    });
+
+    
 </script>

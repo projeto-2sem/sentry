@@ -28,5 +28,10 @@ router.post("/adicionar/:idEmpresa",auth, function(req, res){
     servidorController.adicionar(req, res);
 });
 
+router.get('/:idServidor/alertas', servidorController.buscarAlertasK);
+
+router.get('/:idServidor/alertas-componentes', function (req, res) {
+    servidorController.buscarAlertasPorComponente(req, res);
+});
 
 module.exports = router;
