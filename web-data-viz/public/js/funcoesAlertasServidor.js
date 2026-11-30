@@ -4,9 +4,9 @@ function preverProximo(lista) {
     if (n == 0) return 0;
     if (n == 1) return lista[0];
 
-    let somaP = 0
-    let somaV = 0 
-    let somaPxV = 0
+    let somaP = 0;
+    let somaV = 0;
+    let somaPxV = 0;
     let somaPxP = 0;
 
     for (let i = 0; i < n; i++) {
@@ -16,8 +16,8 @@ function preverProximo(lista) {
         somaPxP += i * i;
     }
 
-    let b = (n * somaPxV - somaP * somaY) / (n * somaPxP - somaP * somaX);
-    let a = (somaV - b * somaX) / n;
+    let b = (n * somaPxV - somaP * somaV) / (n * somaPxP - somaP * somaP);
+    let a = (somaV - b * somaP) / n;
 
     return Math.max(0, Math.round(a + b * n));
 }
@@ -32,4 +32,12 @@ function calcularMediana(lista) {
         return (ordenada[meio - 1] + ordenada[meio]) / 2;
     }
     return ordenada[meio];
+}
+
+function diaAtual(){
+    const dataAtual = new Date()
+    const dia = dataAtual.getDate()
+    const mes = dataAtual.getMonth() + 1
+    const ano = dataAtual.getFullYear()
+    return dia + "/" + mes + "/" + ano;
 }

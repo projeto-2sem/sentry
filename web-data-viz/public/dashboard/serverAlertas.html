@@ -77,7 +77,7 @@
             <section class="filters" aria-label="Filtros da análise">
                 <label class="filter_group">
                     <span>Período</span>
-                    <select onchange="" id="selectPeriodo">
+                    <select onchange="atualizarGrafico(), atualizarGraficoPizza()" id="selectPeriodo">
                         <option value="semanal">Semanal</option>
                         <option value="mensal">Mensal</option>
                         <option value="anual">Anual</option>
@@ -126,7 +126,7 @@
                             <p>Atenção</p>
                         </div>
                         <div class="legend">
-                            <div class="color" style="background-color: #fff;"></div>
+                            <div class="color" style="background-color: #ffffff3e;"></div>
                             <p>Previsão</p>
                         </div>
                     </div>
@@ -156,7 +156,7 @@
                         </div>
                         <div class="legend">
                             <div class="color" style="background-color: #58c1c7;"></div>
-                            <p>Pacote</p>
+                            <p>Rede</p>
                         </div>
                     </div>
                     <div class="panel_header">
@@ -182,14 +182,7 @@
 <script src="../js/funcoesAlertasServidor.js"></script>
 <script>
 
-    const dataAtual = new Date()
-    const dia = dataAtual.getDate()
-    const mes = dataAtual.getMonth() + 1
-    const ano = dataAtual.getFullYear()
-    document.getElementById("date_now").innerHTML = dia + "/" + mes + "/" + ano;
-
-    let componenteMaisFalhas = "aaaaa";
-
+    document.getElementById("date_now").innerHTML = diaAtual()
 
     function move_aside() {
         let move = document.getElementById("btn_move_aside");
@@ -209,41 +202,6 @@
         }
     }
 
-    const grafico = new Chart(document.getElementById('grafico_historico'), {
-        type: 'bar',
-        data: {
-            labels: [],
-            datasets: [
-                {
-                    label: 'Críticos',
-                    data: [],
-                    backgroundColor: '#EF4444',
-                    stack: 'alertas',
-                    maxBarThickness: 20
-                },
-                {
-                    label: 'Atenção',
-                    data: [],
-                    backgroundColor: '#F59E0B',
-                    stack: 'alertas',
-                    maxBarThickness: 20
-                },
-                {
-                    label: 'Total',
-                    data: [],
-                    type: 'line',
-                    borderColor: '#2F81F7'
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                x: { stacked: true },
-                y: { stacked: true, beginAtZero: true }
-            }
-        }
-    });
 
     async function atualizarGrafico() {
         const servidor = 1;
@@ -309,8 +267,8 @@
         corAtencao.push('rgba(245, 158, 11, 0.4)');
         colunasCritico.push(previsaoCritico);
         colunasAtencao.push(previsaoAtencao);
-        linhaTotal.push(previsaoTotal); 
-        
+        linhaTotal.push(previsaoTotal);
+
         grafico.data.labels = rotulos;
 
         grafico.data.datasets[0].data = colunasCritico;
@@ -323,7 +281,7 @@
 
         grafico.update();
 
-        
+
         let mediana = calcularMediana(total);
 
         let ultimo = total[total.length - 1];
@@ -343,8 +301,7 @@
         tendenciaKpi.innerHTML = sinal + tendencia + "%";
     }
 
-    document.getElementById('selectPeriodo').addEventListener('change', atualizarGrafico);
-    atualizarGrafico();
+
 
     async function atualizarPizza() {
         const periodo = document.getElementById('selectPeriodo').value;
@@ -353,12 +310,12 @@
         const resposta = await fetch(`/servidores/${servidor}/alertas-componentes?periodo=${periodo}`);
         const dados = await resposta.json();
 
-        
+
         let coresPorComponente = {
             'CPU': '#38d866',
             'RAM': '#ae3c6f',
             'Disco': '#e59438',
-            'Pacotes': '#58c1c7'
+            'Rede': '#58c1c7'
         };
 
         let componentes = [];
@@ -373,7 +330,7 @@
 
             componentes.push(nome);
             totais.push(qtd);
-            cores.push(coresPorComponente[nome] || '#888888');
+            cores.push(coresPorComponente[nome]);
 
             if (qtd > maior) {
                 maior = qtd;
@@ -389,9 +346,45 @@
         componenteKpi.innerHTML = componenteMaisFalhas;
     }
 
-    document.getElementById('selectPeriodo').addEventListener('change', atualizarPizza);
-    atualizarPizza();
+    // Gráfico de linha com barras
 
+    const grafico = new Chart(document.getElementById('grafico_historico'), {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Críticos',
+                    data: [],
+                    backgroundColor: '#EF4444',
+                    stack: 'alertas',
+                    maxBarThickness: 20
+                },
+                {
+                    label: 'Atenção',
+                    data: [],
+                    backgroundColor: '#F59E0B',
+                    stack: 'alertas',
+                    maxBarThickness: 20
+                },
+                {
+                    label: 'Total',
+                    data: [],
+                    type: 'line',
+                    borderColor: '#2F81F7'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true, beginAtZero: true }
+            }
+        }
+    });
+
+    // Gráfico de rosquinha dos componentes
 
     let graficoComponentes;
     const ctxComponentes = document.getElementById("grafico_componentes");
@@ -424,13 +417,20 @@
         }
     });
 
+    // Atualiza tudo quando carrega a página ou quando muda o filtro no select.
+
     document.addEventListener("DOMContentLoaded", () => {
-        atualizarGraficoPizza();
+        const selectPeriodo = document.getElementById("selectPeriodo");
+
+        function atualizarTudo() {
+            atualizarGrafico();
+            atualizarPizza();
+        }
+
+        selectPeriodo.addEventListener("change", atualizarTudo);
+
+        atualizarTudo();
     });
 
-    document.getElementById("selectPeriodo").addEventListener("change", () => {
-        atualizarGraficoPizza();
-    });
 
-    
 </script>
