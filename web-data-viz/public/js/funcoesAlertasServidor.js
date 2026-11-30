@@ -4,17 +4,20 @@ function preverProximo(lista) {
     if (n == 0) return 0;
     if (n == 1) return lista[0];
 
-    let somaX = 0, somaY = 0, somaXY = 0, somaXX = 0;
+    let somaP = 0
+    let somaV = 0 
+    let somaPxV = 0
+    let somaPxP = 0;
 
     for (let i = 0; i < n; i++) {
-        somaX += i;
-        somaY += lista[i];
-        somaXY += i * lista[i];
-        somaXX += i * i;
+        somaP += i;
+        somaV += lista[i];
+        somaPxV += i * lista[i];
+        somaPxP += i * i;
     }
 
-    let b = (n * somaXY - somaX * somaY) / (n * somaXX - somaX * somaX);
-    let a = (somaY - b * somaX) / n;
+    let b = (n * somaPxV - somaP * somaY) / (n * somaPxP - somaP * somaX);
+    let a = (somaV - b * somaX) / n;
 
     return Math.max(0, Math.round(a + b * n));
 }
