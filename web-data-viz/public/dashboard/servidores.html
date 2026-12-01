@@ -353,7 +353,8 @@
 
     <div class="card-componentes" id="card-componentes">
         <div class="componentes-content">
-            <span class="fechar-card" id="fechar-card" onclick="fecharCardComponentes('card-componentes')">&times;</span>
+            <span class="fechar-card" id="fechar-card"
+                onclick="fecharCardComponentes('card-componentes')">&times;</span>
             <h2>Mande email para outro funcionário</h2>
             <p class="card-subtitulo">
                 Preencha os dados abaixo.
@@ -841,26 +842,28 @@
                                     mac: srv.mac,
                                     data_criacao: srv.data_criacao || srv.dtCriacao || srv.dataCriacao,
                                     limites: srv.limites,
-                                    variacoes: srv.variacoes,
-                                    historico: srv.historico
+                                    variacoes: srv.variacoes
                                 };
                             });
 
                             console.log(servidoresData);
+                            let vetorId = [];
+                            for (let i = 0; i < servidoresData.length; i++) {
+                                vetorId[i] = servidoresData[i]["idServidor"];
+                            }
+                            console.log(vetorId);
+                            buscarS3(vetorId);
                         } else {
                             servidoresData = servidoresMockMVP;
                         }
-                        atualizarContadoresEExibir();
                     });
                 } else {
                     servidoresData = servidoresMockMVP;
-                    atualizarContadoresEExibir();
                 }
             })
             .catch(function (erro) {
                 console.warn("API offline, carregando fallback do MVP.");
                 servidoresData = servidoresMockMVP;
-                atualizarContadoresEExibir();
             });
     }
 
@@ -983,6 +986,38 @@
             return '#22c55e';
         }
     }
+
+    function obterHeadersAuth() {
+        const headers = {
+            "Content-Type": "application/json"
+        };
+        if (sessionStorage.TOKEN) {
+            headers.Authorization = `Bearer ${sessionStorage.TOKEN}`;
+        }
+        return headers;
+    }
+
+    function buscarS3(vetorId) {
+        fetch(`/servidores/bucarS3/${vetorId}`, {
+            method: "GET",
+            headers: obterHeadersAuth()
+        })
+            .then(res => res.json())
+            .then(data => {
+
+                if (data && data.length > 0) {
+                    servidoresData = servidoresData.map((servidor, index) => ({
+                        ...servidor,
+                        historico: data[index] || servidor.historico
+                    }));
+                }
+
+                console.log("Servidores atualizados:", servidoresData);
+                atualizarContadoresEExibir();
+            })
+            .catch(error => console.error("Erro ao carregar dados do S3:", error));
+    }
+
 
     function listarServidores(servidores) {
         const totalServidores = document.getElementById("totalServidores");
@@ -1143,43 +1178,6 @@
         const h = server.historico;
         const lims = server.limites;
 
-        const lineCanvas = document.getElementById(`line-chart-${id}`);
-        if (!lineCanvas) return;
-
-        const dadosPacoteLinha = h.perdaPacoteLinha || [0, 0, 0, 0, h.perdaPacoteVal || 0];
-
-        const ctxLine = lineCanvas.getContext('2d');
-        new Chart(ctxLine, {
-            type: 'line',
-            data: {
-                labels: h.horarios,
-                datasets: [
-
-                    { label: 'CPU (%)', data: h.cpu, borderColor: '#00F0FF', borderWidth: 2, fill: false, tension: 0.1 },
-                    { label: 'RAM (%)', data: h.ram, borderColor: '#D946EF', borderWidth: 2, fill: false, tension: 0.1 },
-                    { label: 'Disco (%)', data: h.disco, borderColor: '#10B981', borderWidth: 2, fill: false, tension: 0.1 },
-                    { label: 'Perda Pacote (%)', data: dadosPacoteLinha, borderColor: '#F97316', borderWidth: 2, fill: false, tension: 0.1 }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: true, labels: { color: '#fff' } },
-                    title: {
-                        display: true,
-                        text: 'Variação das Métricas',
-                        color: '#fff',
-                        font: { size: 15, family: 'Geist Mono, monospace', weight: 'bold' }
-                    }
-                },
-                scales: {
-                    x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
-                    y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
-                }
-            }
-        });
-
         function createGauge(canvasId, value, limComponente) {
             const canvas = document.getElementById(canvasId);
             if (!canvas) return;
@@ -1196,7 +1194,7 @@
                 },
                 options: {
                     rotation: -90,
-                    circumference: 180,
+                    circumference: 360,
                     cutout: '75%',
                     responsive: true,
                     maintainAspectRatio: false,

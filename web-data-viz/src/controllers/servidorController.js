@@ -7,7 +7,7 @@ function listar(req, res) {
         let promessas = servidores.map(servidor => {
             return servidorModel.listarMedicoesServidor(servidor.idServidor).then(medicoes => {
                 let limites = { atencao: { cpu: 70, ram: 40, disco: 60 }, critico: { cpu: 80, ram: 50, disco: 70 } };
-                
+
                 medicoes.forEach(m => {
                     if (m.tipoMetrica === 'cpu') {
                         limites.atencao.cpu = Number(m.limiteAtencao);
@@ -130,10 +130,54 @@ function adicionar(req, res) {
         });
 }
 
+async function buscarS3(req, res) {
+
+    const empresaId = req.user.empresaId;
+    const vetorId = req.params.vetorId.split(",").map(Number);
+
+    if (!empresaId || vetorId.length === 0 || vetorId.some(isNaN)) {
+        return res.status(400).json({
+            erro: "Parâmetros empresaId e vetorId são obrigatórios."
+        });
+    }
+
+    try {
+        const resultado = await servidorModel.buscarS3(empresaId, vetorId);
+
+        const historicos = resultado.map(leituras => {
+
+            return {
+                horarios: leituras.map(l => l.timestamp),
+                cpu_cores: leituras.map(l => Number(l.cpu_cores)),
+                cpu: leituras.map(l => Number(l.cpu_percent)),
+                cpu_threads: leituras.map(l => Number(l.cpu_threads)),
+                gpu_percent: leituras.map(l => Number(l.gpu_percent)),
+                disk_read_time: leituras.map(l => Number(l.disk_read_time)),
+                disk_total: leituras.map(l => Number(l.disk_total)),
+                disco: leituras.map(l => Number(l.disk_usage)),
+                disk_write_time: leituras.map(l => Number(l.disk_write_time)),
+                ram: leituras.map(l => Number(l.memory_percent)),
+                memory_total_gb: leituras.map(l => Number(l.memory_total_gb)),
+                swap_percent: leituras.map(l => Number(l.swap_percent)),
+                swap_total: leituras.map(l => Number(l.swap_total)),
+                perdaPacote: "1.5%",
+            };
+
+        });
+
+        res.status(200).json(historicos);
+
+    } catch (erro) {
+        console.log(erro);
+        res.status(500).json({ erro: "Erro ao buscar dados do S3" });
+    }
+}
+
 module.exports = {
     listar,
     deletar,
     editar,
     listarSO,
-    adicionar
+    adicionar,
+    buscarS3
 }

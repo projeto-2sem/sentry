@@ -1,4 +1,14 @@
 var database = require("../database/config")
+const { S3Client, ListObjectsV2Command, GetObjectCommand } = require("@aws-sdk/client-s3");
+
+const s3ClientInstance = new S3Client({
+    region: "us-east-1",
+    credentials: {
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        sessionToken: process.env.AWS_SESSION_TOKEN
+    }
+});
 
 function listar(idEmpresa) {
     var instrucao = `
@@ -77,11 +87,78 @@ function adicionar(idEmpresa, hostName, modelo, situacao, apelido, so) {
     return database.executar(instrucaoSql);
 }
 
+
+async function buscarS3(empresaId, vetorId) {
+    const bucketName = "amzn-s3-dashboard";
+    let todasLeituras = [];
+
+    for (let i = 0; i < vetorId.length; i++) {        
+        console.log("aqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq" + vetorId[i])
+    }
+
+    for (let i = 0; i < vetorId.length; i++) {
+        const prefixo = `gold/${empresaId}/${vetorId[i]}/`;
+        try {
+            const listCommand = new ListObjectsV2Command({
+                Bucket: bucketName,
+                Prefix: prefixo
+            });
+
+            const listResponse = await s3ClientInstance.send(listCommand);
+
+            console.log("Resposta completa do S3:", listResponse);
+            console.log(
+                "Arquivos encontrados:",
+                listResponse.Contents?.map(arquivo => arquivo.Key)
+            );
+
+            // Filtra apenas arquivos JSON e ordena do mais recente para o mais antigo
+            const arquivosOrdenados = (listResponse.Contents || [])
+                .filter(arquivo => arquivo.Key.endsWith(".json"))
+                .sort((a, b) => b.LastModified - a.LastModified);
+
+            // Pega no máximo os 10 arquivos mais recentes
+            const ultimosArquivos = arquivosOrdenados.slice(0, 1);
+
+            // Verifica se existe pelo menos um arquivo
+            if (ultimosArquivos.length === 0) {
+                throw new Error("Nenhum arquivo JSON encontrado no S3.");
+            }
+
+            // Busca o conteúdo de cada arquivo
+            const dados = await Promise.all(
+                ultimosArquivos.map(async (arquivo) => {
+                    const getCommand = new GetObjectCommand({
+                        Bucket: bucketName,
+                        Key: arquivo.Key
+                    });
+
+                    const response = await s3ClientInstance.send(getCommand);
+                    const conteudo = await response.Body.transformToString();
+
+                    return JSON.parse(conteudo);
+                })
+            );
+
+            todasLeituras.push(...dados);
+
+        } catch (error) {
+            console.error("Erro ao buscar dados do S3:", error);
+            throw error;
+        }
+    }
+
+    return todasLeituras;
+
+}
+
+
 module.exports = {
     listar,
     listarMedicoesServidor,
     deletar,
     editar,
     listarSO,
-    adicionar
+    adicionar,
+    buscarS3
 };
