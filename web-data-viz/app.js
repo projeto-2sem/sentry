@@ -21,10 +21,12 @@ var servidoresRouter = require("./src/routes/servidores");
 var empresaRouter = require("./src/routes/empresa");
 var emailRouter = require("./src/routes/email");
 var contatoRoutes = require("./src/routes/contato");
+var dashboardRouter = require("./src/routes/dashboard");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
+app.use("/dashboard", dashboardRouter);
 
 app.use(cors());
 
