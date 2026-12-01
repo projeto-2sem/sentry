@@ -53,14 +53,13 @@ function listar(req, res) {
                     servidor.historico = {
                         horarios: ['22:15', '22:30', '22:45', '23:00', '23:30'],
                         cpu: [10.5, 11.2, 12.0, 12.8, 16.7],
+                        situacaoCpu: 0,
                         ram: [41.2, 41.5, 41.9, 42.1, 42.9],
-                        disco: [94.8, 94.7, 94.6, 94.6, 94.5],
+                        situacaoRam: 0,
+                        disco: [94.8, 94.7, 94.6, 94.6, 10.5],
+                        situacaoDisco: 0,
                         perdaPacote: "0.1%",
-                        processos: [
-                            { nome: "svchost.exe", cpu: 28.8 },
-                            { nome: "System", cpu: 6.9 },
-                            { nome: "lsass.exe", cpu: 3.5 }
-                        ]
+                        situacaoPacote: 0
                     };
                 }
 
@@ -181,6 +180,62 @@ function buscarAlertasPorComponente(req, res) {
         });
 }
 
+const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
+
+const credentialsConfig = {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+};
+
+if (process.env.AWS_SESSION_TOKEN && process.env.AWS_SESSION_TOKEN.trim() !== "") {
+    credentialsConfig.sessionToken = process.env.AWS_SESSION_TOKEN.trim();
+}
+
+const s3Client = new S3Client({
+    region: process.env.BUCKET_REGION || "us-east-1",
+    credentials: credentialsConfig
+});
+
+async function streamParaTexto(stream) {
+    const chunks = [];
+    for await (const chunk of stream) {
+        chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+    }
+    return Buffer.concat(chunks).toString("utf-8");
+}
+
+async function buscarPredicaoBucket(req, res) {
+    try {
+        const { idEmpresa, idServidor } = req.params;
+        const key = `ouro/${idEmpresa}/${idServidor}/dados.json`;
+
+        const comando = new GetObjectCommand({
+            Bucket: process.env.BUCKET_NAME,
+            Key: key
+        });
+
+        const respostaS3 = await s3Client.send(comando);
+        const conteudoTexto = await streamParaTexto(respostaS3.Body);
+        const dadosJson = JSON.parse(conteudoTexto);
+
+        const basePredicao = dadosJson.dashboard_predicao || dadosJson;
+        const payload = basePredicao[idServidor] || basePredicao;
+
+        return res.status(200).json(payload);
+    } catch (erro) {
+        console.error("Erro ao buscar predição no bucket:", erro);
+        return res.status(500).json({
+            mensagem: "Erro ao consultar dados no bucket",
+            detalhe: erro.message
+        });
+    }
+}
+
+
+
+
+
+
 module.exports = {
     listar,
     deletar,
@@ -189,5 +244,6 @@ module.exports = {
     adicionar,
     buscarAlertasK,
     listarServidoresEmpresa,
-    buscarAlertasPorComponente
+    buscarAlertasPorComponente,
+    buscarPredicaoBucket
 }
