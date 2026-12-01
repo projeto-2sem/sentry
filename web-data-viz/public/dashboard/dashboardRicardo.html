@@ -177,7 +177,7 @@
 <script>
     document.getElementById("nome_usuario").innerText = sessionStorage.NOME_USUARIO || "Usuário";
     document.getElementById("cargo_usuario").innerText = sessionStorage.CARGO == "gestor" ? "Gestor" : "Analista";
-    document.getElementById("date_now").innerHTML = "30/09/26";
+    document.getElementById("date_now").innerHTML = new Date().toLocaleDateString("pt-BR");
 
     function move_aside() {
         let move = document.getElementById("btn_move_aside");
@@ -251,14 +251,81 @@
         }
     };
 
+    function corPorStatus(statusOuRisco) {
+        const val = String(statusOuRisco || "").toUpperCase();
+        if (val.includes("CRIT") || val.includes("CRÍT")) return "#ef4444";
+        if (val.includes("ATEN") || val.includes("MOD")) return "#facc15";
+        if (val.includes("EST") || val.includes("OK") || val.includes("NORM")) return "#22c55e";
+        return null;
+    }
+
+    function normalizarComponente(base, apiComp, tipo) {
+        if (!apiComp || typeof apiComp !== "object") return base;
+
+        const sufixoUnidade = tipo === "disco" ? " GB" : "%";
+        const kpisObj = apiComp.kpis || {};
+
+        const rawKpi1 = apiComp.kpi1 ?? kpisObj.uso_atual ?? kpisObj.atual ?? apiComp.uso_atual ?? apiComp.valor_atual;
+        const rawKpi2 = apiComp.kpi2 ?? kpisObj.taxa_crescimento ?? kpisObj.crescimento ?? apiComp.taxa_crescimento ?? apiComp.crescimento;
+        const rawKpi3 = apiComp.kpi3 ?? kpisObj.ruptura_estimada ?? kpisObj.ruptura ?? apiComp.ruptura_estimada ?? apiComp.ruptura;
+
+        const kpi1Formatado = rawKpi1 !== undefined && rawKpi1 !== null
+            ? (typeof rawKpi1 === "number" ? `${rawKpi1.toFixed(1)}${sufixoUnidade}` : String(rawKpi1))
+            : base.kpi1;
+
+        const kpi2Formatado = rawKpi2 !== undefined && rawKpi2 !== null
+            ? (typeof rawKpi2 === "number"
+                ? `${rawKpi2 >= 0 ? "+" : ""}${rawKpi2.toFixed(2)}${tipo === "disco" ? " GB/d" : "% /h"}`
+                : String(rawKpi2))
+            : base.kpi2;
+
+        const kpi3Formatado = rawKpi3 !== undefined && rawKpi3 !== null
+            ? (typeof rawKpi3 === "number" ? `${rawKpi3} Dias` : String(rawKpi3))
+            : base.kpi3;
+
+        const badgeTexto = apiComp.badgeTexto ?? apiComp.status ?? apiComp.nivel_risco ?? base.badgeTexto;
+        const badgeCor = apiComp.badgeCor ?? corPorStatus(badgeTexto) ?? base.badgeCor;
+
+        const cor1 = apiComp.cor1 ?? kpisObj.cor1 ?? badgeCor ?? base.cor1;
+        const cor2 = apiComp.cor2 ?? kpisObj.cor2 ?? base.cor2;
+        const cor3 = apiComp.cor3 ?? kpisObj.cor3 ?? badgeCor ?? base.cor3;
+
+        return {
+            ...base,
+            ...apiComp,
+            kpi1: kpi1Formatado,
+            kpi2: kpi2Formatado,
+            kpi3: kpi3Formatado,
+            cor1,
+            cor2,
+            cor3,
+            badgeTexto,
+            badgeCor,
+            diagnostico: apiComp.diagnostico ?? base.diagnostico,
+            impacto: apiComp.impacto ?? base.impacto,
+            recomendacao: apiComp.recomendacao ?? base.recomendacao,
+            equacao: apiComp.equacao ?? apiComp.equacao_reta ?? base.equacao,
+            labels: apiComp.labels ?? base.labels,
+            real: apiComp.real ?? apiComp.historico ?? base.real,
+            tendencia: apiComp.tendencia ?? apiComp.projecao ?? base.tendencia,
+            risco: apiComp.risco ?? apiComp.probabilidade_falha ?? base.risco
+        };
+    }
+
+    let componenteAtual = 'cpu';
+
     function mudarComponente(tipo) {
+        componenteAtual = tipo;
+
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active-tab'));
-        document.getElementById(`btn-tab-${tipo}`).classList.add('active-tab');
+        const abaAtiva = document.getElementById(`btn-tab-${tipo}`);
+        if (abaAtiva) abaAtiva.classList.add('active-tab');
 
         const comp = dadosAvancados[tipo];
+        if (!comp) return;
+
         document.getElementById("equacao-reta-txt").innerText = comp.equacao;
 
-        
         document.getElementById("kpi-val-1").innerText = comp.kpi1;
         document.getElementById("kpi-card-1").style.borderLeftColor = comp.cor1;
         document.getElementById("kpi-dot-1").style.backgroundColor = comp.cor1;
@@ -273,8 +340,6 @@
         document.getElementById("kpi-card-3").style.borderLeftColor = comp.cor3;
         document.getElementById("kpi-dot-3").style.backgroundColor = comp.cor3;
         document.getElementById("kpi-icon-3").style.color = comp.cor3;
-
-     
 
         const badge = document.getElementById("direto-badge");
         badge.innerText = comp.badgeTexto;
@@ -359,23 +424,39 @@
         });
     }
 
-    let componenteAtual = 'cpu';
-
-    async function carregarDadosController(servidor = "SRV-APP-01") {
+    async function carregarDadosController(idEmpresa = "1", idServidor = "1") {
         try {
-            // Ajuste a URL base se o front rodar em porta diferente do back-end (ex: http://localhost:3333/servidores/predicao/...)
-            const resposta = await fetch(`/servidores/predicao/${encodeURIComponent(servidor)}`);
+            const params = new URLSearchParams(window.location.search);
+            const empresaId = params.get("idEmpresa") || sessionStorage.ID_EMPRESA || idEmpresa;
+            const servidorId = params.get("idServidor") || idServidor;
+
+            const resposta = await fetch(`/servidores/predicao/${encodeURIComponent(empresaId)}/${encodeURIComponent(servidorId)}`);
 
             if (!resposta.ok) {
                 throw new Error(`HTTP ${resposta.status}`);
             }
 
             const dadosApi = await resposta.json();
+            const fonte = dadosApi.dashboard_predicao || dadosApi;
 
-            // Mescla os dados vindos do controller com os dados locais
-            if (dadosApi.cpu) dadosAvancados.cpu = { ...dadosAvancados.cpu, ...dadosApi.cpu };
-            if (dadosApi.ram) dadosAvancados.ram = { ...dadosAvancados.ram, ...dadosApi.ram };
-            if (dadosApi.disco) dadosAvancados.disco = { ...dadosAvancados.disco, ...dadosApi.disco };
+            if (fonte.hostname || fonte.servidor) {
+                const nomeSrv = fonte.hostname || fonte.servidor;
+                document.getElementById("servidor-titulo").innerHTML =
+                    `${nomeSrv} <span style="font-size: 0.75rem; color: #94a3b8; font-weight: normal;">(Análise Preditiva e Diagnóstico)</span>`;
+            }
+
+            if (fonte.health_score !== undefined || fonte.healthScore !== undefined) {
+                const hs = fonte.health_score ?? fonte.healthScore;
+                document.getElementById("health-score").innerText = typeof hs === "number" ? `${hs}%` : String(hs);
+            }
+
+            if (fonte.health_status || fonte.healthStatus) {
+                document.getElementById("health-status").innerText = fonte.health_status || fonte.healthStatus;
+            }
+
+            if (fonte.cpu) dadosAvancados.cpu = normalizarComponente(dadosAvancados.cpu, fonte.cpu, "cpu");
+            if (fonte.ram) dadosAvancados.ram = normalizarComponente(dadosAvancados.ram, fonte.ram, "ram");
+            if (fonte.disco) dadosAvancados.disco = normalizarComponente(dadosAvancados.disco, fonte.disco, "disco");
         } catch (erro) {
             console.warn("Não foi possível carregar dados do controller, mantendo dados locais:", erro);
         } finally {
@@ -383,22 +464,10 @@
         }
     }
 
-    // Sobrescreve/atualiza o mudarComponente para lembrar qual aba está ativa
-    const mudarComponenteOriginal = mudarComponente;
-    mudarComponente = function(tipo) {
-        componenteAtual = tipo;
-        mudarComponenteOriginal(tipo);
-    };
-
     window.onload = function () {
         if (typeof escreverNavbar === "function") {
             escreverNavbar();
         }
-        carregarDadosController("SRV-APP-01");
+        carregarDadosController("1", "1");
     };
-
-    window.onload = function () {
-        mudarComponente('cpu');
-    };
-    
 </script>

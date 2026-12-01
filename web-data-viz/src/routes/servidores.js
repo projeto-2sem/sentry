@@ -28,7 +28,7 @@ router.post("/adicionar/:idEmpresa",auth, function(req, res){
     servidorController.adicionar(req, res);
 });
 
-router.post("/predicao/:servidor",auth, function(req, res){
+router.get("/predicao/:idEmpresa/:idServidor", function (req, res) {
     servidorController.buscarPredicaoBucket(req, res);
 });
 

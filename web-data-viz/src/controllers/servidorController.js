@@ -133,15 +133,20 @@ function adicionar(req, res) {
 
 const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
 
+const credentialsConfig = {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+};
+
+if (process.env.AWS_SESSION_TOKEN && process.env.AWS_SESSION_TOKEN.trim() !== "") {
+    credentialsConfig.sessionToken = process.env.AWS_SESSION_TOKEN.trim();
+}
+
 const s3Client = new S3Client({
-    region: process.env.BUCKET_REGION,
-    credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
-    }
+    region: process.env.BUCKET_REGION || "us-east-1",
+    credentials: credentialsConfig
 });
 
-// Converte o stream retornado pelo S3 em texto
 async function streamParaTexto(stream) {
     const chunks = [];
     for await (const chunk of stream) {
@@ -152,11 +157,8 @@ async function streamParaTexto(stream) {
 
 async function buscarPredicaoBucket(req, res) {
     try {
-        const { servidor } = req.params;
-
-        // Se quiser usar uma chave dinâmica por servidor, pode usar:
-        // const key = process.env.BUCKET_FILE_KEY || `dados/${servidor.toLowerCase()}.json`;
-        const key = process.env.BUCKET_FILE_KEY;
+        const { idEmpresa, idServidor } = req.params;
+        const key = `ouro/${idEmpresa}/${idServidor}/dados.json`;
 
         const comando = new GetObjectCommand({
             Bucket: process.env.BUCKET_NAME,
@@ -167,9 +169,8 @@ async function buscarPredicaoBucket(req, res) {
         const conteudoTexto = await streamParaTexto(respostaS3.Body);
         const dadosJson = JSON.parse(conteudoTexto);
 
-        // Caso o JSON no bucket já tenha o formato { cpu: {...}, ram: {...}, disco: {...} }
-        // ou venha aninhado por servidor { "SRV-APP-01": { cpu: {...}, ... } }
-        const payload = dadosJson[servidor] || dadosJson;
+        const basePredicao = dadosJson.dashboard_predicao || dadosJson;
+        const payload = basePredicao[idServidor] || basePredicao;
 
         return res.status(200).json(payload);
     } catch (erro) {
@@ -180,6 +181,9 @@ async function buscarPredicaoBucket(req, res) {
         });
     }
 }
+
+
+
 
 
 
