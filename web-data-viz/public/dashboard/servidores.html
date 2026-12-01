@@ -79,7 +79,7 @@
             <header class="server-header">
                 <div class="title-header">
                     <h1>Server</h1>
-                    <time id="date_now">30/09/2026</time>
+                    <time id="date_now"></time>
                 </div>
             </header>
             <section class="server-content">
@@ -571,7 +571,10 @@
 </html>
 
 <script src="../js/sessao.js"></script>
+<script src="../js/global-functions.js"></script>
 <script>
+    document.getElementById("date_now").innerHTML = diaAtual()
+
     function abrirCardCreateComponentes(card) {
         document.getElementById(card).style.display = "flex";
     }
@@ -586,8 +589,7 @@
     let sigla = sessionStorage.NOME_USUARIO ? sessionStorage.NOME_USUARIO.split(" ") : ["G", "S"];
     sigla = sigla[0][0] + (sigla[1] ? sigla[1][0] : "S");
     document.getElementById("siglas_usuario").innerText = sigla || "";
-    document.getElementById("date_now").innerHTML = "30/09/26";
-
+    
     function move_aside() {
         let move = document.getElementById("btn_move_aside");
         let data = move.dataset.hidden;
