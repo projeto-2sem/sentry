@@ -4,7 +4,8 @@
 
 
 :root {
-  --first-color: #030A14;
+  --first-color: #0b1120;
+  --kpi-color: #111c30;
   --second-color: #0B1624;
   --third-color: #2F81F7;
   --text-color: #FFF;
@@ -53,9 +54,8 @@ a {
 .sidebar {
   display: flex;
   flex-direction: column;
-  width: 250px;
-  min-width: 250px;
-  background-color: var(--second-color);
+  width: 15.5rem;
+  background-color: var(--kpi-color);
   height: 100vh;
   min-height: 100vh;
   padding: 0 20px;
@@ -243,8 +243,9 @@ a {
 main {
   display: flex;
   flex-direction: column;
-  width: 86%;
-  padding: 3rem;
+  width: 90%;
+  padding-top: 2rem;
+  padding-right: 2rem;
   gap: 2rem;
   margin-left: 250px;
 }
@@ -300,7 +301,8 @@ main {
   display: flex;
   flex-direction: column;
   gap: 2rem;
-
+  justify-content: center;
+  align-items: center;
   overflow-y: auto;
   border-radius: 20px;
   height: auto;
@@ -314,33 +316,47 @@ main {
 }
 
 .server-card {
-  background-color: var(--second-color);
+  background-color: var(--first-color);
   padding: 1rem 2rem;
   display: flex;
   flex-direction: column;
   border-radius: 2rem;
   box-shadow: 0 3px 3px rgba(255, 255, 255, 0.1);
   gap: 2rem;
+  width: 63rem;
 }
 
 .server-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  
 }
 
 .server-card-details {
   display: flex;
   gap: 2rem;
   align-items: center;
+  width: 600px;
 }
 
-.server-card-details-status {
+.badge-ativo {
   display: flex;
   justify-content: center;
   align-items: center;
   background-color: #15803D;
-  color: #BBF7D0;
+  color: white;
+  border-radius: 0.7rem;
+  width: 5rem;
+  height: 2rem;
+}
+
+.badge-inativo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #801515;
+  color: white;
   border-radius: 0.7rem;
   width: 5rem;
   height: 2rem;
@@ -878,7 +894,7 @@ select {
   height: 80px;
   border-radius: 8px;
   gap: 20px;
-  background-color: var(--second-color);
+  background-color: var(--kpi-color);
 }
 
 .status-left h1 {
@@ -908,13 +924,13 @@ select {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 50px;
-  height: 50px;
-  padding: 40px;
+  width: 40px;
+  height: 40px;
+  padding: 35px;
   border-radius: 12px;
   border: none;
   color: white;
-  font-size: 50px;
+  font-size: 40px;
   background-color: var(--third-color);
   cursor: pointer;
   transition: background-color 0.2s;
@@ -934,9 +950,9 @@ select {
 
 #input_busca {
   border: none;
-  height: 60px;
-  width: 1500px;
-  font-size: 32px;
+  height: 40px;
+  width: 910px;
+  font-size: 24px;
 }
 
 .btn-filtro {
@@ -963,16 +979,17 @@ select {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 120px;
-  height: 50px;
-  padding: 40px;
+  width: 100px;
+  height: 30px;
+  padding: 20px;
   border-radius: 12px;
   border: none;
   color: white;
-  font-size: 25px;
+  font-size: 22px;
   background-color: var(--third-color);
   cursor: pointer;
   transition: background-color 0.2s;
+  margin-left: -15px;
 }
 
 .btn-buscar:hover {
@@ -989,6 +1006,7 @@ select {
   display: flex;
   gap: 20px;
   align-items: stretch;
+  justify-content: center;
 }
 
 .metrics-left-panel {
@@ -1012,6 +1030,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  align-items: center;
 }
 .cardCreateSection, .cardEditSection, cardDeleteSection {
     display: none; 
@@ -1067,6 +1086,7 @@ select {
   grid-template-columns: repeat(2, 1fr) !important;
   gap: 12px !important;
   align-content: start;
+  justify-content: center;
 }
 
 .kpi-cards-grid {
@@ -1723,7 +1743,7 @@ select {
     flex-wrap: wrap;
     gap: 18px;
     padding: 12px 18px;
-    background-color: var(--second-color);
+    background-color: var(--kpi-color);
     border: 1px solid #1e293b;
     border-radius: 10px;
 }
@@ -2042,12 +2062,31 @@ select {
   }
 }
 
+.div-name {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+
+  button {
+        font-size: 21px;
+        background-color: #2F81F7;
+        border: none;
+        width: 110px;
+        height: 40px;
+        border-radius: 12px;
+        font-family: "Montserrat", sans-serif;
+        cursor: pointer;
+        color: white;
+    }
+}
+
 .metrics-content {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+    display: flex;
     gap: 16px;
     align-items: start;
     width: 100%;
+    justify-content: center;
 }
 
 .metrics-left-panel {
@@ -2075,6 +2114,7 @@ select {
     flex-direction: column;
     gap: 12px;
     min-width: 0;
+    align-items: center;
 }
 
 .processes-panel {
