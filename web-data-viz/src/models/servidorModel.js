@@ -77,11 +77,83 @@ function adicionar(idEmpresa, hostName, modelo, situacao, apelido, so) {
     return database.executar(instrucaoSql);
 }
 
+function listarServidoresEmpresa(idEmpresa) {
+
+    var instrucaoSql = `
+        SELECT
+            idServidor,
+            apelido,
+            hostname
+        FROM servidor
+        WHERE empresaId = ${idEmpresa};
+    `;
+
+    return database.executar(instrucaoSql);
+}
+
+function buscarAlertasK(idServidor, periodo) {
+    let filtro = "created_at >= CURDATE() - INTERVAL 6 DAY"; // semanal: últimos 7 dias
+    let agrupar = "DATE(created_at)";                        // dia a dia
+
+    if (periodo == 'mensal') {
+        filtro = "MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())";
+    }
+
+    if (periodo == 'anual') {
+        filtro = "YEAR(created_at) = YEAR(CURDATE())";
+        agrupar = "DATE_FORMAT(created_at, '%Y-%m-01')";     // mês a mês
+    }
+
+    const instrucao = `
+        SELECT
+            ${agrupar} AS data,
+            tipo_alerta,
+            COUNT(*) AS total
+        FROM alertas
+        WHERE servidorId = ${Number(idServidor)}
+          AND ${filtro}
+        GROUP BY ${agrupar}, tipo_alerta
+        ORDER BY data ASC;
+    `;
+
+    return database.executar(instrucao);
+}
+
+function listarAlertasPorComponenteEPeriodo(periodo) {
+    let filtro = "created_at >= CURDATE() - INTERVAL 6 DAY";  // semanal: últimos 7 dias
+
+    if (periodo == 'mensal') {
+        filtro = "MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())";
+    }
+
+    if (periodo == 'anual') {
+        filtro = "YEAR(created_at) = YEAR(CURDATE())";
+    }
+
+    const instrucao = `
+        SELECT
+            componente AS tipoComponente,
+            COUNT(id) AS totalAlertas
+        FROM alertas
+        WHERE ${filtro}
+        GROUP BY componente
+        ORDER BY componente ASC;
+    `;
+
+    return database.executar(instrucao);
+}
+
+
+
+
 module.exports = {
     listar,
     listarMedicoesServidor,
     deletar,
     editar,
     listarSO,
-    adicionar
+    adicionar,
+    buscarAlertasK,
+    listarServidoresEmpresa,
+    listarAlertasPorComponenteEPeriodo
 };

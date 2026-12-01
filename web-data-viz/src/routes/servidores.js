@@ -34,5 +34,10 @@ router.get("/predicao/:idEmpresa/:idServidor", function (req, res) {
 
 
 
+router.get('/:idServidor/alertas', servidorController.buscarAlertasK);
+
+router.get('/:idServidor/alertas-componentes', function (req, res) {
+    servidorController.buscarAlertasPorComponente(req, res);
+});
 
 module.exports = router;
