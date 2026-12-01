@@ -567,7 +567,7 @@
 
 <script src="../js/sessao.js"></script>
 <script>
-    function abrirCardCreateComponentes(card) {
+    function abrirCardCreateComponentes(card, idServidor) {
         document.getElementById(card).style.display = "flex";
     }
 
@@ -853,6 +853,7 @@
                             }
                             console.log(vetorId);
                             buscarS3(vetorId);
+                            // atualizarContadoresEExibir();
                         } else {
                             servidoresData = servidoresMockMVP;
                         }
@@ -1112,33 +1113,42 @@
     </div>
 
     <div class="server-metrics-container" id="metrics-${server.idServidor}" style="display: none;">
-        <button onclick="abrirCardCreateComponentes('card-componentes')" class="button-componentes">Detalhe</button>
         <div class="metrics-content">
-            
+            <div class="metrics-botao">
+                <button onclick="abrirCardCreateComponentes('card-componentes', ${server.idServidor})" class="button-componentes">Veja mais</button>
+            </div>
             <div class="metrics-right-panel metrics-right-panel-4">
                 <div class="gauge-wrapper">
-                    <span>CPU</span>
+                    <div class="gauge-titulo">
+                        <span>CPU</span>
+                    </div>
                     <div class="gauge-canvas-container">
                         <canvas id="gauge-cpu-${server.idServidor}"></canvas>
                         <div class="gauge-text">${cpuAtual}%</div>
                     </div>
                 </div>
                 <div class="gauge-wrapper">
-                    <span>RAM</span>
+                    <div class="gauge-titulo">
+                        <span>RAM</span>
+                    </div>
                     <div class="gauge-canvas-container">
                         <canvas id="gauge-ram-${server.idServidor}"></canvas>
                         <div class="gauge-text">${ramAtual}%</div>
                     </div>
                 </div>
                 <div class="gauge-wrapper">
-                    <span>DISCO</span>
+                    <div class="gauge-titulo">
+                        <span>DISCO</span>
+                    </div>
                     <div class="gauge-canvas-container">
                         <canvas id="gauge-disco-${server.idServidor}"></canvas>
                         <div class="gauge-text">${discoAtual}%</div>
                     </div>
                 </div>
                 <div class="gauge-wrapper">
-                    <span>PACOTES</span>
+                    <div class="gauge-titulo">
+                        <span>PACOTES</span>
+                    </div>
                     <div class="gauge-canvas-container">
                         <canvas id="gauge-pacote-${server.idServidor}"></canvas>
                         <div class="gauge-text">${pacoteAtual}</div>

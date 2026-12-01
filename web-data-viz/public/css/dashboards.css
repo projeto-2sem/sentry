@@ -1007,6 +1007,8 @@ select {
   gap: 20px;
   align-items: stretch;
   justify-content: center;
+  flex-direction: column;
+  width: 100%;
 }
 
 .metrics-left-panel {
@@ -1031,6 +1033,7 @@ select {
   flex-direction: column;
   gap: 10px;
   align-items: center;
+  width: 100%;
 }
 .cardCreateSection, .cardEditSection, cardDeleteSection {
     display: none; 
@@ -1055,21 +1058,22 @@ select {
     align-items: center;
     justify-content: center;
     position: relative;
-    min-height: 100px;
+    min-height: 200px;
+    display: flex;
+    justify-content: center;
   }
 
 .gauge-wrapper span {
-  font-size: 0.7rem;
+  font-size: 1.3rem;
   color: #8a99ad;
   align-self: flex-start;
-  margin-bottom: -10px;
   z-index: 2;
 }
 
 .gauge-canvas-container {
     position: relative;
-    width: 110px;
-    height: 55px;
+    width: 150px;
+    height: 130px;
 }
 
 .gauge-text {
@@ -1077,10 +1081,19 @@ select {
     bottom: -2px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 1.1rem;
+    font-size: 1.3rem;
     font-weight: bold;
     color: #fff;
+    margin-bottom: 50px;
 }
+
+.gauge-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  width: 100%;
+}
+
 .metrics-right-panel-4 {
   display: grid !important;
   grid-template-columns: repeat(2, 1fr) !important;
