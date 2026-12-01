@@ -9,10 +9,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="icon" href="../assets/imgs/logo_oficial.png" />
     <script src="../js/sessao.js"></script>
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body>
+<body ">
     <div class="container">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar_top_wrapper">
@@ -31,6 +32,23 @@
                         <li class="sidebar_items selected_items">
                             <i class="bi bi-columns-gap"></i>
                             <span class="text-sidebar">Analytics</span>
+                        </li>
+                    </a>
+                    <a href="servidores.html" style="display: none;">
+                        <li class="sidebar_items"><i class="bi bi-database"></i><span class="text-sidebar">Server</span>
+                        </li>
+                    </a>
+                    <a href="alertas.html">
+                        <li class="sidebar_items"><i class="bi bi-exclamation-triangle-fill"></i><span
+                                class="text-sidebar">Alertas</span>
+                        </li>
+                    </a>
+                    <a href="equipe.html">
+                        <li class="sidebar_items"><i class="bi bi-people-fill"></i><span
+                                class="text-sidebar">Equipe</span></li>
+                    </a>
+                    <a href="ajuda.html">
+                        <li class="sidebar_items"><i class="bi bi-headset"></i><span class="text-sidebar">Ajuda</span>
                         </li>
                     </a>
                 </ul>
@@ -57,86 +75,76 @@
         <main>
             <header class="server-header">
                 <div class="title-header">
-                    <h1>Observabilidade da rede</h1>
+                    <h1>Network thinking</h1>
                 </div>
+
+                <!-- Agrupador para alinhar a Região e os Filtros de Data à direita -->
+                <div class="header-controls">
+                    <!-- Filtro por Região -->
+                    <div class="filter-group">
+                        <label for="regiaoSelect">Região:</label>
+                        <select id="regiaoSelect" onchange="mudarRegiao()">
+                            <option value="sp">São Paulo (SP)</option>
+                            <option value="campinas">Campinas (CPQ)</option>
+                            <option value="sjc">São José dos Campos (SJC)</option>
+                        </select>
+                        <!-- Filtros de Período  -->
+                        <div class="filter">
+                            <button type="submit" class="estilizacao">Mes</button>
+                            <button type="submit" class="estilizacao">Ano</button>
+                        </div>
+                    </div>
+                </div>
+
+
             </header>
 
-            <div class="header-controls">
-                <div class="filter-group">
-                    <label for="regiaoSelect">Região:</label>
-                    <select id="regiaoSelect"></select>
-                </div>
 
-                <div id="resumoRegioesNavbar" class="resumo-regioes-navbar" aria-label="Resumo de estados por região">
-                </div>
 
-                <div class="status-legend">
-                    <div class="legend-item"><span class="legend-dot status-critical"></span><span>Crítico</span></div>
-                    <div class="legend-item"><span class="legend-dot status-attention"></span><span>Atenção</span></div>
-                    <div class="legend-item"><span class="legend-dot status-stable"></span><span>Estável</span></div>
-                </div>
-            </div>
 
-            <div class="filtros">
-                <div class="filtro">
-                    <label for="selectPeriodo">Período</label>
-                    <select id="selectPeriodo" name="periodo">
-                        <option value="semanal" selected>Semanal</option>
-                        <option value="mensal" >Mensal</option>
-                        <option value="anual" >Anual</option>
-                    </select>
-                </div>
+            <section class="container-kpis">
 
-                <div class="filtro">
-                    <label for="selectAno">Ano</label>
-                    <select id="selectAno" name="ano"></select>
-                </div>
-            </div>
 
-            <section class="kpi-grid-componente">
-                <div class="kpi-retangulo-comp" id="kpi-card-criticos" style="border-left-color: #ef4444;">
-                    <div>
-                        <span class="kpi-label">
-                            <span class="kpi-dot" id="kpi-dot-criticos" style="background-color: #ef4444;"></span>
-                            <span id="titulo-prioridade">Servidores críticos na região</span>
-                        </span>
-                        <h3 class="kpi-valor" id="valor-criticos">0</h3>
-                        <p id="detalhes-prioridade" class="kpi-subtexto"></p>
+                <div class="card-kpi card-kpi-critico">
+                    <div class="header-card">
+                        <h3>Prioridade de Rede</h3>
+                        <p>Servidores críticos na região</p>
                     </div>
-                    <i class="bi bi-exclamation-triangle kpi-icon" id="kpi-icon-criticos" style="color: #ef4444;"></i>
+                    <div class="kpi-valor-container">
+                        <h4 id="valor-alertas-rede">2</h4>
+                        <span class="span-alerta-global">Críticos</span>
+                    </div>
                 </div>
 
-                <div class="kpi-retangulo-comp" id="kpi-card-pacotes" style="border-left-color: #facc15;">
-                    <div>
-                        <span class="kpi-label">
-                            <span class="kpi-dot" style="background-color: #facc15;"></span>
-                            Taxa de pacotes perdidos
-                        </span>
-                        <h3 class="kpi-valor" id="valor-perda-pacotes">0.00%</h3>
-                        <p id="detalhes-perda-pacotes" class="kpi-subtexto">Total vs. perdidos em (%)</p>
+               
+
+                <div class="card-kpi">
+                    <div class="header-card">
+                        <h3>Taxa de pacotes perdidos</h3>
+                        <p>total vs perdidos ¨%</p>
                     </div>
-                    <i class="bi bi-graph-down-arrow kpi-icon" style="color: #facc15;"></i>
                 </div>
 
-                <div class="kpi-retangulo-comp" id="kpi-card-atraso" style="border-left-color: #22d3ee;">
-                    <div>
-                        <span class="kpi-label">
-                            <span class="kpi-dot" style="background-color: #22d3ee;"></span>
-                            Variação de atrasos em (ms)
-                        </span>
-                        <h3 class="kpi-valor" id="valor-taxa-atraso">0.00 ms</h3>
-                        <p class="kpi-subtexto">Média registrada no período</p>
+                <div class="card-kpi">
+                    <div class="header-card">
+                        <h3>Varição de atrasos</h3>
+                        <p>milesegundos</p>
                     </div>
-                    <i class="bi bi-speedometer2 kpi-icon" style="color: #22d3ee;"></i>
+                    <div class="kpi-valor-container">
+                        <h4 id="valor-taxa-rececao">80 ms</h4>
+                        <span>%</span>
+                    </div>
                 </div>
+
             </section>
 
+            <!-- Gráficos de Região (Lado a Lado) -->
             <section class="graficos_regiao">
                 <div class="container-regiao">
                     <div class="card-grafico">
                         <div class="header-card">
-                            <h3>Ranking detalhado de servidores</h3>
-                            <p>Prioridade por estado e impacto de degradação</p>
+                            <h3>Evolução temporal da perda de pacotes</h3>
+                            <p>MB trafegados</p>
                         </div>
                         <div class="status-legend-dashboard" aria-label="Legenda de estado dos servidores">
                             <span title="Intervenção imediata: métricas acima do limite crítico.">
@@ -169,7 +177,8 @@
 
                     <div class="card-grafico">
                         <div class="header-card">
-                            <h3 id="tituloGraficoPrincipal">Evolução temporal de jitter, latência e perda de pacotes</h3>
+                            <h3>Servidores com maior perda de pacotes</h3>
+                            <p>Top gargalos da região</p>
                         </div>
 
                         <div class="botoes-modo-grafico">
@@ -222,6 +231,31 @@
                     </div>
                 </div>
             </section>
+
+            <!-- Erros e Protocolos (Lado a Lado ou Organizados) -->
+            <section class="graficos_regiao">
+                <div class="container-regiao">
+                    <div class="card-grafico">
+                        <div class="header-card">
+                            <h3>Servidores e a progressividade de seus erros</h3>
+                            <p>Erros acumulados — Novembro/2026</p>
+                        </div>
+                        <div class="container-canvas">
+                            <canvas id="grafico_progressividade_erros"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card-grafico">
+                        <div class="header-card">
+                            <h3>Distribuição de Tráfego por Protocolo</h3>
+                            <p>Volume de pacotes por protocolo industrial e de sistema</p>
+                        </div>
+                        <div class="container-canvas">
+                            <canvas id="graficoProtocolos"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 </body>
@@ -254,2155 +288,259 @@
     </div>
     </div>
 
- <script>
-        let graficoEvolucao;
-        let dadosOuroRaw = [];
-        let ultimoPayloadGrafico = null;
-        let modoGraficoAtual = "latencia_jitter";
+<script>
+  let grafico_evolucaoTrafego;
 
-        const ORDEM_ESTADO = { CRITICO: 0, ATENCAO: 1, OK: 2 };
-        const COR_STATUS = {
-            CRITICO: "#ef4444",
-            ATENCAO: "#facc15",
-            OK: "#86efac"
-        };
-
-        // =========================================================
-        // CONTROLE DOS BADGES DE LIMITE POR MODO
-        // =========================================================
-
-        function sincronizarChipsLimite(modo = modoGraficoAtual) {
-            const chips = document.querySelectorAll(".chart-legend .legend-chip[data-modo]");
-
-            chips.forEach(function (chip) {
-                const modoChip = chip.getAttribute("data-modo");
-                chip.style.display = modoChip === modo ? "" : "none";
-            });
-        }
-
-        // =========================================================
-        // PLUGIN: LINHAS DE LIMITE E ÂNCORA DA PREVISÃO
-        // =========================================================
-
-        const ancoraTempo = {
-            id: "linhaAncora",
-
-            afterDatasetsDraw(chart) {
-                const config = chart.options.plugins?.linhaAncora;
-
-                if (!config) return;
-
-                const xScale = chart.scales.x;
-                const yScale = chart.scales.y;
-                const area = chart.chartArea;
-
-                if (!xScale || !yScale || !area) return;
-
-                const ctx = chart.ctx;
-                ctx.save();
-
-                // LIMITES INDIVIDUAIS DE ATENÇÃO
-
-                const corAtencao = COR_STATUS.ATENCAO; // "#facc15"
-                const corJitterLimite = "#f97316";
-                const limites = config.limitesAtencao || {};
-                const linhasLimite = [];
-
-                if (config.modo === "latencia_jitter") {
-                    linhasLimite.push(
-                        {
-                            nome: "Latência",
-                            valor: limites.latencia,
-                            cor: corAtencao
-                        },
-                        {
-                            nome: "Jitter",
-                            valor: limites.jitter,
-                            cor: corJitterLimite
-                        }
-                    );
-                } else {
-                    linhasLimite.push({
-                        nome: "Perda de pacotes",
-                        valor: limites.perda,
-                        cor: corAtencao
-                    });
-                }
-
-                linhasLimite.forEach(function (linha) {
-                    if (
-                        linha.valor === null ||
-                        linha.valor === undefined ||
-                        !Number.isFinite(Number(linha.valor))
-                    ) {
-                        return;
-                    }
-
-                    const valor = Number(linha.valor);
-                    const yLimite = yScale.getPixelForValue(valor);
-
-                    if (yLimite < area.top || yLimite > area.bottom) {
-                        return;
-                    }
-
-                    ctx.beginPath();
-                    ctx.setLineDash([5, 5]);
-                    ctx.strokeStyle = linha.cor;
-                    ctx.lineWidth = 2.0;
-
-                    ctx.moveTo(area.left, yLimite);
-                    ctx.lineTo(area.right, yLimite);
-                    ctx.stroke();
-
-                    ctx.setLineDash([]);
-                    ctx.fillStyle = linha.cor;
-                    ctx.font = "11px Gens Mono";
-                    ctx.textAlign = "left";
-                });
-
-                // LINHA VERTICAL DA ÂNCORA
-
-                const idx = Number(config.index);
-
-                if (
-                    config.index !== null &&
-                    config.index !== undefined &&
-                    Number.isInteger(idx) &&
-                    idx >= 0 &&
-                    idx < chart.data.labels.length
-                ) {
-                    const xAtual = xScale.getPixelForValue(idx);
-
-                    const xProximo =
-                        idx < chart.data.labels.length - 1
-                            ? xScale.getPixelForValue(idx + 1)
-                            : xAtual;
-
-                    const x = idx < chart.data.labels.length - 1
-                        ? (xAtual + xProximo) / 2
-                        : xAtual;
-
-                    ctx.beginPath();
-                    ctx.setLineDash([6, 6]);
-                    ctx.strokeStyle = "#38bdf8";
-                    ctx.lineWidth = 2;
-
-                    ctx.moveTo(x, area.top);
-                    ctx.lineTo(x, area.bottom);
-                    ctx.stroke();
-
-                    ctx.setLineDash([]);
-                    ctx.fillStyle = "#38bdf8";
-                    ctx.font = "11px Gens mono";
-                    ctx.textAlign = "left";
-
-                    ctx.fillText(
-                        "Âncora previsão",
-                        Math.min(x + 6, area.right - 90),
-                        area.top + 14
-                    );
-                }
-
-                ctx.restore();
+const grafico_rede = document.getElementById("regioes_mais_consomem_rede").getContext('2d');
+grafico_evolucaoTrafego = new Chart(grafico_rede, {
+    type: 'line',
+    data: {
+        // Eixo X: Horários ao longo do dia
+        labels: ['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00'],
+        datasets: [
+            {
+                label: 'srv-sp-01',
+                data: [120, 150, 140, 200, 1150, 400, 300, 250], // Pico às 12:00
+                borderColor: '#2F81F7',
+                backgroundColor: 'rgba(47, 129, 247, 0.15)',
+                borderWidth: 3,
+                pointBackgroundColor: '#2F81F7',
+                pointRadius: 4,
+                fill: true,
+                tension: 0.3
+            },
+            {
+                label: 'srv-sp-02',
+                data: [80, 90, 85, 100, 300, 250, 220, 190],
+                borderColor: '#10B981',
+                backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                borderWidth: 3,
+                pointBackgroundColor: '#10B981',
+                pointRadius: 4,
+                fill: false,
+                tension: 0.3
+            },
+            {
+                label: 'srv-sp-03',
+                data: [50, 60, 55, 70, 120, 90, 80, 75],
+                borderColor: '#F59E0B',
+                backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                borderWidth: 3,
+                pointBackgroundColor: '#F59E0B',
+                pointRadius: 4,
+                fill: false,
+                tension: 0.3
+            },
+            {
+                label: 'srv-sp-04',
+                data: [90, 110, 95, 130, 450, 310, 280, 210],
+                borderColor: '#EF4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                borderWidth: 3,
+                pointBackgroundColor: '#EF4444',
+                pointRadius: 4,
+                fill: false,
+                tension: 0.3
             }
-        };
-
-        // =========================================================
-        // AUTENTICAÇÃO
-        // =========================================================
-
-        function obterHeadersAuth() {
-            const headers = {
-                "Content-Type": "application/json"
-            };
-
-            if (sessionStorage.TOKEN) {
-                headers.Authorization = `Bearer ${sessionStorage.TOKEN}`;
-            }
-
-            return headers;
-        }
-
-        async function fetchComAuth(url) {
-            const resposta = await fetch(url, {
-                method: "GET",
-                headers: obterHeadersAuth()
-            });
-
-            if (!resposta.ok) {
-                const erro = await resposta.text();
-                throw new Error(`Erro ${resposta.status}: ${erro}`);
-            }
-
-            return resposta.json();
-        }
-
-        // =========================================================
-        // SIDEBAR E USUÁRIO
-        // =========================================================
-
-        function move_aside() {
-            const move = document.getElementById("btn_move_aside");
-            if (!move) return;
-
-            const data = move.dataset.hidden;
-            const classSideBar = document.querySelector(".sidebar");
-            const iMoveSide = document.getElementById("move_aside");
-
-            if (!classSideBar || !iMoveSide) return;
-
-            if (data === "0") {
-                classSideBar.classList.add("closed");
-                move.dataset.hidden = "1";
-
-                iMoveSide.classList.replace(
-                    "bi-chevron-left",
-                    "bi-chevron-right"
-                );
-
-                const accWrapper = document.getElementById("sidebar_account_wrapper");
-                if (accWrapper) accWrapper.style.display = "none";
-
-            } else {
-                classSideBar.classList.remove("closed");
-                move.dataset.hidden = "0";
-
-                iMoveSide.classList.replace(
-                    "bi-chevron-right",
-                    "bi-chevron-left"
-                );
-
-                const accWrapper = document.getElementById("sidebar_account_wrapper");
-                if (accWrapper) accWrapper.style.display = "flex";
-            }
-        }
-
-        function preencherUsuario() {
-            if (!sessionStorage.NOME_USUARIO) return;
-
-            const nomeEl = document.getElementById("nome_usuario");
-            const cargoEl = document.getElementById("cargo_usuario");
-            const siglasEl = document.getElementById("siglas_usuario");
-
-            if (nomeEl) nomeEl.innerText = sessionStorage.NOME_USUARIO;
-            if (cargoEl) cargoEl.innerText = sessionStorage.CARGO || "Analista";
-
-            if (siglasEl) {
-                const partes = sessionStorage.NOME_USUARIO.trim().split(/\s+/);
-
-                const sigla = partes.length > 1
-                    ? partes[0][0] + partes[1][0]
-                    : partes[0][0];
-
-                siglasEl.innerText = sigla.toUpperCase();
-            }
-        }
-
-        // =========================================================
-        // CÁLCULOS E PREVISÕES
-        // =========================================================
-
-        function calcularRegressaoSimples(valores) {
-            const serie = (valores || [])
-                .map(Number)
-                .filter(function (v) {
-                    return !Number.isNaN(v);
-                });
-
-            const n = serie.length;
-
-            if (n < 2) {
-                return {
-                    slope: 0,
-                    intercept: n === 1 ? serie[0] : 0
-                };
-            }
-
-            let somaX = 0;
-            let somaY = 0;
-            let somaXY = 0;
-            let somaXX = 0;
-
-            for (let i = 0; i < n; i += 1) {
-                somaX += i;
-                somaY += serie[i];
-                somaXY += i * serie[i];
-                somaXX += i * i;
-            }
-
-            const divisor = (n * somaXX) - (somaX * somaX);
-
-            if (divisor === 0) {
-                return {
-                    slope: 0,
-                    intercept: somaY / n
-                };
-            }
-
-            const slope = ((n * somaXY) - (somaX * somaY)) / divisor;
-            const intercept = (somaY - (slope * somaX)) / n;
-
-            return { slope, intercept };
-        }
-
-        function projetarSerieLinear(valores, passos = 4) {
-            const serie = (valores || [])
-                .map(Number)
-                .filter(function (v) {
-                    return !Number.isNaN(v);
-                });
-
-            if (serie.length === 0) {
-                return { previsoes: [], slope: 0 };
-            }
-
-            const { slope, intercept } = calcularRegressaoSimples(serie);
-            const n = serie.length;
-            const previsoes = [];
-
-            for (let p = 1; p <= passos; p += 1) {
-                const idxFuturo = (n - 1) + p;
-                const estimado = intercept + (slope * idxFuturo);
-
-                previsoes.push(
-                    Number(Math.max(0, estimado).toFixed(2))
-                );
-            }
-
-            return { previsoes, slope };
-        }
-
-        function classificarTendenciaDegradacao(
-            valorFinalPrevisto,
-            slope,
-            limiteAtencao,
-            limiteCritico
-        ) {
-            const atencao = Number(limiteAtencao);
-            const critico = Number(limiteCritico);
-
-            const temAtencao = !Number.isNaN(atencao) && atencao > 0;
-            const temCritico = !Number.isNaN(critico) && critico > 0;
-
-            if (temCritico && valorFinalPrevisto >= critico) {
-                return {
-                    estado: "CRITICO",
-                    rotulo: "Risco crítico projetado"
-                };
-            }
-
-            if (temAtencao && valorFinalPrevisto >= atencao) {
-                return {
-                    estado: "ATENCAO",
-                    rotulo: "Predisposição a atenção"
-                };
-            }
-
-            if (
-                slope > 0.15 &&
-                temAtencao &&
-                valorFinalPrevisto >= atencao * 0.8
-            ) {
-                return {
-                    estado: "ATENCAO",
-                    rotulo: "Aproximando-se da atenção"
-                };
-            }
-
-            if (slope > 0.25) {
-                return {
-                    estado: "ATENCAO",
-                    rotulo: "Tendência de elevação"
-                };
-            }
-
-            return {
-                estado: "OK",
-                rotulo: "Predisposição baixa / estável"
-            };
-        }
-
-        function calcularMediana(valores) {
-            const nums = (valores || [])
-                .map(Number)
-                .filter(function (v) {
-                    return Number.isFinite(v);
-                })
-                .sort(function (a, b) {
-                    return a - b;
-                });
-
-            if (nums.length === 0) return null;
-
-            const meio = Math.floor(nums.length / 2);
-            if (nums.length % 2 === 0) {
-                return Number(((nums[meio - 1] + nums[meio]) / 2).toFixed(2));
-            }
-            return Number(nums[meio].toFixed(2));
-        }
-
-        function consolidarHistoricoRegional(filtrados) {
-            const grupos = new Map();
-
-            for (const item of filtrados || []) {
-                const chave = String(item.timestamp || "");
-                if (!grupos.has(chave)) {
-                    grupos.set(chave, {
-                        timestamp: item.timestamp,
-                        latencias: [],
-                        jitters: [],
-                        perdas: []
-                    });
-                }
-
-                const g = grupos.get(chave);
-                const lat = Number(item.net_latency_ms);
-                const jit = Number(item.net_jitter_ms);
-                const per = Number(item.network_packet_loss_percentage);
-
-                if (Number.isFinite(lat)) g.latencias.push(lat);
-                if (Number.isFinite(jit)) g.jitters.push(jit);
-                if (Number.isFinite(per)) g.perdas.push(per);
-            }
-
-            return Array.from(grupos.values()).map(function (g) {
-                const dt = parseDataSegura(g.timestamp);
-
-                const horarioCurto = dt
-                    ? dt.toTimeString().slice(0, 8)
-                    : String(g.timestamp || "").slice(11, 19);
-
-                const mediaPerda = g.perdas.length > 0
-                    ? Number((g.perdas.reduce((acc, v) => acc + v, 0) / g.perdas.length).toFixed(2))
-                    : null;
-
-                return {
-                    horario: g.timestamp,
-                    horarioCurto: horarioCurto,
-                    latenciaTipicaMs: calcularMediana(g.latencias),
-                    jitterTipicoMs: calcularMediana(g.jitters),
-                    perdaPacotesPct: mediaPerda
-                };
-            });
-        }
-
-        function obterLimitesAtuaisParaGrafico(filtrados, limitesAtivo, idServidor = null) {
-            const resultado = {
-                latencia: { atencao: null, critico: null },
-                jitter: { atencao: null, critico: null },
-                perda: { atencao: null, critico: null }
-            };
-
-            const itens = Array.isArray(filtrados) ? filtrados : [];
-
-            if (!limitesAtivo || typeof limitesAtivo !== "object" || Array.isArray(limitesAtivo)) {
-                console.error("Os limites recebidos não são um objeto válido por servidor.");
-                return resultado;
-            }
-
-            const idsAlvo = (idServidor !== null && idServidor !== undefined && idServidor !== "")
-                ? [String(idServidor)]
-                : [...new Set(
-                    itens
-                        .map(item => item.idServidor ?? item.id_servidor ?? item.servidorId)
-                        .filter(id => id !== null && id !== undefined && id !== "")
-                        .map(String)
-                )];
-
-            let registros = idsAlvo
-                .map(id => limitesAtivo[id])
-                .filter(Boolean);
-
-            if (registros.length === 0 && (idServidor === null || idServidor === undefined || idServidor === "")) {
-                registros = Object.values(limitesAtivo).filter(r => r && typeof r === "object");
-            }
-
-            if (registros.length === 0) {
-                console.warn("Nenhum limite encontrado para os servidores filtrados.");
-                return resultado;
-            }
-
-            const menorValor = (valores) => {
-                const validos = valores
-                    .map(v => Number(v))
-                    .filter(v => Number.isFinite(v));
-                return validos.length > 0 ? Math.min(...validos) : null;
-            };
-
-            ["latencia", "jitter", "perda"].forEach(function (nomeMetrica) {
-                resultado[nomeMetrica] = {
-                    atencao: menorValor(registros.map(r => r.atencao?.[nomeMetrica])),
-                    critico: menorValor(registros.map(r => r.critico?.[nomeMetrica]))
-                };
-            });
-
-            console.log("Limites mínimos utilizados no gráfico:", resultado);
-
-            return resultado;
-        }
-
-        function iniciarGraficos() {
-            const canvasEvolucao = document.getElementById("consumo_rede");
-
-            if (!canvasEvolucao) return;
-
-            const ctxEvolucao = canvasEvolucao.getContext("2d");
-
-            graficoEvolucao = new Chart(ctxEvolucao, {
-                type: "line",
-
-                data: {
-                    labels: [],
-                    datasets: []
-                },
-
-                plugins: [ancoraTempo],
-
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-
-                    interaction: {
-                        mode: "index",
-                        intersect: false
-                    },
-
-                    plugins: {
-                        linhaAncora: {
-                            index: null,
-                            modo: modoGraficoAtual,
-
-                            limitesAtencao: {
-                                latencia: null,
-                                jitter: null,
-                                perda: null
-                            },
-
-                            unidade: modoGraficoAtual === "perda_pacotes" ? "%" : "ms"
-                        },
-
-                        legend: {
-                            labels: {
-                                color: "#ffffff",
-                                font: { size: 12 }
-                            }
-                        },
-
-                        tooltip: {
-                            callbacks: {
-                                label: function (ctx) {
-                                    const valor = Number(ctx.raw || 0).toFixed(2);
-
-                                    return ctx.dataset.unidade === "%"
-                                        ? `${ctx.dataset.label}: ${valor}%`
-                                        : `${ctx.dataset.label}: ${valor} ms`;
-                                }
-                            }
-                        }
-                    },
-
-                    scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: {
-                                color: "#ffffff",
-                                font: { size: 11 }
-                            }
-                        },
-
-                        y: {
-                            grid: {
-                                color: "rgba(255, 255, 255, 0.05)"
-                            },
-
-                            ticks: { color: "#ffffff" },
-
-                            title: {
-                                display: true,
-                                text: modoGraficoAtual === "perda_pacotes"
-                                    ? "Perda de pacotes (%)"
-                                    : "Tempo (ms)",
-                                color: "#cbd5e1"
-                            },
-
-                            min: 0
-                        }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { 
+                display: true,
+                labels: { color: '#ffffff', font: { size: 12 } }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function (context) {
+                        return `${context.dataset.label}: ${context.raw} MB`;
                     }
                 }
-            });
-
-            sincronizarChipsLimite(modoGraficoAtual);
-        }
-
-        function trocarModoGrafico(novoModo) {
-            modoGraficoAtual = novoModo;
-
-            const btnTempo = document.getElementById("btnModotempo");
-            const btnPerda = document.getElementById("btnModoPerda");
-
-            if (btnTempo) {
-                btnTempo.classList.toggle(
-                    "btn-modo-ativo",
-                    novoModo === "latencia_jitter"
-                );
             }
-
-            if (btnPerda) {
-                btnPerda.classList.toggle(
-                    "btn-modo-ativo",
-                    novoModo === "perda_pacotes"
-                );
-            }
-
-            const titulo = document.getElementById("tituloGraficoPrincipal");
-
-            if (titulo) {
-                titulo.textContent = novoModo === "latencia_jitter"
-                    ? "Evolução temporal, limite de atenção e predição"
-                    : "Evolução temporal de perda de pacotes e predição (%)";
-            }
-
-            sincronizarChipsLimite(novoModo);
-
-            if (ultimoPayloadGrafico) {
-                atualizarGraficoPrincipal(ultimoPayloadGrafico);
-            }
-        }
-
-        // =========================================================
-        // CONFIGURAÇÃO DOS TICKS  x valores em periodos
-        // =========================================================
-
-
-        function formatarRotuloEixoX(label) {
-    const str = String(label || "");
-    // Mantém P+1..P+4 intactos
-    if (/^P\+\d+$/i.test(str.trim())) {
-        return str.trim();
-    }
-
-    const dt = parseDataSegura(str);
-    if (!dt) return str;
-
-    const periodoAtual = document.getElementById("selectPeriodo")?.value || "mensal";
-    const dia = String(dt.getDate()).padStart(2, "0");
-    const mes = String(dt.getMonth() + 1).padStart(2, "0");
-    const hora = String(dt.getHours()).padStart(2, "0");
-    const min = String(dt.getMinutes()).padStart(2, "0");
-
-    if (periodoAtual === "anual") {
-        return `${dia}/${mes}`;
-    }
-
-    return `${dia}/${mes} ${hora}:${min}`;
-}
-
-
-      function configurarTicksPeriodo() {
-    return {
-        color: "#94a3b8",
-        font: {
-            size: 10
         },
-        autoSkip: false,
-        maxRotation: 0,
-        minRotation: 0,
-        padding: 6,
-        callback: function (value) {
-            const labels = this.chart?.data?.labels || [];
-            const total = labels.length;
-            const idx = Number(value);
-
-            if (total === 0 || !Number.isInteger(idx) || idx < 0 || idx >= total) {
-                return "";
+        scales: {
+            x: {
+                grid: { display: false },
+                ticks: { color: '#ffffff', font: { size: 11 } }
+            },
+            y: {
+                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                ticks: { color: '#ffffff', font: { size: 12, family: 'monospace' } },
+                min: 0,
+                max: 1200
             }
-
-            const periodoAtual = document.getElementById("selectPeriodo")?.value || "mensal";
-            const maxTicksPorPeriodo = {
-                semanal: 5,
-                mensal: 5,
-                anual: 6
-            };
-
-            const maxTicks = maxTicksPorPeriodo[periodoAtual] || 5;
-
-            if (total <= maxTicks) {
-                return formatarRotuloEixoX(labels[idx]);
-            }
-
-            const indicesVisiveis = new Set();
-            for (let i = 0; i < maxTicks; i++) {
-                indicesVisiveis.add(
-                    Math.round((i * (total - 1)) / (maxTicks - 1))
-                );
-            }
-
-            return indicesVisiveis.has(idx) ? formatarRotuloEixoX(labels[idx]) : "";
         }
-    };
+    }
+});
+
+    let grafico_maior_Consumo_rede;
+    const grafico_consumo_rede = document.getElementById("regioes_que_mais_perde_pacotes").getContext('2d');
+    grafico_maior_Consumo_rede = new Chart(grafico_consumo_rede, {
+        type: 'bar',
+        data: {
+            labels: ['srv-sp-01', 'srv-sp-02', 'srv-sp-03', 'srv-sp-04'],
+            datasets: [{
+                data: [900, 450, 300, 150],
+                backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#3b82f6'],
+                borderRadius: 4,
+                barThickness: 20
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: { label: function (context) { return `Tráfego: ${context.raw} MB`; } }
+                }
+            },
+            scales: {
+                x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#ffffff', font: { size: 11 } } },
+                y: { grid: { display: false }, ticks: { color: '#ffffff', font: { size: 12, family: 'monospace' } } }
+            }
+        }
+    });
+
+         
+
+    function carregarDadosDoBucket() {
+    fetch(`/analytics/dados-s3`)
+        .then(res => res.json())
+        .then(data => {
+            console.log("Dados vindos do S3:", data);
+            
+            // Exemplo: Atualizar um gráfico ou elemento da tela com os dados do S3
+            // grafico_evolucaoTrafego.data.labels = data.timestamps;
+            // grafico_evolucaoTrafego.data.datasets[0].data = data.valores;
+            // grafico_evolucaoTrafego.update();
+        })
+        .catch(error => console.error("Erro ao carregar dados do S3:", error));
 }
-        function atualizarGraficoPrincipal(payload) {
-            ultimoPayloadGrafico = payload;
 
-            if (!graficoEvolucao) return;
 
-            sincronizarChipsLimite(modoGraficoAtual);
 
-            const historico = payload && Array.isArray(payload.historico)
-                ? payload.historico
-                : [];
-
-            const predicao = payload && Array.isArray(payload.predicao)
-                ? payload.predicao
-                : [];
-
-            const limites = (payload && payload.limites) || {};
-
-            const labels = historico
-                .map(function (p) {
-                    return p.horario;
-                })
-                .concat(
-                    predicao.map(function (p) {
-                        return p.horario;
-                    })
-                );
-
-            const ancoraIndex = (
-                payload &&
-                payload.ancoraIndex !== undefined &&
-                payload.ancoraIndex !== null
-            )
-                ? payload.ancoraIndex
-                : (
-                    historico.length > 0 && predicao.length > 0
-                        ? historico.length - 1
-                        : null
-                );
-
-            let unidadeLimite = "ms";
-            let limitesAtencao = {};
-            let datasets = [];
-
-            if (modoGraficoAtual === "latencia_jitter") {
-                unidadeLimite = "ms";
-
-                const latAtencao =
-                    limites.latencia?.atencao !== null &&
-                        limites.latencia?.atencao !== undefined
-                        ? Number(limites.latencia.atencao)
-                        : null;
-
-                const jitAtencao =
-                    limites.jitter?.atencao !== null &&
-                        limites.jitter?.atencao !== undefined
-                        ? Number(limites.jitter.atencao)
-                        : null;
-
-                limitesAtencao = {
-                    latencia: latAtencao,
-                    jitter: jitAtencao
-                };
-
-                const latencia = historico
-                    .map(function (p) {
-                        return p.latenciaTipicaMs ?? null;
-                    })
-                    .concat(
-                        predicao.map(function (p) {
-                            return p.latenciaTipicaMs ?? null;
-                        })
-                    );
-
-                const jitter = historico
-                    .map(function (p) {
-                        return p.jitterTipicoMs ?? null;
-                    })
-                    .concat(
-                        predicao.map(function (p) {
-                            return p.jitterTipicoMs ?? null;
-                        })
-                    );
-
-                const latenciaPointColors = latencia.map(function (_, idx) {
-                    if (ancoraIndex === null || idx <= ancoraIndex) {
-                        return "#38bdf8";
-                    }
-
-                    const previsao = predicao[
-                        idx - (ancoraIndex + 1)
-                    ] || {};
-
-                    return corStatus(previsao.statusLatencia);
-                });
-
-                const jitterPointColors = jitter.map(function (_, idx) {
-                    if (ancoraIndex === null || idx <= ancoraIndex) {
-                        return "#3b82f6";
-                    }
-
-                    const previsao = predicao[
-                        idx - (ancoraIndex + 1)
-                    ] || {};
-
-                    return corStatus(previsao.statusJitter);
-                });
-
-                datasets = [
-                    {
-                        label: "Latência",
-                        unidade: "ms",
-                        data: latencia,
-                        borderColor: "#38bdf8",
-                        borderWidth: 2.5,
-                        backgroundColor: "transparent",
-                        fill: false,
-                        tension: 0.15,
-                        pointRadius: 0,
-                        pointHoverRadius: 5,
-                        pointHitRadius: 10,
-                        pointBackgroundColor: latenciaPointColors,
-                        pointBorderColor: latenciaPointColors,
-                        spanGaps: false,
-                        segment: {
-                            borderDash: function (ctx) {
-                                return ancoraIndex !== null &&
-                                    ctx.p0DataIndex >= ancoraIndex
-                                    ? [6, 4]
-                                    : undefined;
-                            }
-                        }
-                    },
-                    {
-                        label: "Jitter",
-                        unidade: "ms",
-                        data: jitter,
-                        borderColor: "#3b82f6",
-                        borderWidth: 2.5,
-                        backgroundColor: "transparent",
-                        fill: false,
-                        tension: 0.15,
-                        pointRadius: 0,
-                        pointHoverRadius: 5,
-                        pointHitRadius: 10,
-                        pointBackgroundColor: jitterPointColors,
-                        pointBorderColor: jitterPointColors,
-                        spanGaps: false,
-                        segment: {
-                            borderDash: function (ctx) {
-                                return ancoraIndex !== null &&
-                                    ctx.p0DataIndex >= ancoraIndex
-                                    ? [6, 4]
-                                    : undefined;
-                            }
-                        }
-                    }
-                ];
-
-                graficoEvolucao.options.scales = {
-                    x: {
-                        ticks: configurarTicksPeriodo(),
-                        grid: {
-                            color: "rgba(148, 163, 184, 0.1)",
-                            display: false
-                        },
-                        title: {
-                            display: true,
-                            text: "Período",
-                            color: "#94a3b8"
-                        }
-                    },
-                    y: {
-                        type: "linear",
-                        position: "left",
-                        beginAtZero: true,
-                        grace: "15%",
-                        ticks: {
-                            color: "#94a3b8"
-                        },
-                        grid: {
-                            color: "rgba(148, 163, 184, 0.15)"
-                        },
-                        title: {
-                            display: true,
-                            text: "Tempo (ms)",
-                            color: "#94a3b8"
-                        }
-                    }
-                };
-            } else {
-                unidadeLimite = "%";
-
-                const perdaAtencao =
-                    limites.perda?.atencao !== null &&
-                        limites.perda?.atencao !== undefined
-                        ? Number(limites.perda.atencao)
-                        : null;
-
-                limitesAtencao = {
-                    perda: perdaAtencao
-                };
-
-                const perda = historico
-                    .map(function (p) {
-                        return p.perdaPacotesPct ?? null;
-                    })
-                    .concat(
-                        predicao.map(function (p) {
-                            return p.perdaPacotesPct ?? null;
-                        })
-                    );
-
-                const perdaPointColors = perda.map(function (_, idx) {
-                    if (ancoraIndex === null || idx <= ancoraIndex) {
-                        return "#a855f7";
-                    }
-
-                    const previsao = predicao[
-                        idx - (ancoraIndex + 1)
-                    ] || {};
-
-                    return corStatus(previsao.statusPerda);
-                });
-
-                datasets = [
-                    {
-                        label: "Perda de pacotes",
-                        unidade: "%",
-                        data: perda,
-                        borderColor: "#a855f7",
-                        backgroundColor: "rgba(168, 85, 247, 0.12)",
-                        borderWidth: 2.5,
-                        fill: true,
-                        tension: 0.15,
-                        pointRadius: 4,
-                        pointBackgroundColor: perdaPointColors,
-                        pointBorderColor: perdaPointColors,
-                        spanGaps: false,
-                        segment: {
-                            borderDash: function (ctx) {
-                                return ancoraIndex !== null &&
-                                    ctx.p0DataIndex >= ancoraIndex
-                                    ? [6, 4]
-                                    : undefined;
-                            }
-                        }
-                    }
-                ];
-
-                graficoEvolucao.options.scales = {
-                    x: {
-                        ticks: configurarTicksPeriodo(),
-                        grid: {
-                            color: "rgba(148, 163, 184, 0.1)",
-                            display: false
-                        },
-                        title: {
-                            display: true,
-                            text: "Período",
-                            color: "#94a3b8"
-                        }
-                    },
-                    y: {
-                        type: "linear",
-                        position: "left",
-                        beginAtZero: true,
-                        grace: "15%",
-                        ticks: {
-                            color: "#a855f7"
-                        },
-                        grid: {
-                            color: "rgba(148, 163, 184, .15)"
-                        },
-                        title: {
-                            display: true,
-                            text: "Perda de pacotes (%)",
-                            color: "#94a3b8"
-                        }
-                    }
-                };
-            }
-
-            graficoEvolucao.data.labels = labels;
-            graficoEvolucao.data.datasets = datasets;
-
-            graficoEvolucao.options.plugins.linhaAncora = {
-                index: ancoraIndex,
-                modo: modoGraficoAtual,
-                limitesAtencao: limitesAtencao,
-                unidade: unidadeLimite
-            };
-
-            graficoEvolucao.update();
+    if (sessionStorage.NOME_USUARIO) {
+        document.getElementById("nome_usuario").innerText = sessionStorage.NOME_USUARIO;
+        document.getElementById("cargo_usuario").innerText = sessionStorage.CARGO || "Analista";
+        let siglaPartes = sessionStorage.NOME_USUARIO.split(" ");
+        let sigla = siglaPartes.length > 1 ? siglaPartes[0][0] + siglaPartes[1][0] : siglaPartes[0][0];
+        document.getElementById("siglas_usuario").innerText = sigla.toUpperCase() || "";
+    }
+function move_aside() {
+        let move = document.getElementById("btn_move_aside");
+        let data = move.dataset.hidden;
+        let class_side_bar = document.querySelector(".sidebar");
+        let i_move_side = document.getElementById("move_aside");
+        if (data == 0) {
+            class_side_bar.classList.add("closed");
+            move.dataset.hidden = 1;
+            i_move_side.classList.replace("bi-chevron-left", "bi-chevron-right");
+            let accWrapper = document.getElementById("sidebar_account_wrapper");
+            if (accWrapper) accWrapper.style.display = "none";
+        } else {
+            class_side_bar.classList.remove("closed");
+            move.dataset.hidden = 0;
+            i_move_side.classList.replace("bi-chevron-right", "bi-chevron-left");
+            let accWrapper = document.getElementById("sidebar_account_wrapper");
+            if (accWrapper) accWrapper.style.display = "flex";
         }
+    }
 
-        function deixarSeletorMenor() {
-            document.querySelectorAll(".filter-group select").forEach(function (select) {
-                if (select.dataset.customized) return;
+function buscarServidoresDaEmpresa() {
+    console.log("Buscando servidores da empresa autenticada via JWT...");
 
-                select.dataset.customized = "true";
+    // 1. Pega o token salvo no sessionStorage durante o login
+    const token = sessionStorage.TOKEN;
 
-                const wrapper = document.createElement("div");
-                wrapper.className = "custom-select-wrapper";
-
-                select.parentNode.insertBefore(wrapper, select);
-                wrapper.appendChild(select);
-
-                const trigger = document.createElement("div");
-                trigger.className = "custom-select-trigger";
-                wrapper.appendChild(trigger);
-
-                const optionsList = document.createElement("div");
-                optionsList.className = "custom-select-options";
-                wrapper.appendChild(optionsList);
-
-                const atualizarOpcoes = function () {
-                    optionsList.innerHTML = "";
-
-                    const selectedOption = select.options[select.selectedIndex];
-
-                    trigger.textContent = selectedOption
-                        ? selectedOption.text
-                        : "";
-
-                    Array.from(select.options).forEach(function (opt, index) {
-                        const item = document.createElement("div");
-
-                        item.className =
-                            "custom-select-option" +
-                            (index === select.selectedIndex ? " selected" : "");
-
-                        item.textContent = opt.text;
-
-                        item.addEventListener("click", function (e) {
-                            e.stopPropagation();
-
-                            select.selectedIndex = index;
-                            trigger.textContent = opt.text;
-
-                            wrapper.classList.remove("open");
-
-                            atualizarOpcoes();
-
-                            select.dispatchEvent(
-                                new Event("change", { bubbles: true })
-                            );
-                        });
-
-                        optionsList.appendChild(item);
-                    });
-                };
-
-                atualizarOpcoes();
-
-                select.addEventListener("change", atualizarOpcoes);
-                select._sincronizarCustomSelect = atualizarOpcoes;
-
-                new MutationObserver(atualizarOpcoes).observe(select, {
-                    childList: true
-                });
-
-                trigger.addEventListener("click", function (e) {
-                    e.stopPropagation();
-
-                    document.querySelectorAll(
-                        ".custom-select-wrapper.open"
-                    ).forEach(function (el) {
-                        if (el !== wrapper) {
-                            el.classList.remove("open");
-                        }
-                    });
-
-                    wrapper.classList.toggle("open");
-                });
+    fetch('/analytics/listar', {
+        method: 'GET', 
+        headers: { 
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}` // <-- O Authorization fica DENTRO de headers
+        }
+    })
+    .then(async function (resposta) {
+        console.log("Status HTTP da resposta:", resposta.status); 
+        
+        if (resposta.ok) {
+            let servidores = await resposta.json();
+            console.log("Servidores encontrados com segurança:", servidores);
+            servidores.forEach(servidor => {
+                console.log(`Servidor: ${servidor.apelido} (${servidor.regiao})`);
             });
+        } else {
+            let erroTexto = await resposta.text();
+            console.error("Erro na API de servidores:", resposta.status, erroTexto);
         }
-
-function configurarEventosFiltros() {
-    const idsFiltros = ["regiaoSelect", "selectPeriodo", "selectAno"];
-
-    idsFiltros.forEach(function (id) {
-        const el = document.getElementById(id);
-        if (!el || el.dataset.listenerAnalytics) return;
-
-        el.dataset.listenerAnalytics = "true";
-        el.addEventListener("change", function () {
-            if (id === "selectPeriodo" || id === "selectAno") {
-                carregarDadosOuro("/analytics/dados-s3");
-            } else {
-                processarEAtualizarAnalytics();
-            }
-        });
+    })
+    .catch(function (erro) {
+        console.error(`Erro de rede na captura dos servidores: ${erro}`);
     });
 }
-        // =========================================================
-        // TRATAMENTO DE DADOS
-        // =========================================================
+    buscarServidoresDaEmpresa();
 
-        function escaparAtributoHtml(valor) {
-            return String(valor || "")
-                .replace(/&/g, "&amp;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;");
+    function mudarRegiao() {
+        let selectRegiao = document.getElementById("regiaoSelect");
+        let regiaoSelecionada = selectRegiao.value;
+
+        if (regiaoSelecionada === 'sp') {
+            selectRegiao.style.backgroundColor = '#ef4444';
+        } else if (regiaoSelecionada === 'campinas') {
+            selectRegiao.style.backgroundColor = '#f59e0b'; 
+        } else {
+            selectRegiao.style.backgroundColor = '#3b82f6'; 
         }
 
-        function parseDataSegura(timestampStr) {
-            if (!timestampStr) return null;
-
-            const normalizada = String(timestampStr)
-                .trim()
-                .replace(" ", "T");
-
-            const data = new Date(normalizada);
-
-            return Number.isNaN(data.getTime()) ? null : data;
-        }
-
-        function normalizarTextoRegiao(valor) {
-            return String(valor || "")
-                .trim()
-                .replace(/-/g, " ")
-                .toLowerCase();
-        }
-
-        function obterRegioesDosRegistros(registros) {
-            const mapaRegioes = new Map();
-
-            (registros || []).forEach(function (item) {
-                const regiaoOriginal = String(item.regiao || "").trim();
-
-                if (!regiaoOriginal) return;
-
-                const chave = normalizarTextoRegiao(regiaoOriginal);
-
-                if (!mapaRegioes.has(chave)) {
-                    mapaRegioes.set(chave, regiaoOriginal);
-                }
-            });
-
-            return Array.from(mapaRegioes.values()).sort(function (a, b) {
-                return a.localeCompare(b, "pt-BR");
-            });
-        }
-
-        function popularSelectRegiao(registros) {
-            const select = document.getElementById("regiaoSelect");
-            if (!select) return;
-
-            const regioes = obterRegioesDosRegistros(registros);
-            const valorAnterior = select.value;
-
-            select.innerHTML = "";
-
-            if (regioes.length === 0) {
-                const option = document.createElement("option");
-
-                option.value = "";
-                option.textContent = "Sem região cadastrada";
-
-                select.appendChild(option);
-
-                if (typeof select._sincronizarCustomSelect === "function") {
-                    select._sincronizarCustomSelect();
-                }
-
-                return;
-            }
-
-            regioes.forEach(function (regiao) {
-                const option = document.createElement("option");
-
-                option.value = regiao;
-                option.textContent = regiao;
-
-                select.appendChild(option);
-            });
-
-            const existeAnterior = regioes.some(function (r) {
-                return normalizarTextoRegiao(r) ===
-                    normalizarTextoRegiao(valorAnterior);
-            });
-
-            select.value = existeAnterior
-                ? valorAnterior
-                : regioes[0];
-
-            if (typeof select._sincronizarCustomSelect === "function") {
-                select._sincronizarCustomSelect();
-            }
-        }
-
-        function popularSelectAno(registros) {
-            const selectAno = document.getElementById("selectAno");
-            if (!selectAno) return;
-
-            const anosSet = new Set();
-
-            (registros || []).forEach(function (item) {
-                const dt = parseDataSegura(item.timestamp);
-
-                if (dt) {
-                    anosSet.add(dt.getFullYear());
-                }
-            });
-
-            if (anosSet.size === 0) {
-                anosSet.add(new Date().getFullYear());
-            }
-
-            const anosOrdenados = Array.from(anosSet).sort(function (a, b) {
-                return b - a;
-            });
-
-            const anoAnterior = Number(selectAno.value);
-
-            selectAno.innerHTML = "";
-
-            anosOrdenados.forEach(function (ano) {
-                const option = document.createElement("option");
-
-                option.value = String(ano);
-                option.textContent = String(ano);
-
-                selectAno.appendChild(option);
-            });
-
-            selectAno.value = anosOrdenados.includes(anoAnterior)
-                ? String(anoAnterior)
-                : String(anosOrdenados[0]);
-
-            if (typeof selectAno._sincronizarCustomSelect === "function") {
-                selectAno._sincronizarCustomSelect();
-            }
-        }
-
-
-      function obterIntervaloPeriodoAno(registros) {
-    const periodoRaw = (document.getElementById("selectPeriodo")?.value || "mensal").toLowerCase();
-    const periodo = periodoRaw === "anual" ? "ano" : (periodoRaw === "mensal" ? "mes" : (periodoRaw === "semanal" ? "semana" : periodoRaw));
-
-    const anoSelecionado = Number(document.getElementById("selectAno")?.value);
-    const ano = Number.isFinite(anoSelecionado) && anoSelecionado > 0
-        ? anoSelecionado
-        : new Date().getFullYear();
-
-    const datasNoAno = (registros || [])
-        .map(function (item) {
-            return parseDataSegura(item.timestamp);
-        })
-        .filter(function (dt) {
-            return dt && dt.getFullYear() === ano;
-        })
-        .sort(function (a, b) {
-            return a - b;
-        });
-
-    const hoje = new Date();
-    const referencia = datasNoAno.length > 0
-        ? datasNoAno[datasNoAno.length - 1]
-        : new Date(ano, hoje.getMonth(), hoje.getDate());
-
-    const mesRef = referencia.getMonth();
-    const diaRef = referencia.getDate();
-
-    let dataInicio = new Date(ano, mesRef, diaRef, 0, 0, 0, 0);
-    let dataFim = new Date(ano, mesRef, diaRef, 23, 59, 59, 999);
-
-    if (periodo === "semana") {
-        const diaSemana = dataInicio.getDay() === 0 ? 7 : dataInicio.getDay();
-        dataInicio.setDate(dataInicio.getDate() - diaSemana + 1);
-        dataFim = new Date(dataInicio);
-        dataFim.setDate(dataInicio.getDate() + 6);
-        dataFim.setHours(23, 59, 59, 999);
-    } else if (periodo === "mes") {
-        dataInicio = new Date(ano, mesRef, 1, 0, 0, 0, 0);
-        dataFim = new Date(ano, mesRef + 1, 0, 23, 59, 59, 999);
-    } else if (periodo === "trimestral") {
-        const mesInicio = Math.floor(mesRef / 3) * 3;
-        dataInicio = new Date(ano, mesInicio, 1, 0, 0, 0, 0);
-        dataFim = new Date(ano, mesInicio + 3, 0, 23, 59, 59, 999);
-    } else if (periodo === "semestral") {
-        const mesInicio = mesRef >= 6 ? 6 : 0;
-        dataInicio = new Date(ano, mesInicio, 1, 0, 0, 0, 0);
-        dataFim = new Date(ano, mesInicio + 6, 0, 23, 59, 59, 999);
-    } else if (periodo === "ano") {
-        dataInicio = new Date(ano, 0, 1, 0, 0, 0, 0);
-        dataFim = new Date(ano, 11, 31, 23, 59, 59, 999);
+        console.log("Região alterada para:", regiaoSelecionada);
+        carregarDadosAnalytics(regiaoSelecionada);
     }
 
-    return {
-        periodo,
-        ano,
-        dataInicio,
-        dataFim
-    };
-}
-        function filtrarDadosOuro(registros, ignorarRegiao = false) {
-            const regiaoSelecionada =
-                document.getElementById("regiaoSelect")?.value || "";
+    function carregarDadosAnalytics(regiao = '') {
+        // CORRIGIDO: Uso correto de ?regiao=
+        fetch(`/analytics/kpis?regiao=${regiao}`)
+            .then(res => res.json())
+            .then(data => {
+                let elAlertas = document.getElementById("valor-alertas-rede");
+                let elBanda = document.getElementById("valor-largura-banda");
+                let elTaxa = document.getElementById("valor-taxa-rececao");
 
-            const regiaoAlvo = normalizarTextoRegiao(regiaoSelecionada);
+                if (elAlertas) elAlertas.innerText = data.alertasCriticos || 2;
+                if (elBanda) elBanda.innerText = data.larguraBandaTotal || 0;
+                if (elTaxa) elTaxa.innerText = data.taxaRececao || '80 ms';
+            }).catch(err => console.error("Erro nos KPIs:", err));
 
-            const { dataInicio, dataFim } = obterIntervaloPeriodoAno(registros);
+        // CORRIGIDO: Removido texto órfão e tratado o retorno
+        fetch(`/analytics/evolucao-trafego?regiao=${regiao}`)
+            .then(res => res.json())
+            .then(data => {
+                if (Array.isArray(data) && data.length > 0) {
+                    let labels = data.map(item => item.horario);
+                    let valores = data.map(item => item.totalTrafego);
 
-            return (registros || []).filter(function (item) {
-                const dt = parseDataSegura(item.timestamp);
+                    grafico_evolucaoTrafego.data.labels = labels;
+                    grafico_evolucaoTrafego.data.datasets[0].data = valores;
+                    grafico_evolucaoTrafego.update();
+                }
+            }).catch(err => console.error("Erro no gráfico de tráfego:", err));
 
-                if (!dt) return false;
+        fetch(`/analytics/top-servidores?regiao=${regiao}`)
+            .then(res => res.json())
+            .then(data => {
+                if (Array.isArray(data) && data.length > 0) {
+                    let labels = data.map(item => item.servidor);
+                    let valores = data.map(item => item.consumoTotal);
 
-                const dentroDoPeriodo = dt >= dataInicio && dt <= dataFim;
-
-                if (!dentroDoPeriodo) return false;
-
-                if (ignorarRegiao || !regiaoAlvo) return true;
-
-                return normalizarTextoRegiao(item.regiao) === regiaoAlvo;
-            });
-        }
-
-        // =========================================================
-        // CLASSIFICAÇÃO DE ESTADOS
-        // =========================================================
-
-        function normalizarEstado(estado) {
-            const valor = String(estado || "OK").trim().toUpperCase();
-
-            if (valor === "CRITICO" || valor === "ATENCAO") {
-                return valor;
-            }
-
-            return "OK";
-        }
-
-        function obterClasseEstado(estado) {
-            if (estado === "CRITICO") return "status-critico";
-            if (estado === "ATENCAO") return "status-atencao";
-
-            return "status-estavel";
-        }
-
-        function obterRotuloEstado(estado) {
-            if (estado === "CRITICO") return "Crítico";
-            if (estado === "ATENCAO") return "Atenção";
-
-            return "Estável";
-        }
-
-        function corStatus(status) {
-            return COR_STATUS[normalizarEstado(status)] || COR_STATUS.OK;
-        }
-
-        function montarDiagnosticoServidor(item) {
-    if (item.diagnostico) return item.diagnostico;
-
-    const estado = normalizarEstado(item.estadoRede);
-    const metricas = Array.isArray(item.metricasEstouradas)
-        ? item.metricasEstouradas
-        : [];
-
-    const temPerda = metricas.includes("perda");
-    const temLatencia = metricas.includes("latencia");
-    const temJitter = metricas.includes("jitter");
-
-    const perda = Number(item.perdaMediaPct || 0).toFixed(2);
-    const latencia = Number(item.latenciaTipicaMs || 0).toFixed(2);
-    const jitter = Number(item.jitterTipicoMs || 0).toFixed(2);
-
-    if (estado === "CRITICO") {
-        if (temPerda && temLatencia && temJitter) {
-            return `Degradação severa (perda ${perda}%, latência ${latencia} ms, jitter ${jitter} ms): verificar saturação do enlace.`;
-        }
-        if (temPerda && temLatencia) {
-            return `Perda crítica (${perda}%) com latência elevada (${latencia} ms): investigar congestionamento ou rota.`;
-        }
-        if (temPerda && temJitter) {
-            return `Perda crítica (${perda}%) com instabilidade de jitter (${jitter} ms): verificar falhas físicas ou fila.`;
-        }
-        if (temLatencia && temJitter) {
-            return `Atraso crítico (${latencia} ms) e jitter elevado (${jitter} ms): checar tráfego e buffer de rede.`;
-        }
-        if (temPerda) {
-            return `Perda de pacotes crítica (${perda}%): verificar descarte na interface ou qualidade do link.`;
-        }
-        if (temLatencia) {
-            return `Latência acima do limite crítico (${latencia} ms): avaliar roteamento ou sobrecarga no servidor.`;
-        }
-        if (temJitter) {
-            return `Jitter crítico (${jitter} ms) comprometendo a estabilidade: verificar variação de tráfego.`;
-        }
-
-        return "Métricas críticas detectadas com necessidade de intervenção imediata.";
+                    grafico_maior_Consumo_rede.data.labels = labels;
+                    grafico_maior_Consumo_rede.data.datasets[0].data = valores;
+                    grafico_maior_Consumo_rede.update();
+                }
+            }).catch(err => console.error("Erro no gráfico de servidores:", err));
     }
 
-    if (estado === "ATENCAO") {
-        const detalhes = [];
-        if (temPerda) detalhes.push(`perda em ${perda}%`);
-        if (temLatencia) detalhes.push(`latência em ${latencia} ms`);
-        if (temJitter) detalhes.push(`jitter em ${jitter} ms`);
-
-        if (detalhes.length > 0) {
-            return `Tendência de degradação (${detalhes.join(", ")}): monitorar evolução para evitar estado crítico.`;
-        }
-
-        return "Comportamento de atenção: risco de evolução para crítico.";
-    }
-
-    return `Operação estável dentro dos limites (${perda}% perda, ${jitter} ms jitter, ${latencia} ms latência).`;
-}
-        function agregarServidores(registros, limitesAtivo = {}) {
-            const mapa = new Map();
-
-            (registros || []).forEach(function (item) {
-                const idServidor =
-                    item.idServidor ??
-                    item.id_servidor ??
-                    item.servidorId ??
-                    null;
-
-                const chave =
-                    idServidor ||
-                    item.hostname ||
-                    item.apelido ||
-                    item.mac ||
-                    "Servidor";
-
-                const rotulo =
-                    item.apelido ||
-                    item.hostname ||
-                    (idServidor
-                        ? `Servidor ${idServidor}`
-                        : "Servidor");
-
-                if (!mapa.has(chave)) {
-                    mapa.set(chave, {
-                        idServidor: idServidor,
-                        servidor: rotulo,
-                        regiao: item.regiao || "",
-                        latencias: [],
-                        jitters: [],
-                        perdas: []
-                    });
-                }
-
-                const grupo = mapa.get(chave);
-
-                grupo.latencias.push(Number(item.net_latency_ms || 0));
-                grupo.jitters.push(Number(item.net_jitter_ms || 0));
-                grupo.perdas.push(
-                    Number(item.network_packet_loss_percentage || 0)
-                );
-            });
-
-            const avg = function (arr) {
-                return arr.length
-                    ? arr.reduce(function (a, b) {
-                        return a + b;
-                    }, 0) / arr.length
-                    : 0;
-            };
-
-            return Array.from(mapa.values()).map(function (g) {
-                const latenciaTipicaMs = avg(g.latencias);
-                const jitterTipicoMs = avg(g.jitters);
-                const perdaMediaPct = avg(g.perdas);
-
-                const limitesServidor = resolverLimitesServidor(g, limitesAtivo);
-                const { estadoRede, metricasEstouradas } = classificarEstadoDinamico(
-                    latenciaTipicaMs,
-                    jitterTipicoMs,
-                    perdaMediaPct,
-                    limitesServidor
-                );
-
-                return {
-                    idServidor: g.idServidor,
-                    servidor: g.servidor,
-                    regiao: g.regiao,
-                    estadoRede: estadoRede,
-                    perdaMediaPct: perdaMediaPct,
-                    jitterTipicoMs: jitterTipicoMs,
-                    latenciaTipicaMs: latenciaTipicaMs,
-                    metricasEstouradas: metricasEstouradas
-                };
-            });
-        }
-
-        // =========================================================
-        // RESUMO DAS REGIÕES
-        // =========================================================
-
-        function renderizarResumoRegioesNavbar(
-            registrosPeriodo,
-            regiaoSelecionada,
-            limitesPorServidor = {}
-        ) {
-            const container = document.getElementById("resumoRegioesNavbar");
-
-            if (!container) return;
-
-            const listaRegistros = Array.isArray(registrosPeriodo) ? registrosPeriodo : [];
-            let regioes = obterRegioesDosRegistros(listaRegistros);
-
-            if ((!Array.isArray(regioes) || regioes.length === 0) && regiaoSelecionada) {
-                regioes = [regiaoSelecionada];
-            }
-
-            const resumo = (regioes || []).map(function (regiao) {
-                const alvo = normalizarTextoRegiao(regiao);
-
-                const itensRegiao = listaRegistros.filter(function (r) {
-                    const regiaoItem = (r && (r.regiao || r.region)) || regiaoSelecionada || "";
-                    return normalizarTextoRegiao(regiaoItem) === alvo;
-                });
-
-                const servidoresRegiao = agregarServidores(itensRegiao, limitesPorServidor);
-
-                return {
-                    regiao: regiao,
-                    criticos: servidoresRegiao.filter(function (s) {
-                        return normalizarEstado(s.estadoRede || s.estado) === "CRITICO";
-                    }).length,
-                    atencao: servidoresRegiao.filter(function (s) {
-                        return normalizarEstado(s.estadoRede || s.estado) === "ATENCAO";
-                    }).length
-                };
-            });
-
-            const ordenadas = resumo.slice().sort(function (a, b) {
-                if (b.criticos !== a.criticos) {
-                    return b.criticos - a.criticos;
-                }
-
-                if (b.atencao !== a.atencao) {
-                    return b.atencao - a.atencao;
-                }
-
-                return String(a.regiao || "").localeCompare(String(b.regiao || ""));
-            });
-
-            container.innerHTML = ordenadas.map(function (item) {
-                const active =
-                    normalizarTextoRegiao(item.regiao) ===
-                        normalizarTextoRegiao(regiaoSelecionada)
-                        ? "active"
-                        : "";
-
-                const regiaoSegura = escaparAtributoHtml(item.regiao);
-
-                return `
-            <button type="button"
-                class="regiao-kpi-item ${active}"
-                data-regiao="${regiaoSegura}">
-
-                <span class="regiao-kpi-nome">
-                    ${regiaoSegura}
-                </span>
-
-                <span class="regiao-kpi-contagem">
-                    <span class="kpi-dot critico"></span>${item.criticos}
-                </span>
-
-                <span class="regiao-kpi-contagem">
-                    <span class="kpi-dot atencao"></span>${item.atencao}
-                </span>
-            </button>
-        `;
-            }).join("");
-
-            container.querySelectorAll(".regiao-kpi-item").forEach(function (botao) {
-                botao.addEventListener("click", function () {
-                    const regiao = botao.getAttribute("data-regiao");
-                    const select = document.getElementById("regiaoSelect");
-
-                    if (!select || normalizarTextoRegiao(select.value) === normalizarTextoRegiao(regiao)) {
-                        return;
-                    }
-
-                    select.value = regiao;
-                    select.dispatchEvent(new Event("change", { bubbles: true }));
-                });
-            });
-        }
-
-        function calcularImpactoServidor(item) {
-            return Number(item.latenciaTipicaMs || 0) +
-                Number(item.jitterTipicoMs || 0) +
-                (Number(item.perdaMediaPct || 0) * 10);
-        }
-
-        // =========================================================
-        // CARD DE PRIORIDADE E KPI DE PERDA DE PACOTES
-        // =========================================================
-
-        function ordenarServidoresRanking(dados) {
-            return (Array.isArray(dados) ? dados : []).slice().sort(function (a, b) {
-                const estadoA = normalizarEstado(a.estadoRede);
-                const estadoB = normalizarEstado(b.estadoRede);
-
-                if (ORDEM_ESTADO[estadoA] !== ORDEM_ESTADO[estadoB]) {
-                    return ORDEM_ESTADO[estadoA] - ORDEM_ESTADO[estadoB];
-                }
-
-                return calcularImpactoServidor(b) - calcularImpactoServidor(a);
-            });
-        }
-
-        function formatarTotalPerdidos(total, perdidos, mediaPerdaPct) {
-            const t = Number(total);
-            const p = Number(perdidos);
-
-            if (Number.isFinite(t) && t > 0 && Number.isFinite(p) && p >= 0) {
-                return `${t.toLocaleString("pt-BR")} / ${p.toLocaleString("pt-BR")}`;
-            }
-
-            const pct = Number(mediaPerdaPct || 0);
-            if (Number.isFinite(t) && t > 0) {
-                const perdidosEstimados = Math.round((t * pct) / 100);
-                return `${t.toLocaleString("pt-BR")} / ${perdidosEstimados.toLocaleString("pt-BR")}`;
-            }
-
-            return `0 / 0`;
-        }
-
-       function atualizarCardPrioridade(kpis, dadosRanking = []) {
-            const card = document.getElementById("kpi-card-criticos");
-            const dot = document.getElementById("kpi-dot-criticos");
-            const icon = document.getElementById("kpi-icon-criticos");
-
-            const prioridade = (kpis && kpis.cardPrioridade) || {};
-            const ordenados = ordenarServidoresRanking(dadosRanking);
-            const maisCritico = ordenados[0] || (Array.isArray(prioridade.detalhes) ? prioridade.detalhes[0] : null);
-
-            const estadoMaisCritico = maisCritico ? normalizarEstado(maisCritico.estadoRede) : null;
-            const tipo = estadoMaisCritico || prioridade.tipo || "OK";
-            const totalCriticos = ordenados.filter(item => normalizarEstado(item.estadoRede) === "CRITICO").length;
-            const valor = ordenados.length > 0 ? totalCriticos : Number(prioridade.valor || 0);
-
-            if (card) card.style.borderLeftColor = corStatus(tipo);
-            if (dot) dot.style.backgroundColor = corStatus(tipo);
-            if (icon) icon.style.color = corStatus(tipo);
-
-            const tituloEl = document.getElementById("titulo-prioridade");
-            const valorEl = document.getElementById("valor-criticos");
-            const detalhesEl = document.getElementById("detalhes-prioridade");
-            const perdaEl = document.getElementById("valor-perda-pacotes");
-            const subtextoPerdaEl = document.getElementById("detalhes-perda-pacotes");
-            const atrasoEl = document.getElementById("valor-taxa-atraso");
-
-            if (tituloEl) {
-                tituloEl.innerText = prioridade.titulo || "Prioridade de Rede";
-            }
-
-            if (valorEl) {
-                valorEl.innerText = String(valor);
-            }
-
-            if (detalhesEl) {
-                if (tipo === "CRITICO" && maisCritico) {
-                    const metricas =
-                        Array.isArray(maisCritico.metricasEstouradas) &&
-                            maisCritico.metricasEstouradas.length > 0
-                            ? maisCritico.metricasEstouradas.join(", ")
-                            : "crítico";
-
-                    detalhesEl.innerText = `Mais crítico: ${maisCritico.servidor} (${metricas})`;
-                } else if (tipo === "ATENCAO" && maisCritico) {
-                    const metricaAtencao =
-                        (Array.isArray(maisCritico.metricasEstouradas) &&
-                            maisCritico.metricasEstouradas[0]) ||
-                        maisCritico.metrica ||
-                        prioridade.metrica ||
-                        "rede";
-
-                    detalhesEl.innerText = `Maior atenção: ${maisCritico.servidor} (${metricaAtencao})`;
-                } else {
-                    detalhesEl.innerText =
-                        "Nenhum risco crítico identificado no intervalo.";
-                }
-            }
-
-            const taxaPerdaNum = Number((kpis && kpis.taxaPacotesPerdidosPct) || 0);
-            const taxaPerdaPct = taxaPerdaNum.toFixed(2);
-            const taxaEntreguePct = Math.max(0, 100 - taxaPerdaNum).toFixed(2);
-
-            if (perdaEl) {
-                perdaEl.innerText = `${taxaPerdaPct} / 100%`;
-            }
-
-            if (subtextoPerdaEl) {
-                subtextoPerdaEl.innerText = `${taxaEntreguePct}% dos pacotes entregues no período`;
-            }
-
-            if (atrasoEl) {
-                atrasoEl.innerText =
-                    `${Number((kpis && kpis.variacaoAtrasosMs) || 0).toFixed(2)} ms`;
-            }
-        }
-        // =========================================================
-        // TABELA DE RANKING
-        // =========================================================
-
-        function atualizarTabelaRanking(dados) {
-            const tbody = document.getElementById("rankingServidoresBody");
-
-            if (!tbody) return;
-
-            const ordenados = ordenarServidoresRanking(dados);
-
-            if (ordenados.length === 0) {
-                tbody.innerHTML = `
-            <tr>
-                <td colspan="7" style="text-align: center; padding: 16px;">
-                    Nenhum dado encontrado para a região e período selecionados.
-                </td>
-            </tr>
-        `;
-
-                return;
-            }
-
-            tbody.innerHTML = ordenados.map(function (item, idx) {
-                const estado = normalizarEstado(item.estadoRede);
-                const classeBadge = obterClasseEstado(estado);
-                const rotuloEstado = obterRotuloEstado(estado);
-
-                const perda = Number(item.perdaMediaPct || 0).toFixed(2);
-                const jitter = Number(item.jitterTipicoMs || 0).toFixed(2);
-                const latencia = Number(item.latenciaTipicaMs || 0).toFixed(2);
-
-                const diagnostico = montarDiagnosticoServidor(item);
-
-                return `
-            <tr>
-                <td>#${idx + 1}</td>
-                <td>${escaparAtributoHtml(item.servidor)}</td>
-                <td>
-                    <span class="status-pill ${classeBadge}">
-                        ${escaparAtributoHtml(rotuloEstado)}
-                    </span>
-                </td>
-                <td>${perda}%</td>
-                <td>${jitter} ms</td>
-                <td>${latencia} ms</td>
-                <td>${escaparAtributoHtml(diagnostico)}</td>
-            </tr>
-        `;
-            }).join("");
-        }
-
-        // =========================================================
-        // PROCESSAMENTO DOS DADOS E ATUALIZAÇÃO DA DASHBOARD
-        // =========================================================
-
-        function extrairTotaisPacotes(registros) {
-            let totalPacotes = 0;
-            let pacotesPerdidos = 0;
-            let temContagemReal = false;
-
-            (registros || []).forEach(function (r) {
-                const totCandidato =
-                    r.total_packets ??
-                    r.totalPackets ??
-                    r.packets_sent ??
-                    r.packetsSent ??
-                    r.total_pacotes ??
-                    r.totalPacotes ??
-                    null;
-
-                const perdCandidato =
-                    r.lost_packets ??
-                    r.lostPackets ??
-                    r.packets_lost ??
-                    r.packetsLost ??
-                    r.pacotes_perdidos ??
-                    r.pacotesPerdidos ??
-                    null;
-
-                const totNum = Number(totCandidato);
-                const perdNum = Number(perdCandidato);
-
-                if (Number.isFinite(totNum) && totNum > 0) {
-                    totalPacotes += totNum;
-                    temContagemReal = true;
-                }
-
-                if (Number.isFinite(perdNum) && perdNum >= 0) {
-                    pacotesPerdidos += perdNum;
-                    temContagemReal = true;
-                }
-            });
-
-            if (temContagemReal) {
-                return {
-                    totalPacotes: Math.round(totalPacotes),
-                    pacotesPerdidos: Math.round(pacotesPerdidos)
-                };
-            }
-
-            const qtdRegistros = Array.isArray(registros) ? registros.length : 0;
-            return {
-                totalPacotes: qtdRegistros > 0 ? qtdRegistros : null,
-                pacotesPerdidos: null
-            };
-        }
-
-        async function processarEAtualizarAnalytics() {
-            const regiaoSelecionada =
-                document.getElementById("regiaoSelect")?.value || "";
-
-            const registrosPeriodo = filtrarDadosOuro(dadosOuroRaw, true);
-
-            const filtrados = filtrarDadosOuro(
-                dadosOuroRaw,
-                false
-            ).sort(function (a, b) {
-                return parseDataSegura(a.timestamp) -
-                    parseDataSegura(b.timestamp);
-            });
-
-            const limitesPorServidor = await buscarLimitesNoBanco(regiaoSelecionada);
-
-            const historico = consolidarHistoricoRegional(filtrados);
-
-            const limitesGrafico = obterLimitesAtuaisParaGrafico(
-                filtrados,
-                limitesPorServidor
-            );
-
-            const limitesParaAgregacao =
-                limitesPorServidor && Object.keys(limitesPorServidor).length > 0
-                    ? limitesPorServidor
-                    : limitesGrafico;
-
-            renderizarResumoRegioesNavbar(
-                registrosPeriodo,
-                regiaoSelecionada,
-                limitesParaAgregacao
-            );
-
-            const passosPredicao = historico.length >= 2
-                ? Math.min(4, historico.length)
-                : 0;
-
-            const projLat = projetarSerieLinear(
-                historico.map(function (h) {
-                    return h.latenciaTipicaMs;
-                }),
-                passosPredicao
-            );
-
-            const projJit = projetarSerieLinear(
-                historico.map(function (h) {
-                    return h.jitterTipicoMs;
-                }),
-                passosPredicao
-            );
-
-            const projPer = projetarSerieLinear(
-                historico.map(function (h) {
-                    return h.perdaPacotesPct;
-                }),
-                passosPredicao
-            );
-
-            const predicao = [];
-
-            for (let idxP = 0; idxP < passosPredicao; idxP += 1) {
-                const latPrev = projLat.previsoes[idxP] ?? 0;
-                const jitPrev = projJit.previsoes[idxP] ?? 0;
-                const perPrev = projPer.previsoes[idxP] ?? 0;
-
-                const statusLat = classificarTendenciaDegradacao(
-                    latPrev,
-                    projLat.slope,
-                    limitesGrafico.latencia?.atencao ?? null,
-                    limitesGrafico.latencia?.critico ?? null
-                ).estado;
-
-                const statusJit = classificarTendenciaDegradacao(
-                    jitPrev,
-                    projJit.slope,
-                    limitesGrafico.jitter?.atencao ?? null,
-                    limitesGrafico.jitter?.critico ?? null
-                ).estado;
-
-                const statusPer = classificarTendenciaDegradacao(
-                    perPrev,
-                    projPer.slope,
-                    limitesGrafico.perda?.atencao ?? null,
-                    limitesGrafico.perda?.critico ?? null
-                ).estado;
-
-                predicao.push({
-                    horario: `P+${idxP + 1}`,
-
-                    latenciaTipicaMs: latPrev,
-                    jitterTipicoMs: jitPrev,
-                    perdaPacotesPct: perPrev,
-
-                    statusLatencia: statusLat,
-                    statusJitter: statusJit,
-                    statusPerda: statusPer
-                });
-            }
-
-            atualizarGraficoPrincipal({
-                historico: historico,
-                predicao: predicao,
-                limites: limitesGrafico
-            });
-
-            const qtd = filtrados.length;
-
-            const mediaPerda = qtd > 0
-                ? filtrados.reduce(function (acc, r) {
-                    return acc + Number(
-                        r.network_packet_loss_percentage || 0
-                    );
-                }, 0) / qtd
-                : 0;
-
-            const mediaAtraso = qtd > 0
-                ? filtrados.reduce(function (acc, r) {
-                    return acc + Number(r.net_latency_ms || 0);
-                }, 0) / qtd
-                : 0;
-
-            const totaisPacotes = extrairTotaisPacotes(filtrados);
-
-            const rankingDados = agregarServidores(filtrados, limitesParaAgregacao);
-
-            const criticosOrdenados = rankingDados
-                .filter(function (s) {
-                    return s.estadoRede === "CRITICO";
-                })
-                .sort(function (a, b) {
-                    return calcularImpactoServidor(b) - calcularImpactoServidor(a);
-                });
-
-            const atencaoOrdenados = rankingDados
-                .filter(function (s) {
-                    return s.estadoRede === "ATENCAO";
-                })
-                .sort(function (a, b) {
-                    return calcularImpactoServidor(b) - calcularImpactoServidor(a);
-                });
-
-            const cardPrioridade = criticosOrdenados.length > 0
-                ? {
-                    tipo: "CRITICO",
-                    titulo: "Servidores críticos na região",
-                    valor: criticosOrdenados.length,
-
-                    detalhes: criticosOrdenados.map(function (c) {
-                        return {
-                            servidor: c.servidor,
-                            metricasEstouradas: c.metricasEstouradas
-                        };
-                    })
-                }
-                : atencaoOrdenados.length > 0
-                    ? {
-                        tipo: "ATENCAO",
-                        titulo: "Servidores em atenção na região",
-                        valor: atencaoOrdenados.length,
-
-                        detalhes: atencaoOrdenados.map(function (a) {
-                            return {
-                                servidor: a.servidor,
-                                metrica: a.metricasEstouradas[0] || "rede"
-                            };
-                        })
-                    }
-                    : {
-                        tipo: "OK",
-                        titulo: "Servidores na região",
-                        valor: rankingDados.length,
-                        detalhes: []
-                    };
-
-            atualizarCardPrioridade({
-                cardPrioridade: cardPrioridade,
-                taxaPacotesPerdidosPct: mediaPerda,
-                variacaoAtrasosMs: mediaAtraso,
-                totalPacotes: totaisPacotes.totalPacotes,
-                pacotesPerdidos: totaisPacotes.pacotesPerdidos
-            }, rankingDados);
-
-            atualizarTabelaRanking(rankingDados);
-
-        }
-
-        // =========================================================
-        // DADOS DA CAMADA OURO
-        // =========================================================
-
-        function definirDadosOuro(novosRegistros) {
-            dadosOuroRaw = Array.isArray(novosRegistros)
-                ? novosRegistros
-                : [];
-
-            popularSelectRegiao(dadosOuroRaw);
-            popularSelectAno(dadosOuroRaw);
-
-            processarEAtualizarAnalytics();
-        }
-
-     function mapearGranularidadeApi() {
-    const periodo = (document.getElementById("selectPeriodo")?.value || "mensal").toLowerCase();
-    if (periodo === "anual" || periodo === "ano") return "ano";
-    if (periodo === "mensal" || periodo === "mes") return "mes";
-    if (periodo === "semanal" || periodo === "semana") return "semana";
-    if (periodo === "diario" || periodo === "dia") return "dia";
-    return periodo;
-}
-
-       async function carregarDadosOuro(urlBase = "/analytics/dados-s3") {
-    if (!urlBase) return;
-
-    try {
-        const params = new URLSearchParams();
-        const granularidade = mapearGranularidadeApi();
-        const ano = document.getElementById("selectAno")?.value;
-
-        if (granularidade) params.set("granularidade", granularidade);
-        if (ano) params.set("ano", ano);
-
-        const qs = params.toString();
-        const urlFinal = qs ? `${urlBase}?${qs}` : urlBase;
-
-        const json = await fetchComAuth(urlFinal);
-
-        const registros = Array.isArray(json)
-            ? json
-            : (
-                json.registros ||
-                json.dados ||
-                json.ouro ||
-                json.items ||
-                []
-            );
-
-        definirDadosOuro(registros);
-    } catch (erro) {
-        console.error(
-            "Erro ao carregar dados da camada Ouro:",
-            erro
-        );
-    }
-}
-        // buscando limites configurados no banco
-
-        async function buscarLimitesNoBanco(regiao = "") {
-            try {
-                const params = new URLSearchParams();
-                if (regiao) {
-                    params.append("regiao", regiao);
-                }
-
-                const qs = params.toString();
-                const urlOuRota = qs ? `/analytics/limites?${qs}` : "/analytics/limites";
-
-                return await fetchComAuth(urlOuRota);
-            } catch (erro) {
-                console.error("Erro ao buscar limites no banco:", erro);
-                return {};
-            }
-        }
-
-        // orquestrando duas funcoes melhorando a granulação
-
-        async function carregarLimitesGrafico(filtrados = [], regiao = "", idServidor = null) {
-            const limitesPorServidor = await buscarLimitesNoBanco(regiao);
-            return obterLimitesAtuaisParaGrafico(filtrados, limitesPorServidor, idServidor);
-        }
-
-        function resolverLimitesServidor(item, limitesAtivo = {}) {
-            const id = item?.idServidor ?? item?.id_servidor ?? item?.servidorId;
-            const registro = (id !== null && id !== undefined && limitesAtivo)
-                ? limitesAtivo[String(id)]
-                : null;
-
-            const numOuNull = (v) => {
-                const n = Number(v);
-                return Number.isFinite(n) ? n : null;
-            };
-
-            return {
-                atencao: {
-                    latencia: numOuNull(registro?.atencao?.latencia),
-                    jitter: numOuNull(registro?.atencao?.jitter),
-                    perda: numOuNull(registro?.atencao?.perda)
-                },
-                critico: {
-                    latencia: numOuNull(registro?.critico?.latencia),
-                    jitter: numOuNull(registro?.critico?.jitter),
-                    perda: numOuNull(registro?.critico?.perda)
-                }
-            };
-        }
-
-        function avaliarMetrica(valor, limAtencao, limCritico) {
-            const v = Number(valor);
-            if (!Number.isFinite(v)) return "OK";
-            if (limCritico !== null && v >= limCritico) return "CRITICO";
-            if (limAtencao !== null && v >= limAtencao) return "ATENCAO";
-            return "OK";
-        }
-
-        function classificarEstadoDinamico(latencia, jitter, perda, limitesServidor) {
-            const stLat = avaliarMetrica(
-                latencia,
-                limitesServidor?.atencao?.latencia ?? null,
-                limitesServidor?.critico?.latencia ?? null
-            );
-            const stJit = avaliarMetrica(
-                jitter,
-                limitesServidor?.atencao?.jitter ?? null,
-                limitesServidor?.critico?.jitter ?? null
-            );
-            const stPer = avaliarMetrica(
-                perda,
-                limitesServidor?.atencao?.perda ?? null,
-                limitesServidor?.critico?.perda ?? null
-            );
-
-            const nivel = [stLat, stJit, stPer].includes("CRITICO")
-                ? "CRITICO"
-                : [stLat, stJit, stPer].includes("ATENCAO")
-                    ? "ATENCAO"
-                    : "OK";
-
-            const metricasEstouradas = [];
-            if (nivel === "CRITICO") {
-                if (stPer === "CRITICO") metricasEstouradas.push("perda");
-                if (stLat === "CRITICO") metricasEstouradas.push("latencia");
-                if (stJit === "CRITICO") metricasEstouradas.push("jitter");
-            } else if (nivel === "ATENCAO") {
-                if (stPer === "ATENCAO") metricasEstouradas.push("perda");
-                if (stLat === "ATENCAO") metricasEstouradas.push("latencia");
-                if (stJit === "ATENCAO") metricasEstouradas.push("jitter");
-            }
-
-            return { estadoRede: nivel, metricasEstouradas };
-        }
-
-        // =========================================================
-        // INICIALIZAÇÃO
-        // =========================================================
-
-        document.addEventListener("DOMContentLoaded", function () {
-            deixarSeletorMenor();
-            configurarEventosFiltros();
-
-            popularSelectAno([]);
-
-            iniciarGraficos();
-
-            carregarDadosOuro("/analytics/dados-s3");
-
-            preencherUsuario();
-        });
-    </script>
+    // Carrega os dados iniciais do dashboard
+    carregarDadosAnalytics();
+</script>

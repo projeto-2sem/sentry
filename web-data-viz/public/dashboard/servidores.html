@@ -8,6 +8,7 @@
 
     <link rel="icon" href="../assets/imgs/logo_oficial.png">
     <link rel="stylesheet" href="../css/dashboards.css">
+    <link rel="stylesheet" href="../css/dashboard-julia.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -21,7 +22,7 @@
 
 <body onload="escreverNavbar()">
     <div class="container">
-   
+
         <aside class="sidebar" id="sidebar">
             <div class="sidebar_top_wrapper">
                 <div class="sidebar_logo">
@@ -47,6 +48,7 @@
                         <li class="sidebar_items"><i class="bi bi-headset"></i><span class="text-sidebar">Ajuda</span>
                         </li>
                     </a>
+
                 </ul>
             </div>
             <div class="sidebar_bot_wrapper">
@@ -67,64 +69,324 @@
             </div>
         </aside>
 
-  
+
         <main>
             <header class="server-header">
                 <div class="title-header">
                     <h1>Server</h1>
-                    <time id="date_now">30/09/2026</time>
+                    <time id="date_now"></time>
                 </div>
             </header>
             <section class="server-content">
                 <header class="server-content-header">
                     <h1 id="totalServidores">Total de servidores: 0</h1>
+                    <button class="btn-adicionar" onclick="abrirCardCreate()"
+                        title="Adicionar Servidor e Escalabilidade">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
                 </header>
 
-                <div class="status-container">
+                <div class="kpis">
+                    <div class="kpi-critico">
+                        <div class="titulos-kpis">
+                            <div class="bola-vermelha"></div>
+                            <span>Servidores críticos</span>
+                        </div>
+                        <h1 id="count-critico">0</h1>
+                    </div>
+                    <div class="kpi-atencao">
+                        <div>
+                            <div class="bola-amarela"></div>
+                            <span>Servidores atenção</span>
+                        </div>
+                        <h1 id="count-atencao">0</h1>
+                    </div>
+                    <div class="kpi-estavel">
+                        <div>
+                            <div class="bola-verde"></div>
+                            <span>Servidores estáveis</span>
+                        </div>
+                        <h1 id="count-estavel">0</h1>
+                    </div>
+                </div>
+
+                <div class="servidores-container">
+                    <div class="div-problemas">
+                        <div class="section-title-header">
+                            <h2 class="section-title">Problemas</h2>
+                        </div>
+                        <div class="scrollbar">
+                            <table>
+                                <tr>
+                                    <th>Servidor</th>
+                                    <th>Componente</th>
+                                    <th>Métrica</th>
+                                    <th>Gravidade</th>
+                                    <th></th>
+                                </tr>
+                                <tr>
+                                    <td>SRV</td>
+                                    <td>CPU</td>
+                                    <td>98%</td>
+                                    <td class="tipo">CRÍTICO</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+                                <tr>
+                                    <td>SRV</td>
+                                    <td>CPU</td>
+                                    <td>98%</td>
+                                    <td class="tipo">CRÍTICO</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+                                <tr>
+                                    <td>SRV</td>
+                                    <td>CPU</td>
+                                    <td>98%</td>
+                                    <td class="tipo">CRÍTICO</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+                                <tr>
+                                    <td>SRV</td>
+                                    <td>CPU</td>
+                                    <td>98%</td>
+                                    <td class="tipo">CRÍTICO</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+                                <tr>
+                                    <td>SRV</td>
+                                    <td>CPU</td>
+                                    <td>98%</td>
+                                    <td class="tipo">CRÍTICO</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+                                <tr>
+                                    <td>SRV</td>
+                                    <td>CPU</td>
+                                    <td>98%</td>
+                                    <td class="tipo">CRÍTICO</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+                                <tr>
+                                    <td>SRV</td>
+                                    <td>CPU</td>
+                                    <td>98%</td>
+                                    <td class="tipo">CRÍTICO</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+                                <tr>
+                                    <td>SRV</td>
+                                    <td>CPU</td>
+                                    <td>98%</td>
+                                    <td class="tipo">CRÍTICO</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+                                <tr>
+                                    <td>SRV</td>
+                                    <td>CPU</td>
+                                    <td>98%</td>
+                                    <td class="tipo">CRÍTICO</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+                                <tr>
+                                    <td>SRV</td>
+                                    <td>CPU</td>
+                                    <td>98%</td>
+                                    <td class="tipo">CRÍTICO</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="div-servidores">
+                        <div class="section-title-header">
+                            <h2 class="section-title">Servidores</h2>
+                        </div>
+                        <div class="scrollbar">
+                            <div class="search-bar">
+                                <input id="input_busca" type="text"
+                                    placeholder="  Pesquisar servidor (Hostname, Apelido, Modelo)..."
+                                    onkeyup="pesquisarServidor()">
+                                <button class="btn-buscar" onclick="pesquisarServidor()"><span> Buscar </span></button>
+                            </div>
+                            <div class="server-list" id="serverList">
+                                <article class="server-card dark-card">
+                                    <header class="server-card-header">
+                                        <div class="server-card-details">
+                                            <span class="badge-status badge-ativo">
+                                                Ativo
+                                            </span>
+
+                                            <p class="server-info-text">
+                                                Instalação: 01/10/2025
+                                                <span class="separator">|</span>
+                                                Dell PowerEdge R750
+                                                <span class="separator">|</span>
+                                                MAC: 00:50:56:a3:4c:13
+                                            </p>
+                                        </div>
+
+                                        <div class="server-card-actions">
+                                            <div class="status-dots">
+                                                <span class="dot dot-green"
+                                                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4b5563; margin-right:4px;"></span>
+                                                <span class="dot dot-yellow"
+                                                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4b5563; margin-right:4px;"></span>
+                                                <span class="dot dot-red"
+                                                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#22c55e;"></span>
+                                            </div>
+
+                                            <button class="btn-action" title="Excluir">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+
+                                            <button class="btn-action" title="Editar">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+
+                                            <button class="btn-action btn-expand" title="Expandir Métricas">
+                                                <i class="bi bi-chevron-down"></i>
+                                            </button>
+                                        </div>
+                                    </header>
+
+                                    <div>
+                                        <p class="server-name">Servidor Arquivos e Storage (SRV-FILE-01)</p>
+                                        <button>k</button>
+                                    </div>
+
+                                    <div class="server-metrics-container" style="display: none;">
+                                        <div class="metrics-content">
+                                            <button></button>
+                                            <div class="metrics-right-panel metrics-right-panel-4">
+                                                <div class="gauge-wrapper">
+                                                    <span>CPU</span>
+                                                    <div class="gauge-canvas-container">
+                                                        <canvas id="gauge-cpu-3"></canvas>
+                                                        <div class="gauge-text">5%</div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="gauge-wrapper">
+                                                    <span>RAM</span>
+                                                    <div class="gauge-canvas-container">
+                                                        <canvas id="gauge-ram-3"></canvas>
+                                                        <div class="gauge-text">5%</div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="gauge-wrapper">
+                                                    <span>DISCO</span>
+                                                    <div class="gauge-canvas-container">
+                                                        <canvas id="gauge-disco-3"></canvas>
+                                                        <div class="gauge-text">5%</div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="gauge-wrapper">
+                                                    <span>PACOTES</span>
+                                                    <div class="gauge-canvas-container">
+                                                        <canvas id="gauge-pacote-3"></canvas>
+                                                        <div class="gauge-text">0.1%</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- <div class="status-container">
                     <div class="status-left">
                         <h1> STATUS </h1>
+
                         <div class="server-status">
-                       
                             <div onclick="filtrarPorStatus('estavel')" class="dot-status" id="filtro-estavel">
-                                <img src="../assets/imgs/circulo-verde.png" alt="Status Verde" class="img-circulo"> 
+                                <img src="../assets/imgs/circulo-verde.png" alt="Status Verde" class="img-circulo">
                                 <span id="count-estavel">0</span>
                             </div>
-                           
+
                             <div onclick="filtrarPorStatus('atencao')" class="dot-status" id="filtro-atencao">
                                 <img src="../assets/imgs/circulo-amarelo.png" alt="Status Amarelo" class="img-circulo">
                                 <span id="count-atencao">0</span>
                             </div>
-                          
-                            <div onclick="filtrarPorStatus('critico')" class="dot-status active-filter" id="filtro-critico">
-                                <img src="../assets/imgs/circulo-vermelho.png" alt="Status Vermelho" class="img-circulo"> 
+
+                            <div onclick="filtrarPorStatus('critico')" class="dot-status active-filter"
+                                id="filtro-critico">
+                                <img src="../assets/imgs/circulo-vermelho.png" alt="Status Vermelho"
+                                    class="img-circulo">
                                 <span id="count-critico">0</span>
                             </div>
-                        </div>
-                    </div>
+                        </div> -->
+                <!-- </div>
 
                     <div class="status-legend">
-                        <div class="legend-item"><span class="legend-dot status-critical"></span><span>Crítico</span></div>
-                        <div class="legend-item"><span class="legend-dot status-attention"></span><span>Atenção</span></div>
-                        <div class="legend-item"><span class="legend-dot status-stable"></span><span>Estável</span></div>
-                    </div>
+                        <div class="legend-item"><span class="legend-dot status-critical"></span><span>Crítico</span>
+                        </div>
+                        <div class="legend-item"><span class="legend-dot status-attention"></span><span>Atenção</span>
+                        </div>
+                        <div class="legend-item"><span class="legend-dot status-stable"></span><span>Estável</span>
+                        </div>
+                    </div> -->
 
-                  
-                    <button class="btn-adicionar" onclick="abrirCardCreate()" title="Adicionar Servidor e Escalabilidade">
+
+                <!-- <button class="btn-adicionar" onclick="abrirCardCreate()"
+                        title="Adicionar Servidor e Escalabilidade">
                         <i class="bi bi-plus-lg"></i>
-                    </button>
-                </div>
+                    </button> -->
+    </div> -->
 
-                <div class="search-bar">
-                    <input id="input_busca" type="text" placeholder="Pesquisar servidor (Hostname, Apelido, Modelo)..." onkeyup="pesquisarServidor()">
+    <!-- <div class="search-bar">
+                    <input id="input_busca" type="text" placeholder="Pesquisar servidor (Hostname, Apelido, Modelo)..."
+                        onkeyup="pesquisarServidor()">
                     <button class="btn-buscar" onclick="pesquisarServidor()"><span> Buscar </span></button>
-                </div>
+                </div> -->
 
-                <div class="server-list" id="serverList"></div>
-            </section>
-        </main>
+    <!-- <div class="server-list" id="serverList"></div> -->
+    </section>
+    </main>
     </div>
 
-   
+
+    <div class="card-componentes" id="card-componentes">
+        <div class="componentes-content">
+            <span class="fechar-card" id="fechar-card" onclick="fecharCardComponentes('card-componentes')">&times;</span>
+            <h2>Mande email para outro funcionário</h2>
+            <p class="card-subtitulo">
+                Preencha os dados abaixo.
+            </p>
+
+            <div class="contato-input">
+                <label for="contato_nome">Nome do Administrador</label>
+                <input type="text" id="contato_nome" placeholder="Digite seu nome" />
+            </div>
+
+            <div class="contato-input">
+                <label for="contato_senha">Chave de segurança do seu email</label>
+                <input type="text" id="contato_senha" placeholder="Digite sua senha" />
+            </div>
+
+            <div class="contato-input">
+                <label for="contato_nome">Email do Destinatário</label>
+                <input type="text" id="contato_email" placeholder="email@exemplo.com" />
+            </div>
+
+            <div class="contato-input">
+                <label for="contato_nome">Mensagem</label>
+                <textarea id="contato_mensagem" placeholder="Digite sua mensagem" rows="4"></textarea>
+            </div>
+
+            <button class="btn-enviar-contato" id="btn-enviar-contato" onclick="email()">
+                Enviar mensagem
+            </button>
+        </div>
+    </div>
+
+
     <div class="cardEditSection" id="cardDeleteSection">
         <div id="cardExclusao" class="card card-delete">
             <div class="headCard">
@@ -178,7 +440,7 @@
         </div>
     </div>
 
- 
+
     <div class="cardCreateSection" id="cardCreateSection">
         <div id="cardCreate" class="card" style="width: 580px; max-height: 90vh; overflow-y: auto;">
             <div class="headCard">
@@ -211,7 +473,7 @@
                     <select id="ipt_SO_create"></select>
                 </div>
 
-                
+
                 <div class="inputComTxt" style="margin-top: 10px;">
                     <span class="txtInput">Métricas Monitoradas <span class="txtDestaque">*</span></span>
                     <div class="metrics-checkbox-grid">
@@ -234,12 +496,12 @@
                     </div>
                 </div>
 
-               
+
                 <div class="inputComTxt" style="margin-top: 10px;">
                     <span class="txtInput">Limites dos Componentes (%) <span class="txtDestaque">*</span></span>
-                    
+
                     <div class="escalabilidade-grid">
-               
+
                         <div class="escalabilidade-item">
                             <label>CPU (%)</label>
                             <div class="escalabilidade-labels-top">
@@ -252,7 +514,7 @@
                             </div>
                         </div>
 
-                       
+
                         <div class="escalabilidade-item">
                             <label>RAM (%)</label>
                             <div class="escalabilidade-labels-top">
@@ -265,7 +527,7 @@
                             </div>
                         </div>
 
-                       
+
                         <div class="escalabilidade-item">
                             <label>Disco (%)</label>
                             <div class="escalabilidade-labels-top">
@@ -304,14 +566,25 @@
 </html>
 
 <script src="../js/sessao.js"></script>
+<script src="../js/global-functions.js"></script>
 <script>
+    document.getElementById("date_now").innerHTML = diaAtual()
+
+    function abrirCardCreateComponentes(card) {
+        document.getElementById(card).style.display = "flex";
+    }
+
+    function fecharCardComponentes(card) {
+        document.getElementById(card).style.display = "none";
+    }
+
+
     document.getElementById("nome_usuario").innerText = sessionStorage.NOME_USUARIO || "Usuário";
     document.getElementById("cargo_usuario").innerText = sessionStorage.CARGO == "gestor" ? "Gestor" : "Analista";
     let sigla = sessionStorage.NOME_USUARIO ? sessionStorage.NOME_USUARIO.split(" ") : ["G", "S"];
     sigla = sigla[0][0] + (sigla[1] ? sigla[1][0] : "S");
     document.getElementById("siglas_usuario").innerText = sigla || "";
-    document.getElementById("date_now").innerHTML = "30/09/26";
-
+    
     function move_aside() {
         let move = document.getElementById("btn_move_aside");
         let data = move.dataset.hidden;
@@ -351,10 +624,118 @@
             },
             historico: {
                 horarios: ["22:15", "22:30", "22:45", "23:00", "23:30"],
+                cpu: [72.0, 78.4, 85.1, 90.0, 10.8],
+                ram: [40.5, 41.2, 42.0, 42.6, 10.7],
+                disco: [57.1, 57.3, 57.5, 57.6, 10.7],
+                perdaPacoteLinha: [1.0, 1.5, 2.0, 3.5, 4.8],
+                perdaPacoteVal: 4.8,
+                perdaPacote: "4.8%",
+                processos: [
+                    { nome: "svchost.exe", cpu: 45.5 },
+                    { nome: "lsass.exe", cpu: 8.7 },
+                    { nome: "System", cpu: 8.4 }
+                ]
+            }
+        },
+        {
+            idServidor: 2,
+            hostname: "SRV-DB-01",
+            apelido: "Servidor Banco de Dados",
+            modelo: "Dell PowerEdge R750",
+            mac: "00:50:56:a3:4c:12",
+            status: 1,
+            data_criacao: "01/11/2025",
+            limites: {
+                atencao: { cpu: 70, ram: 80, disco: 60, pacote: 2 },
+                critico: { cpu: 80, ram: 90, disco: 70, pacote: 5 }
+            },
+            variacoes: {
+                cpu: "-4.9%",
+                ram: "+0.9%",
+                disco: "-0.1%",
+                pacote: "-0.2%"
+            },
+            historico: {
+                horarios: ["22:15", "22:30", "22:45", "23:00", "23:30"],
+                cpu: [45.0, 42.1, 38.0, 32.0, 27.1],
+                situacaoCpu: null,
+                ram: [92.0, 92.5, 93.0, 93.1, 94.0],
+                situacaoRam: null,
+                disco: [69.5, 69.2, 69.0, 69.0, 68.9],
+                situacaoDisco: null,
+                perdaPacoteLinha: [0.5, 0.8, 1.0, 1.2, 1.5],
+                situacaoPerda: null,
+                perdaPacoteVal: 1.5,
+                perdaPacote: "1.5%",
+                processos: [
+                    { nome: "svchost.exe", cpu: 14.5 },
+                    { nome: "lsass.exe", cpu: 3.0 },
+                    { nome: "System", cpu: 3.8 }
+                ]
+            }
+        },
+        {
+            idServidor: 3,
+            hostname: "SRV-FILE-01",
+            apelido: "Servidor Arquivos e Storage",
+            modelo: "Dell PowerEdge R750",
+            mac: "00:50:56:a3:4c:13",
+            status: 1,
+            data_criacao: "01/10/2025",
+            limites: {
+                atencao: { cpu: 70, ram: 40, disco: 85, pacote: 2 },
+                critico: { cpu: 80, ram: 50, disco: 90, pacote: 5 }
+            },
+            variacoes: {
+                cpu: "+3.9%",
+                ram: "+0.8%",
+                disco: "+0.1%",
+                pacote: "0.0%"
+            },
+            historico: {
+                horarios: ["22:15", "22:30", "22:45", "23:00", "23:30"],
+                cpu: [5, 5, 5, 5, 5],
+                ram: [5, 5, 5, 5, 5],
+                disco: [5, 5, 5, 5, 5],
+                perdaPacoteLinha: [0.1, 0.1, 0.1, 0.1, 0.1],
+                perdaPacoteVal: 0.1,
+                perdaPacote: "0.1%",
+                processos: [
+                    { nome: "svchost.exe", cpu: 28.8 },
+                    { nome: "System", cpu: 6.9 },
+                    { nome: "lsass.exe", cpu: 3.5 }
+                ]
+            }
+        }
+    ];
+    let idServidorEditando = null;
+
+
+    const servidoresMockMVP = [
+        {
+            idServidor: 1,
+            hostname: "SRV-APP-01",
+            apelido: "Servidor Aplicação Principal",
+            modelo: "Dell PowerEdge R750",
+            mac: "00:50:56:a3:4c:11",
+            status: 1,
+            data_criacao: "01/10/2025",
+            limites: {
+                atencao: { cpu: 70, ram: 40, disco: 60, pacote: 2 },
+                critico: { cpu: 80, ram: 50, disco: 70, pacote: 5 }
+            },
+            variacoes: {
+                cpu: "+0.8%",
+                ram: "+0.1%",
+                disco: "+0.1%",
+                pacote: "+0.2%"
+            },
+            historico: {
+                horarios: ["22:15", "22:30", "22:45", "23:00", "23:30"],
                 cpu: [72.0, 78.4, 85.1, 90.0, 90.8],
                 ram: [40.5, 41.2, 42.0, 42.6, 42.7],
                 disco: [57.1, 57.3, 57.5, 57.6, 57.7],
-                perdaPacoteLinha: [1.0, 1.5, 2.0, 3.5, 4.8], 
+                perdaPacoteLinha: [1.0, 1.5, 2.0, 3.5, 4.8],
                 perdaPacoteVal: 4.8,
                 perdaPacote: "4.8%",
                 processos: [
@@ -417,115 +798,11 @@
             },
             historico: {
                 horarios: ["22:15", "22:30", "22:45", "23:00", "23:30"],
-                cpu: [10.2, 11.0, 12.0, 12.8, 16.7],
-                ram: [41.0, 41.5, 41.9, 42.1, 42.9],
-                disco: [94.0, 94.1, 94.2, 94.4, 94.5],
-                perdaPacoteLinha: [0.1, 0.1, 0.1, 0.1, 0.1],
+                cpu: [5, 5, 5, 5, 5],
+                ram: [5, 5, 5, 5, 5],
+                disco: [5, 5, 5, 5, 5],
+                perdaPacoteLinha: [5, 5, 5, 5, 5],
                 perdaPacoteVal: 0.1,
-                perdaPacote: "0.1%",
-                processos: [
-                    { nome: "svchost.exe", cpu: 28.8 },
-                    { nome: "System", cpu: 6.9 },
-                    { nome: "lsass.exe", cpu: 3.5 }
-                ]
-            }
-        }
-    ];
-    let idServidorEditando = null; 
-
-
-    const servidoresMockMVP = [
-        {
-            idServidor: 1,
-            hostname: "SRV-APP-01",
-            apelido: "Servidor Aplicação Principal",
-            modelo: "Dell PowerEdge R750",
-            mac: "00:50:56:a3:4c:11",
-            status: 1,
-            data_criacao: "01/10/2025",
-            limites: {
-                atencao: { cpu: 70, ram: 40, disco: 60, pacote: 2 },
-                critico: { cpu: 80, ram: 50, disco: 70, pacote: 5 }
-            },
-            variacoes: {
-                cpu: "+0.8%",        
-                ram: "+0.1%",        
-                disco: "+0.1%",      
-                pacote: "+0.2%"     
-            },
-            historico: {
-                horarios: ["22:15", "22:30", "22:45", "23:00", "23:30"],
-                cpu: [72.0, 78.4, 85.1, 90.0, 90.8],                
-                ram: [40.5, 41.2, 42.0, 42.6, 42.7],                 
-                disco: [57.1, 57.3, 57.5, 57.6, 57.7],               
-                perdaPacoteLinha: [1.0, 1.5, 2.0, 3.5, 4.8],
-                perdaPacoteVal: 4.8,                               
-                perdaPacote: "4.8%",
-                processos: [
-                    { nome: "svchost.exe", cpu: 45.5 },
-                    { nome: "lsass.exe", cpu: 8.7 },
-                    { nome: "System", cpu: 8.4 }
-                ]
-            }
-        },
-        {
-            idServidor: 2,
-            hostname: "SRV-DB-01",
-            apelido: "Servidor Banco de Dados",
-            modelo: "Dell PowerEdge R750",
-            mac: "00:50:56:a3:4c:12",
-            status: 1,
-            data_criacao: "01/11/2025",
-            limites: {
-                atencao: { cpu: 70, ram: 80, disco: 60, pacote: 2 },
-                critico: { cpu: 80, ram: 90, disco: 70, pacote: 5 }
-            },
-            variacoes: {
-                cpu: "-4.9%",
-                ram: "+0.9%",
-                disco: "-0.1%",
-                pacote: "-0.2%"
-            },
-            historico: {
-                horarios: ["22:15", "22:30", "22:45", "23:00", "23:30"],
-                cpu: [45.0, 42.1, 38.0, 32.0, 27.1],                 
-                ram: [92.0, 92.5, 93.0, 93.1, 94.0],                 
-                disco: [69.5, 69.2, 69.0, 69.0, 68.9],               
-                perdaPacoteLinha: [0.5, 0.8, 1.0, 1.2, 1.5],
-                perdaPacoteVal: 1.5,                                 
-                perdaPacote: "1.5%",
-                processos: [
-                    { nome: "svchost.exe", cpu: 14.5 },
-                    { nome: "lsass.exe", cpu: 3.0 },
-                    { nome: "System", cpu: 3.8 }
-                ]
-            }
-        },
-        {
-            idServidor: 3,
-            hostname: "SRV-FILE-01",
-            apelido: "Servidor Arquivos e Storage",
-            modelo: "Dell PowerEdge R750",
-            mac: "00:50:56:a3:4c:13",
-            status: 1,
-            data_criacao: "01/10/2025",
-            limites: {
-                atencao: { cpu: 70, ram: 40, disco: 85, pacote: 2 },
-                critico: { cpu: 80, ram: 50, disco: 90, pacote: 5 }
-            },
-            variacoes: {
-                cpu: "+3.9%",
-                ram: "+0.8%",
-                disco: "+0.1%",
-                pacote: "0.0%"
-            },
-            historico: {
-                horarios: ["22:15", "22:30", "22:45", "23:00", "23:30"],
-                cpu: [10.2, 11.0, 12.0, 12.8, 16.7],                 
-                ram: [41.0, 41.5, 41.9, 42.1, 42.9],                 
-                disco: [94.0, 94.1, 94.2, 94.4, 94.5],               
-                perdaPacoteLinha: [0.1, 0.1, 0.1, 0.1, 0.1],
-                perdaPacoteVal: 0.1,                                 
                 perdaPacote: "0.1%",
                 processos: [
                     { nome: "svchost.exe", cpu: 28.8 },
@@ -550,9 +827,9 @@
         listar();
     };
 
-function listar() {
+    function listar() {
         listarSO();
-        
+
         fetch(`/servidores/listar/${sessionStorage.ID_EMPRESA || 1}`)
             .then(function (resposta) {
                 if (resposta.ok) {
@@ -562,15 +839,17 @@ function listar() {
                                 const mockRef = servidoresMockMVP[index] || servidoresMockMVP[0];
                                 return {
                                     ...srv,
-                                    apelido: srv.apelido || srv.hostname || mockRef.apelido,
-                                    modelo: srv.modelo || mockRef.modelo,
-                                    mac: srv.mac || mockRef.mac,
-                                    data_criacao: srv.data_criacao || srv.dtCriacao || srv.dataCriacao || mockRef.data_criacao,
-                                    limites: srv.limites || mockRef.limites,
-                                    variacoes: srv.variacoes || mockRef.variacoes,
-                                    historico: srv.historico || mockRef.historico
+                                    apelido: srv.apelido || srv.hostname,
+                                    modelo: srv.modelo,
+                                    mac: srv.mac,
+                                    data_criacao: srv.data_criacao || srv.dtCriacao || srv.dataCriacao,
+                                    limites: srv.limites,
+                                    variacoes: srv.variacoes,
+                                    historico: srv.historico
                                 };
                             });
+
+                            console.log(servidoresData);
                         } else {
                             servidoresData = servidoresMockMVP;
                         }
@@ -587,6 +866,35 @@ function listar() {
                 atualizarContadoresEExibir();
             });
     }
+
+    function calcularCondicaoComponente(server) {
+        const h = server.historico;
+        const lim = server.limites;
+        const cpuAtual = h.cpu[h.cpu.length - 1];
+        const ramAtual = h.ram[h.ram.length - 1];
+        const discoAtual = h.disco[h.disco.length - 1];
+        const pacoteAtual = h.perdaPacoteVal !== undefined ? h.perdaPacoteVal : parseFloat(h.perdaPacote);
+
+        const metricas = {
+            cpu: cpuAtual,
+            ram: ramAtual,
+            disco: discoAtual,
+            pacote: pacoteAtual
+        };
+
+        Object.entries(metricas).forEach(([metrica, valor]) => {
+            if (valor >= lim.critico[metrica]) {
+                h[`situacao${metrica.charAt(0).toUpperCase() + metrica.slice(1)}`] = 'critico';
+            } else if (valor >= lim.atencao[metrica]) {
+                h[`situacao${metrica.charAt(0).toUpperCase() + metrica.slice(1)}`] = 'atencao';
+            } else {
+                h[`situacao${metrica.charAt(0).toUpperCase() + metrica.slice(1)}`] = 'estavel';
+            }
+        });
+
+        return;
+    }
+
     function calcularCondicaoServidor(server) {
         const h = server.historico;
         const lim = server.limites;
@@ -611,6 +919,7 @@ function listar() {
 
         const servidoresProcessados = servidoresData.map(server => {
             const cond = calcularCondicaoServidor(server);
+            calcularCondicaoComponente(server);
             if (cond === 'estavel') countEstavel++;
             else if (cond === 'atencao') countAtencao++;
             else if (cond === 'critico') countCritico++;
@@ -626,7 +935,7 @@ function listar() {
 
     function filtrarPorStatus(status) {
         filtroStatusAtual = status;
-        
+
         document.querySelectorAll('.dot-status').forEach(el => el.classList.remove('active-filter'));
         document.getElementById(`filtro-${status}`).classList.add('active-filter');
 
@@ -637,19 +946,15 @@ function listar() {
         const termoBusca = document.getElementById("input_busca").value.toLowerCase();
 
         const filtrados = servidores.filter(server => {
-            if (filtroStatusAtual && server.condicaoCalculada !== filtroStatusAtual) {
-                return false;
-            }
-
             const apelido = (server.apelido || "").toLowerCase();
             const hostname = (server.hostname || "").toLowerCase();
             const modelo = (server.modelo || "").toLowerCase();
             const mac = (server.mac || "").toLowerCase();
 
-            return apelido.includes(termoBusca) || 
-                   hostname.includes(termoBusca) || 
-                   modelo.includes(termoBusca) || 
-                   mac.includes(termoBusca);
+            return apelido ||
+                hostname ||
+                modelo ||
+                mac;
         });
 
         listarServidores(filtrados);
@@ -690,7 +995,8 @@ function listar() {
 
         const serverList = document.getElementById("serverList");
         if (!serverList) return;
-        serverList.innerHTML = "";
+        serverList.innerHTML = `
+        `;
 
         if (servidores.length === 0) {
             serverList.innerHTML = `<p style="text-align: center; color: #94a3b8; padding: 20px;">Nenhum servidor encontrado com este filtro.</p>`;
@@ -719,18 +1025,18 @@ function listar() {
             `;
 
             let htmlProcessos = "";
-            for (let p = 0; p < h.processos.length; p++) {
-                let proc = h.processos[p];
-                htmlProcessos += `
-                <div class="process-item">
-                    <div class="process-info">
-                        <span class="process-name">${proc.nome}</span>
-                        <span class="process-status">Em execução</span>
-                    </div>
-                    <div class="process-bar"><span style="width: ${Math.min(proc.cpu, 100)}%"></span></div>
-                    <span class="process-cpu-value">CPU: ${proc.cpu}%</span>
-                </div>`;
-            }
+            // for (let p = 0; p < h.processos.length; p++) {
+            //     let proc = h.processos[p];
+            //     htmlProcessos += `
+            //     <div class="process-item">
+            //         <div class="process-info">
+            //             <span class="process-name">${proc.nome}</span>
+            //             <span class="process-status">Em execução</span>
+            //         </div>
+            //         <div class="process-bar"><span style="width: ${Math.min(proc.cpu, 100)}%"></span></div>
+            //         <span class="process-cpu-value">CPU: ${proc.cpu}%</span>
+            //     </div>`;
+            // }
 
             serverList.innerHTML += `
 <article class="server-card dark-card">
@@ -768,35 +1074,15 @@ function listar() {
         </div>
     </header>
 
-    <p class="server-name">${server.apelido} (${server.hostname})</p>
+    <div class="div-name">
+        <p class="server-name">${server.apelido} (${server.hostname})</p>
+         <button onclick= telaPredicao(${server.idServidor})>Previsão</button>
+    </div>
 
     <div class="server-metrics-container" id="metrics-${server.idServidor}" style="display: none;">
+        <button onclick="abrirCardCreateComponentes('card-componentes')" class="button-componentes">Detalhe</button>
         <div class="metrics-content">
-
-            <div class="metrics-left-panel">
-                <div class="kpi-cards-grid">
-                    <div class="kpi-card">
-                        <span>CPU</span>
-                        <h2>${v.cpu}</h2>
-                    </div>
-                    <div class="kpi-card">
-                        <span>RAM</span>
-                        <h2>${v.ram}</h2>
-                    </div>
-                    <div class="kpi-card">
-                        <span>DISCO</span>
-                        <h2>${v.disco}</h2>
-                    </div>
-                    <div class="kpi-card packet-loss-card">
-                        <span>PERDA DE PACOTES</span>
-                        <h2>${v.pacote}</h2>
-                    </div>
-                </div>
-                <div class="chart-container">
-                    <canvas id="line-chart-${server.idServidor}"></canvas>
-                </div>
-            </div>
-
+            
             <div class="metrics-right-panel metrics-right-panel-4">
                 <div class="gauge-wrapper">
                     <span>CPU</span>
@@ -828,13 +1114,7 @@ function listar() {
                 </div>
             </div>
 
-            <div class="processes-panel">
-                <h3>
-                    <i class="bi bi-cpu"></i>
-                    Processos ativos
-                </h3>
-                ${htmlProcessos}
-            </div>
+            
 
         </div>
     </div>
@@ -877,7 +1157,7 @@ function listar() {
             data: {
                 labels: h.horarios,
                 datasets: [
-                
+
                     { label: 'CPU (%)', data: h.cpu, borderColor: '#00F0FF', borderWidth: 2, fill: false, tension: 0.1 },
                     { label: 'RAM (%)', data: h.ram, borderColor: '#D946EF', borderWidth: 2, fill: false, tension: 0.1 },
                     { label: 'Disco (%)', data: h.disco, borderColor: '#10B981', borderWidth: 2, fill: false, tension: 0.1 },
@@ -1076,5 +1356,11 @@ function listar() {
             document.getElementById("siglas_usuario").innerText = sigla || "";
         }
     }
+
+    function telaPredicao(idServidor){
+        window.location.href = `./dashboardRicardo.html?=${idServidor}`
+    }
+
 </script>
+
 </html>
