@@ -48,12 +48,7 @@
                         <li class="sidebar_items"><i class="bi bi-headset"></i><span class="text-sidebar">Ajuda</span>
                         </li>
                     </a>
-                    <div style="margin-bottom: 8px;">
-  <a href="dashboardRicardo.html?idEmpresa=1&idServidor=1"
-     style="display: inline-block; background: #2563eb; color: #fff; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600;">
-    Abrir Dashboard Preditiva
-  </a>
-</div>
+
                 </ul>
             </div>
             <div class="sidebar_bot_wrapper">
@@ -117,8 +112,8 @@
 
                 <div class="servidores-container">
                     <div class="div-problemas">
-                        <div>
-                            <span class="span">Problemas</span>
+                        <div class="section-title-header">
+                            <h2 class="section-title">Problemas</h2>
                         </div>
                         <div class="scrollbar">
                             <table>
@@ -204,8 +199,8 @@
                     </div>
 
                     <div class="div-servidores">
-                        <div>
-                            <span class="span">Servidores</span>
+                        <div class="section-title-header">
+                            <h2 class="section-title">Servidores</h2>
                         </div>
                         <div class="scrollbar">
                             <div class="search-bar">
@@ -1081,7 +1076,7 @@
 
     <div class="div-name">
         <p class="server-name">${server.apelido} (${server.hostname})</p>
-         <button>Previsão</button>
+         <button onclick= telaPredicao(${server.idServidor})>Previsão</button>
     </div>
 
     <div class="server-metrics-container" id="metrics-${server.idServidor}" style="display: none;">
@@ -1361,6 +1356,11 @@
             document.getElementById("siglas_usuario").innerText = sigla || "";
         }
     }
+
+    function telaPredicao(idServidor){
+        window.location.href = `./dashboardRicardo.html?=${idServidor}`
+    }
+
 </script>
 
 </html>
