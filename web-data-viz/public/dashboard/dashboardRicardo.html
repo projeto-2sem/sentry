@@ -255,32 +255,32 @@
     };
 
     const dadosAvancados = {
-cpu: {
+        cpu: {
             unidadeEixoY: "% (CPU)",
             limiteAncora: 80,
             rotuloAncora: "Limite Crítico (80%)",
             limiarRisco: 75,
             rotuloRisco: "Alerta Crítico (75%)",
-            contextoRegressao: "10 marcos (T-7 a +2h) • Âncora vermelha = Limite crítico 80%",
-            contextoRisco: "Probabilidade acumulada em 10 marcos • Âncora em 75% indica risco elevado",
-            labels: ["T-7", "T-6", "T-5", "T-4", "T-3", "T-2", "T-1", "Atual", "+1h", "+2h"],
-            real: [60, 66, 70, 72, 78, 85, 88, 90.8, null, null],
-            tendencia: [67, 70, 73, 76, 79, 82, 85, 88, 91, 94],
-            risco: [24, 30, 40, 45, 60, 75, 85, 92, 96, 99],
-            equacao: "y = 2.4x + 43.6",
+            contextoRegressao: "10 medições • Hora da medição no X × Valor atual no Y",
+            contextoRisco: "Probabilidade acumulada em 10 medições • Âncora em 75% indica risco elevado",
+            labels: ["15:40", "15:41", "15:42", "15:43", "15:44", "15:45", "15:46", "15:47", "15:48", "15:49"],
+            real: [60, 66, 70, 72, 78, 85, 88, 89.2, 90.0, 90.8],
+            tendencia: [63.5, 66.8, 70.1, 73.4, 76.7, 80.0, 83.3, 86.6, 89.9, 93.2],
+            risco: [24, 30, 40, 45, 60, 75, 85, 88, 90, 92],
+            equacao: "y = 3.30x + 63.5",
             kpi1: "90.8%", ref1: "Acima do limite crítico (80%)", cor1: "#ef4444",
-            kpi2: "+2.4% /h", taxaAtualNum: 2.4, taxaAnteriorNum: 1.8, unidadeTaxa: "% /h",
-            ref2: "Anterior: +1.8% /h (+0.6% /h)", cor2: "#facc15",
+            kpi2: "+0.8% /h", taxaAtualNum: 0.8, taxaAnteriorNum: 1.2, unidadeTaxa: "% /h",
+            ref2: "Anterior: +1.2% /h", cor2: "#facc15",
             kpi3: "8 Dias", ref3: "Janela até saturação crítica", cor3: "#ef4444",
             badgeTexto: "CRÍTICO", badgeCor: "#ef4444",
             diagnostico: `
-                <span class="texto-destaque-bloco">Alta de +2.4%/h ultrapassou o limite crítico de 80% no histórico recente.</span>
-                <span class="texto-detalhe-bloco">A projeção linear aponta continuidade da elevação nos próximos marcos (+1h e +2h), puxada pelo processo <strong>svchost.exe (45.5%)</strong>.</span>
-                <span class="evidencia-tag evidencia-tag-alerta">Risco acumulado: 92% no marco Atual</span>
+                <span class="texto-destaque-bloco">Uso atual de 90.8% ultrapassou o limite crítico de 80% nas medições recentes.</span>
+                <span class="texto-detalhe-bloco">A evolução ao longo das 10 medições mantém patamar elevado, com destaque para <strong>svchost.exe (45.5%)</strong>.</span>
+                <span class="evidencia-tag evidencia-tag-alerta">Risco acumulado: 92% na última medição</span>
             `,
             impacto: `
                 <span class="texto-destaque-bloco">Gargalo iminente em requisições SCADA e elevação de latência.</span>
-                <span class="texto-detalhe-bloco">Se o ritmo atual se mantiver, pode haver lentidão ou travamentos na linha de produção ainda antes do encerramento do turno.</span>
+                <span class="texto-detalhe-bloco">Com CPU acima do limite crítico, há risco de lentidão ou travamentos na linha de produção antes do fim do turno.</span>
                 <span class="evidencia-tag evidencia-tag-alerta">Urgência: Curto prazo (turno atual)</span>
             `,
             recomendacao: "Reiniciar serviço de aplicação ou realocar carga na janela de baixa operação: <strong>Amanhã, das 02:00 às 03:30</strong>."
@@ -291,21 +291,21 @@ cpu: {
             rotuloAncora: "Limite Crítico (80%)",
             limiarRisco: 75,
             rotuloRisco: "Alerta Crítico (75%)",
-            contextoRegressao: "10 marcos (T-7 a +2h) • Margem ampla abaixo de 80%",
-            contextoRisco: "Probabilidade acumulada em 10 marcos • Baixo risco no horizonte",
-            labels: ["T-7", "T-6", "T-5", "T-4", "T-3", "T-2", "T-1", "Atual", "+1h", "+2h"],
-            real: [41, 42, 42, 42, 42.5, 42.5, 42.6, 42.7, null, null],
-            tendencia: [41.2, 41.5, 41.8, 42, 42.2, 42.4, 42.6, 42.8, 43.0, 43.2],
-            risco: [9, 10, 10, 11, 11, 12, 12, 12, 13, 13],
-            equacao: "y = 0.3x + 38.1",
+            contextoRegressao: "10 medições • Hora da medição no X × Valor atual no Y",
+            contextoRisco: "Probabilidade acumulada em 10 medições • Baixo risco no horizonte",
+            labels: ["15:40", "15:41", "15:42", "15:43", "15:44", "15:45", "15:46", "15:47", "15:48", "15:49"],
+            real: [41, 41.5, 42, 42, 42.2, 42.4, 42.5, 42.6, 42.7, 42.7],
+            tendencia: [41.3, 41.5, 41.7, 41.9, 42.1, 42.3, 42.5, 42.6, 42.8, 42.9],
+            risco: [9, 10, 10, 11, 11, 11, 12, 12, 12, 12],
+            equacao: "y = 0.18x + 41.3",
             kpi1: "42.7%", ref1: "Folga de 37.3 p.p. até limite (80%)", cor1: "#22c55e",
-            kpi2: "+0.3% /h", taxaAtualNum: 0.3, taxaAnteriorNum: 0.4, unidadeTaxa: "% /h",
-            ref2: "Anterior: +0.4% /h (-0.1% /h)", cor2: "#22c55e",
+            kpi2: "+0.0% /h", taxaAtualNum: 0.0, taxaAnteriorNum: 0.1, unidadeTaxa: "% /h",
+            ref2: "Anterior: +0.1% /h", cor2: "#22c55e",
             kpi3: "Estável (>30d)", ref3: "Sem ruptura prevista no ciclo", cor3: "#22c55e",
             badgeTexto: "ESTÁVEL", badgeCor: "#22c55e",
             diagnostico: `
-                <span class="texto-destaque-bloco">Curva estável em 42.7% com inclinação residual de +0.3%/h.</span>
-                <span class="texto-detalhe-bloco">O comportamento ao longo dos 10 marcos permanece bem abaixo do limite de 80%, sem sinais de vazamento de memória (<em>memory leak</em>).</span>
+                <span class="texto-destaque-bloco">Curva estável em 42.7% nas 10 medições registradas.</span>
+                <span class="texto-detalhe-bloco">O consumo permanece bem abaixo do limite de 80%, sem indícios de vazamento de memória (<em>memory leak</em>).</span>
                 <span class="evidencia-tag evidencia-tag-ok">Risco acumulado: 12% (Faixa segura)</span>
             `,
             impacto: `
@@ -316,34 +316,34 @@ cpu: {
             recomendacao: "Nenhuma intervenção imediata necessária. Manter monitoramento padrão de rotina."
         },
         disco: {
-            unidadeEixoY: "GB (Disco)",
-            limiteAncora: 700,
-            rotuloAncora: "Capacidade Máxima (700 GB)",
+            unidadeEixoY: "% (Disco)",
+            limiteAncora: 80,
+            rotuloAncora: "Limite Crítico (80%)",
             limiarRisco: 75,
             rotuloRisco: "Alerta Crítico (75%)",
-            contextoRegressao: "10 marcos (D-7 a +2d) • Âncora em 700 GB (capacidade total)",
-            contextoRisco: "Risco de bloqueio em 10 marcos • Atenção em 80% hoje",
-            labels: ["D-7", "D-6", "D-5", "D-4", "D-3", "D-2", "D-1", "Atual", "+1d", "+2d"],
-            real: [450, 460, 470, 480, 490, 500, 508, 512, null, null],
-            tendencia: [454, 460, 466, 472, 478, 484, 490, 496, 502, 508],
-            risco: [45, 50, 55, 60, 65, 70, 75, 80, 85, 90],
-            equacao: "y = 6.0x + 406.0",
-            kpi1: "512 GB", ref1: "73.1% de 700 GB ocupados", cor1: "#facc15",
-            kpi2: "+6.0 GB/d", taxaAtualNum: 6.0, taxaAnteriorNum: 4.8, unidadeTaxa: " GB/d",
-            ref2: "Anterior: +4.8 GB/d (+1.2 GB/d)", cor2: "#facc15",
-            kpi3: "31 Dias", ref3: "Estimativa até esgotar partição", cor3: "#facc15",
+            contextoRegressao: "10 medições • Hora da medição no X × Valor atual no Y",
+            contextoRisco: "Risco de saturação em 10 medições • Âncora em 75% indica alerta",
+            labels: ["15:40", "15:41", "15:42", "15:43", "15:44", "15:45", "15:46", "15:47", "15:48", "15:49"],
+            real: [55.0, 55.4, 55.8, 56.1, 56.4, 56.8, 57.1, 57.4, 57.6, 57.7],
+            tendencia: [55.1, 55.4, 55.7, 56.0, 56.3, 56.6, 56.9, 57.2, 57.5, 57.8],
+            risco: [35, 38, 42, 45, 48, 52, 55, 58, 60, 62],
+            equacao: "y = 0.30x + 55.1",
+            kpi1: "57.7%", ref1: "22.3 p.p. abaixo do limite crítico (80%)", cor1: "#facc15",
+            kpi2: "+0.1% /h", taxaAtualNum: 0.1, taxaAnteriorNum: 0.2, unidadeTaxa: "% /h",
+            ref2: "Anterior: +0.2% /h", cor2: "#facc15",
+            kpi3: "31 Dias", ref3: "Estimativa até saturação da partição", cor3: "#facc15",
             badgeTexto: "ATENÇÃO", badgeCor: "#facc15",
             diagnostico: `
-                <span class="texto-destaque-bloco">Crescimento constante de +6.0 GB/dia caminha rumo aos 700 GB.</span>
-                <span class="texto-detalhe-bloco">A ocupação atual de 512 GB (73.1%) reflete o acúmulo de logs históricos de telemetria sem política de limpeza ou rotação ativa.</span>
-                <span class="evidencia-tag">Risco acumulado: 80% (Atenção)</span>
+                <span class="texto-destaque-bloco">Ocupação em 57.7% com avanço gradual nas 10 medições.</span>
+                <span class="texto-detalhe-bloco">O crescimento acompanha o acúmulo de logs e arquivos operacionais; vale monitorar a política de retenção.</span>
+                <span class="evidencia-tag">Risco acumulado: 62% (Moderado / Atenção)</span>
             `,
             impacto: `
-                <span class="texto-destaque-bloco">Risco de bloqueio na gravação de logs e históricos em ~31 dias.</span>
-                <span class="texto-detalhe-bloco">A saturação total da partição interromperia registros de auditoria e telemetria, dificultando diagnósticos futuros.</span>
-                <span class="evidencia-tag">Urgência: Médio prazo (Ruptura em 31 dias)</span>
+                <span class="texto-destaque-bloco">Sem bloqueio imediato, mas exige planejamento de espaço.</span>
+                <span class="texto-detalhe-bloco">A saturação completa do volume afetaria gravações de logs e telemetria caso o ritmo suba.</span>
+                <span class="evidencia-tag">Urgência: Médio prazo (Planejamento preventivo)</span>
             `,
-            recomendacao: "Ativar compressão automática de logs antigos ou expandir o volume em +200 GB na próxima janela."
+            recomendacao: "Ativar compressão ou rotação de logs antigos e acompanhar a ocupação nas próximas coletas."
         }
     };
 
@@ -355,14 +355,104 @@ cpu: {
         return null;
     }
 
+    function extrairHoraCurta(ts, idx) {
+        if (!ts) return `M${idx + 1}`;
+        const match = String(ts).match(/(\d{2}:\d{2})/);
+        if (match) return match[1];
+        const dt = new Date(ts);
+        return Number.isNaN(dt.getTime())
+            ? String(ts)
+            : dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function calcularRegressaoLinear(valores) {
+        const n = valores.length;
+        if (n < 2) {
+            return {
+                linhaTendencia: valores.slice(),
+                inclinacao: 0,
+                intercepto: valores[0] ?? 0
+            };
+        }
+
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+        for (let i = 0; i < n; i++) {
+            const x = i;
+            const y = Number(valores[i]);
+            sumX += x;
+            sumY += y;
+            sumXY += x * y;
+            sumXX += x * x;
+        }
+
+        const denom = (n * sumXX) - (sumX * sumX);
+        const inclinacao = denom === 0 ? 0 : ((n * sumXY) - (sumX * sumY)) / denom;
+        const intercepto = (sumY - inclinacao * sumX) / n;
+
+        const linhaTendencia = [];
+        for (let i = 0; i < n; i++) {
+            linhaTendencia.push(Number((intercepto + inclinacao * i).toFixed(2)));
+        }
+
+        return {
+            linhaTendencia,
+            inclinacao: Number(inclinacao.toFixed(2)),
+            intercepto: Number(intercepto.toFixed(2))
+        };
+    }
+
+    function formatarComparativoTaxa(comp) {
+        const atual = Number(comp.taxaAtualNum);
+        const anterior = Number(comp.taxaAnteriorNum);
+        const unidade = comp.unidadeTaxa || (comp.unidadeEixoY?.includes("GB") ? " GB/d" : "% /h");
+
+        if (Number.isNaN(atual) || Number.isNaN(anterior)) {
+            return {
+                badgeTexto: comp.deltaTexto || "vs. anterior",
+                badgeClasse: "kpi-delta-atencao",
+                refTexto: comp.ref2
+            };
+        }
+
+        const diff = atual - anterior;
+        const sinalAtual = atual >= 0 ? "+" : "";
+        const sinalAnt = anterior >= 0 ? "+" : "";
+        const sinalDiff = diff >= 0 ? "+" : "";
+        const antFmt = `${sinalAnt}${anterior.toFixed(1)}${unidade}`;
+        const diffFmt = `${sinalDiff}${diff.toFixed(1)}${unidade}`;
+
+        if (Math.abs(diff) < 0.05) {
+            return {
+                badgeTexto: `• Manteve (${antFmt})`,
+                badgeClasse: "kpi-delta-melhora",
+                refTexto: `Anterior: ${antFmt} (sem variação vs. medida anterior)`
+            };
+        }
+
+        if (diff > 0) {
+            const severidade = comp.cor2 === "#ef4444" || atual >= 1.5 || (unidade.includes("GB") && diff >= 1.0)
+                ? "kpi-delta-piora"
+                : "kpi-delta-atencao";
+            return {
+                badgeTexto: `▲ Aumentou (${diffFmt})`,
+                badgeClasse: severidade,
+                refTexto: `Anterior: ${antFmt} (${sinalAnt}${anterior.toFixed(1)} → ${sinalAtual}${atual.toFixed(1)}${unidade})`
+            };
+        }
+
+        return {
+            badgeTexto: `▼ Caiu (${diffFmt})`,
+            badgeClasse: "kpi-delta-melhora",
+            refTexto: `Anterior: ${antFmt} (redução de ${Math.abs(diff).toFixed(1)}${unidade})`
+        };
+    }
+
     function normalizarComponente(base, apiComp, tipo) {
         if (!apiComp || typeof apiComp !== "object") return base;
 
-        const sufixoUnidade = tipo === "disco" ? " GB" : "%";
+        const sufixoUnidade = tipo === "disco" && String(base.unidadeEixoY || "").includes("GB") ? " GB" : "%";
+        const unidadeTaxa = tipo === "disco" && String(base.unidadeEixoY || "").includes("GB") ? " GB/d" : "% /h";
         const kpisObj = apiComp.kpis || {};
-
-        const taxaAtualNum = typeof rawKpi2 === "number" ? rawKpi2 : base.taxaAtualNum;
-        const taxaAnteriorNum = apiComp.taxaAnteriorNum ?? apiComp.taxa_anterior ?? kpisObj.taxa_anterior ?? base.taxaAnteriorNum;
 
         const rawKpi1 = apiComp.kpi1 ?? kpisObj.uso_atual ?? kpisObj.atual ?? apiComp.uso_atual ?? apiComp.valor_atual;
         const rawKpi2 = apiComp.kpi2 ?? kpisObj.taxa_crescimento ?? kpisObj.crescimento ?? apiComp.taxa_crescimento ?? apiComp.crescimento;
@@ -374,7 +464,7 @@ cpu: {
 
         const kpi2Formatado = rawKpi2 !== undefined && rawKpi2 !== null
             ? (typeof rawKpi2 === "number"
-                ? `${rawKpi2 >= 0 ? "+" : ""}${rawKpi2.toFixed(2)}${tipo === "disco" ? " GB/d" : "% /h"}`
+                ? `${rawKpi2 >= 0 ? "+" : ""}${rawKpi2.toFixed(1)}${unidadeTaxa}`
                 : String(rawKpi2))
             : base.kpi2;
 
@@ -389,6 +479,38 @@ cpu: {
         const cor2 = apiComp.cor2 ?? kpisObj.cor2 ?? base.cor2;
         const cor3 = apiComp.cor3 ?? kpisObj.cor3 ?? badgeCor ?? base.cor3;
 
+        const taxaAtualNum = typeof rawKpi2 === "number"
+            ? rawKpi2
+            : (apiComp.taxaAtualNum ?? base.taxaAtualNum);
+        const taxaAnteriorNum = apiComp.taxaAnteriorNum ?? apiComp.taxa_anterior ?? kpisObj.taxa_anterior ?? base.taxaAnteriorNum;
+
+        const labelsRecebidos = Array.isArray(apiComp.labels) ? apiComp.labels.slice(-10) : base.labels;
+        const realRecebido = Array.isArray(apiComp.real ?? apiComp.historico)
+            ? (apiComp.real ?? apiComp.historico).slice(-10)
+            : base.real;
+
+        const valoresNumericos = realRecebido
+            .map((v) => Number(v))
+            .filter((v) => !Number.isNaN(v));
+
+        const regressaoCalculada = valoresNumericos.length >= 2
+            ? calcularRegressaoLinear(valoresNumericos)
+            : null;
+
+        const tendenciaRecebida = Array.isArray(apiComp.tendencia ?? apiComp.projecao)
+            ? (apiComp.tendencia ?? apiComp.projecao).slice(0, labelsRecebidos.length)
+            : (regressaoCalculada ? regressaoCalculada.linhaTendencia : base.tendencia);
+
+        const riscoRecebido = Array.isArray(apiComp.risco ?? apiComp.probabilidade_falha)
+            ? (apiComp.risco ?? apiComp.probabilidade_falha).slice(0, labelsRecebidos.length)
+            : base.risco;
+
+        const equacaoFinal = apiComp.equacao ?? apiComp.equacao_reta ?? (
+            regressaoCalculada
+                ? `y = ${regressaoCalculada.inclinacao >= 0 ? "+" : ""}${regressaoCalculada.inclinacao.toFixed(2)}x + ${regressaoCalculada.intercepto.toFixed(2)}`
+                : base.equacao
+        );
+
         return {
             ...base,
             ...apiComp,
@@ -398,6 +520,9 @@ cpu: {
             ref1: apiComp.ref1 ?? kpisObj.ref1 ?? base.ref1,
             ref2: apiComp.ref2 ?? kpisObj.ref2 ?? base.ref2,
             ref3: apiComp.ref3 ?? kpisObj.ref3 ?? base.ref3,
+            taxaAtualNum,
+            taxaAnteriorNum,
+            unidadeTaxa,
             cor1,
             cor2,
             cor3,
@@ -406,12 +531,62 @@ cpu: {
             diagnostico: apiComp.diagnostico ?? base.diagnostico,
             impacto: apiComp.impacto ?? base.impacto,
             recomendacao: apiComp.recomendacao ?? base.recomendacao,
-            equacao: apiComp.equacao ?? apiComp.equacao_reta ?? base.equacao,
-            labels: apiComp.labels ?? base.labels,
-            real: apiComp.real ?? apiComp.historico ?? base.real,
-            tendencia: apiComp.tendencia ?? apiComp.projecao ?? base.tendencia,
-            risco: apiComp.risco ?? apiComp.probabilidade_falha ?? base.risco
+            equacao: equacaoFinal,
+            labels: labelsRecebidos,
+            real: realRecebido,
+            tendencia: tendenciaRecebida,
+            risco: riscoRecebido
         };
+    }
+
+    function aplicarRegistrosOuro(registros, fontePredicao) {
+        if (!Array.isArray(registros) || registros.length === 0) return;
+
+        const ultimos10 = registros.slice(-10);
+        const horas = ultimos10.map((r, i) => extrairHoraCurta(r.timestamp, i));
+
+        const mapaCampos = {
+            cpu: "cpu_percent",
+            ram: "memory_percent",
+            disco: "disk_usage"
+        };
+
+        Object.entries(mapaCampos).forEach(([tipo, campo]) => {
+            const valores = ultimos10.map((r) => Number(r[campo]));
+            if (valores.some((v) => Number.isNaN(v))) return;
+
+            const compApi = fontePredicao?.[tipo] || {};
+            const labelsJaSaoHoras = Array.isArray(compApi.labels) &&
+                compApi.labels.length === ultimos10.length &&
+                compApi.labels.some((l) => /\d{2}:\d{2}/.test(String(l)));
+
+            const labelsFinais = labelsJaSaoHoras ? compApi.labels.slice(-10) : horas;
+            const realFinais = (labelsJaSaoHoras && Array.isArray(compApi.real))
+                ? compApi.real.slice(-10)
+                : valores;
+
+            const sufixo = tipo === "disco" && String(dadosAvancados[tipo].unidadeEixoY || "").includes("GB") ? " GB" : "%";
+            const unidadeTaxa = tipo === "disco" && String(dadosAvancados[tipo].unidadeEixoY || "").includes("GB") ? " GB/d" : "% /h";
+
+            const ultimo = Number(realFinais[realFinais.length - 1]);
+            const penultimo = realFinais.length >= 2 ? Number(realFinais[realFinais.length - 2]) : ultimo;
+            const antepenultimo = realFinais.length >= 3 ? Number(realFinais[realFinais.length - 3]) : penultimo;
+
+            const taxaAtual = compApi.taxaAtualNum ?? Number((ultimo - penultimo).toFixed(2));
+            const taxaAnterior = compApi.taxaAnteriorNum ?? Number((penultimo - antepenultimo).toFixed(2));
+
+            dadosAvancados[tipo] = normalizarComponente(dadosAvancados[tipo], {
+                ...compApi,
+                labels: labelsFinais,
+                real: realFinais,
+                kpi1: `${ultimo.toFixed(1)}${sufixo}`,
+                kpi2: `${taxaAtual >= 0 ? "+" : ""}${taxaAtual.toFixed(1)}${unidadeTaxa}`,
+                taxaAtualNum: taxaAtual,
+                taxaAnteriorNum: taxaAnterior,
+                unidadeTaxa,
+                contextoRegressao: `10 medições (${labelsFinais[0]} às ${labelsFinais[labelsFinais.length - 1]}) • Hora no X × Valor atual no Y`
+            }, tipo);
+        });
     }
 
     let componenteAtual = 'cpu';
@@ -426,12 +601,6 @@ cpu: {
         const comp = dadosAvancados[tipo];
         if (!comp) return;
 
-        const compTaxa = formatarComparativoTaxa(comp);
-        const deltaEl = document.getElementById("kpi-delta-2");
-        deltaEl.innerText = compTaxa.badgeTexto;
-        deltaEl.className = `kpi-delta-badge ${compTaxa.badgeClasse}`;
-        document.getElementById("kpi-ref-2").innerText = compTaxa.refTexto;
-
         document.getElementById("equacao-reta-txt").innerText = comp.equacao;
         document.getElementById("contexto-regressao-txt").innerText = comp.contextoRegressao;
         document.getElementById("contexto-risco-txt").innerText = comp.contextoRisco;
@@ -444,7 +613,13 @@ cpu: {
         document.getElementById("kpi-icon-1").style.color = comp.cor1;
 
         document.getElementById("kpi-val-2").innerText = comp.kpi2;
-        document.getElementById("kpi-ref-2").innerText = comp.ref2;
+        const compTaxa = formatarComparativoTaxa(comp);
+        const deltaEl = document.getElementById("kpi-delta-2");
+        if (deltaEl) {
+            deltaEl.innerText = compTaxa.badgeTexto;
+            deltaEl.className = `kpi-delta-badge ${compTaxa.badgeClasse}`;
+        }
+        document.getElementById("kpi-ref-2").innerText = compTaxa.refTexto;
         document.getElementById("kpi-card-2").style.borderLeftColor = comp.cor2;
         document.getElementById("kpi-dot-2").style.backgroundColor = comp.cor2;
         document.getElementById("kpi-icon-2").style.color = comp.cor2;
@@ -469,8 +644,13 @@ cpu: {
     }
 
     function renderizarGraficos(comp) {
-        const idxAtual = comp.labels.findIndex(lbl => String(lbl).toLowerCase() === "atual");
-        const raiosReal = comp.labels.map((_, idx) => (idx === idxAtual ? 4.5 : 2));
+        const labels10 = (comp.labels || []).slice(-10);
+        const real10 = (comp.real || []).slice(-10);
+        const tendencia10 = (comp.tendencia || []).slice(-10);
+        const risco10 = (comp.risco || []).slice(-10);
+
+        const ultimoIdx = labels10.length - 1;
+        const raiosReal = labels10.map((_, idx) => (idx === ultimoIdx ? 4.5 : 2.5));
 
         const ctxReg = document.getElementById('graficoRegressao').getContext('2d');
         if (chartRegressaoInstance) chartRegressaoInstance.destroy();
@@ -478,11 +658,11 @@ cpu: {
         chartRegressaoInstance = new Chart(ctxReg, {
             type: 'line',
             data: {
-                labels: comp.labels,
+                labels: labels10,
                 datasets: [
                     {
-                        label: 'Histórico Real',
-                        data: comp.real,
+                        label: 'Valor Atual (Medição)',
+                        data: real10,
                         borderColor: '#2f81f7',
                         backgroundColor: '#2f81f7',
                         borderWidth: 2,
@@ -491,8 +671,8 @@ cpu: {
                         pointHoverRadius: 5
                     },
                     {
-                        label: 'Tendência Linear (Projeção)',
-                        data: comp.tendencia,
+                        label: 'Tendência Linear',
+                        data: tendencia10,
                         borderColor: '#facc15',
                         borderWidth: 2,
                         borderDash: [4, 4],
@@ -517,10 +697,13 @@ cpu: {
                     },
                     tooltip: {
                         callbacks: {
+                            title(items) {
+                                return items.length ? `Hora da medição: ${items[0].label}` : "";
+                            },
                             label(context) {
                                 const val = context.parsed.y;
                                 if (val === null || val === undefined) return null;
-                                const unidade = comp.unidadeEixoY.includes("GB") ? " GB" : "%";
+                                const unidade = String(comp.unidadeEixoY || "").includes("GB") ? " GB" : "%";
                                 return `${context.dataset.label}: ${val}${unidade}`;
                             }
                         }
@@ -532,7 +715,7 @@ cpu: {
                         grid: { color: '#1e293b' },
                         title: {
                             display: true,
-                            text: "10 Marcos Temporais (Passado • Atual • Projeção)",
+                            text: "Hora da Medição (10 leituras)",
                             color: "#94a3b8",
                             font: { size: 9 }
                         }
@@ -542,7 +725,7 @@ cpu: {
                         grid: { color: '#1e293b' },
                         title: {
                             display: true,
-                            text: comp.unidadeEixoY,
+                            text: comp.unidadeEixoY || "Valor Atual",
                             color: "#94a3b8",
                             font: { size: 9 }
                         }
@@ -557,10 +740,10 @@ cpu: {
         chartDegradacaoInstance = new Chart(ctxDeg, {
             type: 'line',
             data: {
-                labels: comp.labels,
+                labels: labels10,
                 datasets: [{
                     label: 'Risco Acumulado (%)',
-                    data: comp.risco,
+                    data: risco10,
                     borderColor: '#ef4444',
                     backgroundColor: 'rgba(239, 68, 68, 0.14)',
                     borderWidth: 2,
@@ -586,6 +769,9 @@ cpu: {
                     },
                     tooltip: {
                         callbacks: {
+                            title(items) {
+                                return items.length ? `Hora da medição: ${items[0].label}` : "";
+                            },
                             label(context) {
                                 const val = context.parsed.y;
                                 if (val === null || val === undefined) return null;
@@ -601,7 +787,7 @@ cpu: {
                         grid: { color: '#1e293b' },
                         title: {
                             display: true,
-                            text: "10 Marcos Temporais / Horizonte Preditivo",
+                            text: "Hora da Medição (10 leituras)",
                             color: "#94a3b8",
                             font: { size: 9 }
                         }
@@ -656,57 +842,15 @@ cpu: {
             if (fonte.cpu) dadosAvancados.cpu = normalizarComponente(dadosAvancados.cpu, fonte.cpu, "cpu");
             if (fonte.ram) dadosAvancados.ram = normalizarComponente(dadosAvancados.ram, fonte.ram, "ram");
             if (fonte.disco) dadosAvancados.disco = normalizarComponente(dadosAvancados.disco, fonte.disco, "disco");
+
+            if (Array.isArray(dadosApi.registros)) {
+                aplicarRegistrosOuro(dadosApi.registros, fonte);
+            }
         } catch (erro) {
             console.warn("Não foi possível carregar dados do controller, mantendo dados locais:", erro);
         } finally {
             mudarComponente(componenteAtual);
         }
-    }
-
-    function formatarComparativoTaxa(comp) {
-        const atual = Number(comp.taxaAtualNum);
-        const anterior = Number(comp.taxaAnteriorNum);
-        const unidade = comp.unidadeTaxa || (comp.unidadeEixoY?.includes("GB") ? " GB/d" : "% /h");
-
-        if (Number.isNaN(atual) || Number.isNaN(anterior)) {
-            return {
-                badgeTexto: comp.deltaTexto || "vs. anterior",
-                badgeClasse: "kpi-delta-atencao",
-                refTexto: comp.ref2
-            };
-        }
-
-        const diff = atual - anterior;
-        const sinalAtual = atual >= 0 ? "+" : "";
-        const sinalAnt = anterior >= 0 ? "+" : "";
-        const sinalDiff = diff >= 0 ? "+" : "";
-        const antFmt = `${sinalAnt}${anterior.toFixed(1)}${unidade}`;
-        const diffFmt = `${sinalDiff}${diff.toFixed(1)}${unidade}`;
-
-        if (Math.abs(diff) < 0.05) {
-            return {
-                badgeTexto: `• Manteve (${antFmt})`,
-                badgeClasse: "kpi-delta-melhora",
-                refTexto: `Anterior: ${antFmt} (sem variação relevante)`
-            };
-        }
-
-        if (diff > 0) {
-            const severidade = comp.cor2 === "#ef4444" || atual >= 2.0 || (unidade.includes("GB") && diff >= 1.0)
-                ? "kpi-delta-piora"
-                : "kpi-delta-atencao";
-            return {
-                badgeTexto: `▲ Aumentou (${diffFmt})`,
-                badgeClasse: severidade,
-                refTexto: `Anterior: ${antFmt} (era ${sinalAnt}${anterior.toFixed(1)} → ${sinalAtual}${atual.toFixed(1)}${unidade})`
-            };
-        }
-
-        return {
-            badgeTexto: `▼ Caiu (${diffFmt})`,
-            badgeClasse: "kpi-delta-melhora",
-            refTexto: `Anterior: ${antFmt} (redução de ${Math.abs(diff).toFixed(1)}${unidade})`
-        };
     }
 
     window.onload = function () {
