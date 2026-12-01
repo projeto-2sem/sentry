@@ -21,6 +21,7 @@ var servidoresRouter = require("./src/routes/servidores");
 var empresaRouter = require("./src/routes/empresa");
 var emailRouter = require("./src/routes/email");
 var contatoRoutes = require("./src/routes/contato");
+var analyticsRouter=require("./src/routes/analytics")
 
 
 app.use(express.json());
@@ -35,6 +36,7 @@ app.use("/servidores", servidoresRouter);
 app.use("/empresa", empresaRouter);
 app.use("/email", emailRouter);
 app.use("/contato", contatoRoutes);
+app.use("/analytics",analyticsRouter);
 
 
 app.listen(PORTA_APP, function () {
