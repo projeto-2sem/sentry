@@ -130,6 +130,56 @@ function adicionar(req, res) {
         });
 }
 
+
+async function buscarAlertasK(req, res) {
+    try {
+        const idServidor = req.params.idServidor;
+        const periodo = req.query.periodo;
+
+        // Chama a função que busca no banco
+        const resultado = await servidorModel.buscarAlertasK(idServidor, periodo); // ou o nome da sua função atual
+        
+        res.json(resultado);
+    } catch (erro) {
+        // ISSO VAI FORÇAR O ERRO A APARECER NO SEU TERMINAL:
+        console.error("ERRO DETALHADO NO BACK-END:", erro);
+        
+        res.status(500).json({ erro: erro.message });
+    }
+}
+
+function listarServidoresEmpresa(req, res) {
+
+    var idEmpresa = req.params.idEmpresa;
+
+    servidorModel.listarServidoresEmpresa(idEmpresa)
+        .then(function (resultado) {
+            res.status(200).json(resultado);
+        })
+        .catch(function (erro) {
+            console.log(erro);
+            res.status(500).json(erro.sqlMessage || erro);
+        });
+
+}
+
+function buscarAlertasPorComponente(req, res) {
+    // Pega o período da query (ex: ?periodo=7+DAY ou 30+DAY), se não vier, assume '7 DAY'
+    const periodo = req.query.periodo || '7 DAY';
+
+    servidorModel.listarAlertasPorComponenteEPeriodo(periodo)
+        .then(function (resultado) {
+            if (resultado.length > 0) {
+                res.status(200).json(resultado);
+            } else {
+                res.status(204).send("Nenhum resultado encontrado!");
+            }
+        }).catch(function (erro) {
+            console.log(erro);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
 const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
 
 const credentialsConfig = {
@@ -192,5 +242,8 @@ module.exports = {
     editar,
     listarSO,
     adicionar,
+    buscarAlertasK,
+    listarServidoresEmpresa,
+    buscarAlertasPorComponente,
     buscarPredicaoBucket
 }
