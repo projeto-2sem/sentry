@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTRY | Painel Preditivo</title>
+
+    <link rel="icon" href="../assets/imgs/logo_oficial.png">
+    <link rel="stylesheet" href="../css/dashboards.css">
+    <link rel="stylesheet" href="../css/dashboardRicardo.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body onload="escreverNavbar()">
+    <div class="container">
+       
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar_top_wrapper">
+                <div class="sidebar_logo">
+                    <img src="../assets/imgs/sentry_logo_grid-removebg-preview.png" alt="">
+                    <span class="text-sidebar">SENTRY</span>
+                </div>
+                <button class="sidebar_close" type="button" onclick="move_aside()" data-hidden="0"
+                    id="btn_move_aside"><i class="bi bi-chevron-left" id="move_aside"></i></button>
+            </div>
+            <div class="sidebar_mid_wrapper">
+                <ul class="sidebar_list">
+                    <a href="servidores.html"><li class="sidebar_items"><i class="bi bi-database"></i><span class="text-sidebar">Server</span></li></a>
+                    <a href="alertas.html"><li class="sidebar_items selected_items"><i class="bi bi-exclamation-triangle-fill"></i><span class="text-sidebar">Alertas</span></li></a>
+                    <a href="ajuda.html"><li class="sidebar_items"><i class="bi bi-headset"></i><span class="text-sidebar">Ajuda</span></li></a>
+                </ul>
+            </div>
+            <div class="sidebar_bot_wrapper">
+                <div class="sidebar_account_wrapper" id="sidebar_account_wrapper">
+                    <div class="sidebar_account_photo"><h3 id="siglas_usuario">GS</h3></div>
+                    <div class="sidebar_account_infos">
+                        <p class="text-sidebar" id="nome_usuario">Usuário</p>
+                        <p class="text-sidebar" id="cargo_usuario">Analista</p>
+                    </div>
+                </div>
+                <a class="sidebar_bot_leave" href="../index.html">
+                    <div class="card_logout"><i class="bi bi-box-arrow-in-right"></i><span class="text-sidebar">Sair</span></div>
+                </a>
+            </div>
+        </aside>
+
+ 
+        <main class="no-scroll-main">
+         
+            <header class="server-header">
+                <div class="title-header">
+                    <h1 id="servidor-titulo" style="font-size: 1.15rem;">SRV-APP-01 <span style="font-size: 0.75rem; color: #94a3b8; font-weight: normal;">(Análise Preditiva e Diagnóstico)</span></h1>
+                    <time id="date_now" style="font-size: 0.8rem;">30/09/2026</time>
+                </div>
+                <div class="health-score-badge" id="health-badge">
+                    <div style="text-align: right;">
+                        <span style="font-size: 0.65rem; color: #94a3b8; display: block;">HEALTH SCORE</span>
+                        <span style="font-size: 0.75rem; color: #22c55e; font-weight: 600;" id="health-status">Estável</span>
+                    </div>
+                    <div class="health-score-value" id="health-score">92%</div>
+                </div>
+            </header>
+
+       
+            <div class="component-tabs">
+                <button class="tab-btn active-tab" onclick="mudarComponente('cpu')" id="btn-tab-cpu">
+                    <i class="bi bi-cpu"></i> Processador (CPU)
+                </button>
+                <button class="tab-btn" onclick="mudarComponente('ram')" id="btn-tab-ram">
+                    <i class="bi bi-memory"></i> Memória RAM
+                </button>
+                <button class="tab-btn" onclick="mudarComponente('disco')" id="btn-tab-disco">
+                    <i class="bi bi-hdd-rack"></i> Armazenamento (Disco)
+                </button>
+            </div>
+
+          
+            <section class="kpi-grid-componente">
+                <div class="kpi-retangulo-comp" id="kpi-card-1" style="border-left-color: #ef4444;">
+                    <div>
+                        <span style="font-size: 0.7rem; color: #94a3b8; display: flex; align-items: center;">
+                            <span class="kpi-dot" id="kpi-dot-1" style="background-color: #ef4444;"></span>Uso Atual
+                        </span>
+                        <h3 style="font-size: 1.15rem; font-family: 'Geist Mono', monospace; color: #fff; margin: 2px 0 0 0;" id="kpi-val-1">90.8%</h3>
+                    </div>
+                    <i class="bi bi-speedometer2" style="font-size: 1.2rem; color: #ef4444;" id="kpi-icon-1"></i>
+                </div>
+                <div class="kpi-retangulo-comp" id="kpi-card-2" style="border-left-color: #facc15;">
+                    <div>
+                        <span style="font-size: 0.7rem; color: #94a3b8; display: flex; align-items: center;">
+                            <span class="kpi-dot" id="kpi-dot-2" style="background-color: #facc15;"></span>Taxa de Crescimento
+                        </span>
+                        <h3 style="font-size: 1.15rem; font-family: 'Geist Mono', monospace; color: #fff; margin: 2px 0 0 0;" id="kpi-val-2">+2.4% /h</h3>
+                    </div>
+                    <i class="bi bi-graph-up-arrow" style="font-size: 1.2rem; color: #facc15;" id="kpi-icon-2"></i>
+                </div>
+                <div class="kpi-retangulo-comp" id="kpi-card-3" style="border-left-color: #ef4444;">
+                    <div>
+                        <span style="font-size: 0.7rem; color: #94a3b8; display: flex; align-items: center;">
+                            <span class="kpi-dot" id="kpi-dot-3" style="background-color: #ef4444;"></span>Ruptura Estimada
+                        </span>
+                        <h3 style="font-size: 1.15rem; font-family: 'Geist Mono', monospace; color: #fff; margin: 2px 0 0 0;" id="kpi-val-3">8 Dias</h3>
+                    </div>
+                    <i class="bi bi-exclamation-triangle" style="font-size: 1.2rem; color: #ef4444;" id="kpi-icon-3"></i>
+                </div>
+            </section>
+
+            
+            <div class="dashboard-grid-aws">
+                
+           
+                <div class="pilha-graficos">
+                    <div class="card-grafico-box">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <h2 style="font-size: 0.8rem; color: #fff;"><i class="bi bi-calculator" style="color: #2f81f7;"></i> 1. Regressão Linear & Projeção</h2>
+                            <span style="font-size: 0.65rem; color: #94a3b8;" id="equacao-reta-txt">y = 2.4x + 43.6</span>
+                        </div>
+                        <div class="chart-container-local">
+                            <canvas id="graficoRegressao"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card-grafico-box">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <h2 style="font-size: 0.8rem; color: #fff;"><i class="bi bi-shield-shaded" style="color: #ef4444;"></i> 2. Probabilidade de Falha Acumulada (%)</h2>
+                            <span style="font-size: 0.65rem; color: #94a3b8;">Risco Operacional</span>
+                        </div>
+                        <div class="chart-container-local">
+                            <canvas id="graficoDegradacaoRisco"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+           
+                <div class="card-direto-acao" id="card-direto-container">
+                    <div class="card-direto-header">
+                        <h3 style="font-size: 0.9rem; color: #fff; display: flex; align-items: center; gap: 6px; margin: 0;">
+                            <i class="bi bi-cpu-fill" style="color: #2f81f7;"></i> Diagnóstico & Ação Preventiva
+                        </h3>
+                        <span class="badge-risco-direto" id="direto-badge" style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #ef4444;">
+                            CRÍTICO
+                        </span>
+                    </div>
+
+                    <div class="blocos-diagnostico-wrapper">
+                   
+                        <div class="bloco-info-direta">
+                            <span class="titulo-bloco"><i class="bi bi-search" style="color: #2f81f7;"></i> Diagnóstico da Tendência</span>
+                            <p id="direto-diagnostico">A regressão linear indica crescimento contínuo de +2.4%/h puxado pelo processo <strong>svchost.exe (45.5%)</strong>. O limite crítico de 80% já foi ultrapassado.</p>
+                        </div>
+
+                     
+                        <div class="bloco-info-direta">
+                            <span class="titulo-bloco"><i class="bi bi-exclamation-diamond" style="color: #facc15;"></i> Impacto na Operação</span>
+                            <p id="direto-impacto">Risco elevado de travamento nas requisições SCADA e aumento de latência na linha de produção antes do fim do turno atual.</p>
+                        </div>
+
+            
+                        <div class="bloco-info-direta" style="border-left: 3px solid #22c55e;">
+                            <span class="titulo-bloco"><i class="bi bi-calendar-check" style="color: #22c55e;"></i> Janela Recomendada</span>
+                            <p id="direto-recomendacao">Reiniciar serviço de spooler/aplicação ou realocar carga na janela de baixa operação: <strong>Amanhã, das 02:00 às 03:30</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>
+
+<script src="../js/sessao.js"></script>
+<script>
+    document.getElementById("nome_usuario").innerText = sessionStorage.NOME_USUARIO || "Usuário";
+    document.getElementById("cargo_usuario").innerText = sessionStorage.CARGO == "gestor" ? "Gestor" : "Analista";
+    document.getElementById("date_now").innerHTML = new Date().toLocaleDateString("pt-BR");
+
+    function move_aside() {
+        let move = document.getElementById("btn_move_aside");
+        let data = move.dataset.hidden;
+        let class_side_bar = document.querySelector(".sidebar");
+        let i_move_side = document.getElementById("move_aside");
+        let mainEl = document.querySelector("main");
+
+        if (data == 0) {
+            class_side_bar.classList.add("closed");
+            move.dataset.hidden = 1;
+            i_move_side.classList.replace("bi-chevron-left", "bi-chevron-right");
+            document.getElementById("sidebar_account_wrapper").style.display = "none";
+            mainEl.style.marginLeft = "7rem";
+            mainEl.style.width = "calc(100% - 7rem)";
+        } else {
+            class_side_bar.classList.remove("closed");
+            move.dataset.hidden = 0;
+            i_move_side.classList.replace("bi-chevron-right", "bi-chevron-left");
+            document.getElementById("sidebar_account_wrapper").style.display = "flex";
+            mainEl.style.marginLeft = "17.5rem";
+            mainEl.style.width = "calc(100% - 17.5rem)";
+        }
+    }
+
+    let chartRegressaoInstance = null;
+    let chartDegradacaoInstance = null;
+
+    const dadosAvancados = {
+        cpu: {
+            labels: ["T-14", "T-13", "T-12", "T-11", "T-10", "T-9", "T-8", "T-7", "T-6", "T-5", "T-4", "T-3", "T-2", "T-1", "Atual", "+1h", "+2h"],
+            real: [45, 48, 52, 50, 55, 58, 62, 60, 66, 70, 72, 78, 85, 88, 90.8, null, null],
+            tendencia: [46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94],
+            risco: [10, 12, 15, 14, 18, 20, 25, 24, 30, 40, 45, 60, 75, 85, 92, 96, 99],
+            equacao: "y = 2.4x + 43.6",
+            kpi1: "90.8%", cor1: "#ef4444",
+            kpi2: "+2.4% /h", cor2: "#facc15",
+            kpi3: "8 Dias", cor3: "#ef4444",
+            badgeTexto: "CRÍTICO", badgeCor: "#ef4444",
+            diagnostico: "A regressão linear indica crescimento contínuo de +2.4%/h puxado pelo processo <strong>svchost.exe (45.5%)</strong>. O limite crítico de 80% já foi ultrapassado.",
+            impacto: "Risco elevado de travamento nas requisições SCADA e aumento de latência na linha de produção antes do fim do turno atual.",
+            recomendacao: "Reiniciar serviço de aplicação ou realocar carga na janela de baixa operação: <strong>Amanhã, das 02:00 às 03:30</strong>."
+        },
+        ram: {
+            labels: ["T-14", "T-13", "T-12", "T-11", "T-10", "T-9", "T-8", "T-7", "T-6", "T-5", "T-4", "T-3", "T-2", "T-1", "Atual", "+1h", "+2h"],
+            real: [38, 39, 39, 40, 40, 41, 41, 41.5, 42, 42, 42, 42.5, 42.5, 42.6, 42.7, null, null],
+            tendencia: [38, 39, 39, 40, 40, 41, 41, 41.2, 41.5, 41.8, 42, 42.2, 42.4, 42.6, 42.8, 43.0, 43.2],
+            risco: [5, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 12, 12, 12, 13, 13],
+            equacao: "y = 0.3x + 38.1",
+            kpi1: "42.7%", cor1: "#22c55e",
+            kpi2: "+0.3% /h", cor2: "#22c55e",
+            kpi3: "Estável (>30d)", cor3: "#22c55e",
+            badgeTexto: "ESTÁVEL", badgeCor: "#22c55e",
+            diagnostico: "Consumo de memória estável em 42.7% com inclinação mínima (+0.3%/h). Sem indícios de vazamento de memória (memory leak).",
+            impacto: "Nenhum impacto operacional previsto. Margem de folga confortável para picos de processamento do banco.",
+            recomendacao: "Nenhuma intervenção imediata necessária. Manter monitoramento padrão de rotina."
+        },
+        disco: {
+            labels: ["T-14", "T-13", "T-12", "T-11", "T-10", "T-9", "T-8", "T-7", "T-6", "T-5", "T-4", "T-3", "T-2", "T-1", "Atual", "+1d", "+2d"],
+            real: [410, 415, 420, 425, 430, 435, 440, 450, 460, 470, 480, 490, 500, 508, 512, null, null],
+            tendencia: [412, 418, 424, 430, 436, 442, 448, 454, 460, 466, 472, 478, 484, 490, 496, 502, 508],
+            risco: [20, 22, 25, 28, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90],
+            equacao: "y = 6.0x + 406.0",
+            kpi1: "512 GB", cor1: "#facc15",
+            kpi2: "+6.0 GB/d", cor2: "#facc15",
+            kpi3: "31 Dias", cor3: "#facc15",
+            badgeTexto: "ATENÇÃO", badgeCor: "#facc15",
+            diagnostico: "Crescimento linear de +6 GB/dia gerado pelo acúmulo de logs históricos de telemetria sem política de rotação.",
+            impacto: "O volume atingirá 100% da partição (700 GB) em aproximadamente 31 dias, bloqueando novas gravações de histórico.",
+            recomendacao: "Ativar compressão automática de logs antigos ou expandir o volume em +200 GB na próxima janela."
+        }
+    };
+
+    function corPorStatus(statusOuRisco) {
+        const val = String(statusOuRisco || "").toUpperCase();
+        if (val.includes("CRIT") || val.includes("CRÍT")) return "#ef4444";
+        if (val.includes("ATEN") || val.includes("MOD")) return "#facc15";
+        if (val.includes("EST") || val.includes("OK") || val.includes("NORM")) return "#22c55e";
+        return null;
+    }
+
+    function normalizarComponente(base, apiComp, tipo) {
+        if (!apiComp || typeof apiComp !== "object") return base;
+
+        const sufixoUnidade = tipo === "disco" ? " GB" : "%";
+        const kpisObj = apiComp.kpis || {};
+
+        const rawKpi1 = apiComp.kpi1 ?? kpisObj.uso_atual ?? kpisObj.atual ?? apiComp.uso_atual ?? apiComp.valor_atual;
+        const rawKpi2 = apiComp.kpi2 ?? kpisObj.taxa_crescimento ?? kpisObj.crescimento ?? apiComp.taxa_crescimento ?? apiComp.crescimento;
+        const rawKpi3 = apiComp.kpi3 ?? kpisObj.ruptura_estimada ?? kpisObj.ruptura ?? apiComp.ruptura_estimada ?? apiComp.ruptura;
+
+        const kpi1Formatado = rawKpi1 !== undefined && rawKpi1 !== null
+            ? (typeof rawKpi1 === "number" ? `${rawKpi1.toFixed(1)}${sufixoUnidade}` : String(rawKpi1))
+            : base.kpi1;
+
+        const kpi2Formatado = rawKpi2 !== undefined && rawKpi2 !== null
+            ? (typeof rawKpi2 === "number"
+                ? `${rawKpi2 >= 0 ? "+" : ""}${rawKpi2.toFixed(2)}${tipo === "disco" ? " GB/d" : "% /h"}`
+                : String(rawKpi2))
+            : base.kpi2;
+
+        const kpi3Formatado = rawKpi3 !== undefined && rawKpi3 !== null
+            ? (typeof rawKpi3 === "number" ? `${rawKpi3} Dias` : String(rawKpi3))
+            : base.kpi3;
+
+        const badgeTexto = apiComp.badgeTexto ?? apiComp.status ?? apiComp.nivel_risco ?? base.badgeTexto;
+        const badgeCor = apiComp.badgeCor ?? corPorStatus(badgeTexto) ?? base.badgeCor;
+
+        const cor1 = apiComp.cor1 ?? kpisObj.cor1 ?? badgeCor ?? base.cor1;
+        const cor2 = apiComp.cor2 ?? kpisObj.cor2 ?? base.cor2;
+        const cor3 = apiComp.cor3 ?? kpisObj.cor3 ?? badgeCor ?? base.cor3;
+
+        return {
+            ...base,
+            ...apiComp,
+            kpi1: kpi1Formatado,
+            kpi2: kpi2Formatado,
+            kpi3: kpi3Formatado,
+            cor1,
+            cor2,
+            cor3,
+            badgeTexto,
+            badgeCor,
+            diagnostico: apiComp.diagnostico ?? base.diagnostico,
+            impacto: apiComp.impacto ?? base.impacto,
+            recomendacao: apiComp.recomendacao ?? base.recomendacao,
+            equacao: apiComp.equacao ?? apiComp.equacao_reta ?? base.equacao,
+            labels: apiComp.labels ?? base.labels,
+            real: apiComp.real ?? apiComp.historico ?? base.real,
+            tendencia: apiComp.tendencia ?? apiComp.projecao ?? base.tendencia,
+            risco: apiComp.risco ?? apiComp.probabilidade_falha ?? base.risco
+        };
+    }
+
+    let componenteAtual = 'cpu';
+
+    function mudarComponente(tipo) {
+        componenteAtual = tipo;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active-tab'));
+        const abaAtiva = document.getElementById(`btn-tab-${tipo}`);
+        if (abaAtiva) abaAtiva.classList.add('active-tab');
+
+        const comp = dadosAvancados[tipo];
+        if (!comp) return;
+
+        document.getElementById("equacao-reta-txt").innerText = comp.equacao;
+
+        document.getElementById("kpi-val-1").innerText = comp.kpi1;
+        document.getElementById("kpi-card-1").style.borderLeftColor = comp.cor1;
+        document.getElementById("kpi-dot-1").style.backgroundColor = comp.cor1;
+        document.getElementById("kpi-icon-1").style.color = comp.cor1;
+
+        document.getElementById("kpi-val-2").innerText = comp.kpi2;
+        document.getElementById("kpi-card-2").style.borderLeftColor = comp.cor2;
+        document.getElementById("kpi-dot-2").style.backgroundColor = comp.cor2;
+        document.getElementById("kpi-icon-2").style.color = comp.cor2;
+
+        document.getElementById("kpi-val-3").innerText = comp.kpi3;
+        document.getElementById("kpi-card-3").style.borderLeftColor = comp.cor3;
+        document.getElementById("kpi-dot-3").style.backgroundColor = comp.cor3;
+        document.getElementById("kpi-icon-3").style.color = comp.cor3;
+
+        const badge = document.getElementById("direto-badge");
+        badge.innerText = comp.badgeTexto;
+        badge.style.color = comp.badgeCor;
+        badge.style.borderColor = comp.badgeCor;
+        badge.style.backgroundColor = `${comp.badgeCor}22`;
+
+        document.getElementById("direto-diagnostico").innerHTML = comp.diagnostico;
+        document.getElementById("direto-impacto").innerHTML = comp.impacto;
+        document.getElementById("direto-recomendacao").innerHTML = comp.recomendacao;
+
+        renderizarGraficos(comp);
+    }
+
+    function renderizarGraficos(comp) {
+        const ctxReg = document.getElementById('graficoRegressao').getContext('2d');
+        if (chartRegressaoInstance) chartRegressaoInstance.destroy();
+
+        chartRegressaoInstance = new Chart(ctxReg, {
+            type: 'line',
+            data: {
+                labels: comp.labels,
+                datasets: [
+                    {
+                        label: 'Histórico Real',
+                        data: comp.real,
+                        borderColor: '#2f81f7',
+                        backgroundColor: '#2f81f7',
+                        borderWidth: 2,
+                        tension: 0.2,
+                        pointRadius: 2
+                    },
+                    {
+                        label: 'Tendência Linear',
+                        data: comp.tendencia,
+                        borderColor: '#facc15',
+                        borderWidth: 2,
+                        borderDash: [4, 4],
+                        tension: 0,
+                        pointRadius: 0
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff', font: { size: 9 } } } },
+                scales: {
+                    x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: '#1e293b' } },
+                    y: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: '#1e293b' } }
+                }
+            }
+        });
+
+        const ctxDeg = document.getElementById('graficoDegradacaoRisco').getContext('2d');
+        if (chartDegradacaoInstance) chartDegradacaoInstance.destroy();
+
+        chartDegradacaoInstance = new Chart(ctxDeg, {
+            type: 'line',
+            data: {
+                labels: comp.labels,
+                datasets: [{
+                    label: 'Risco Acumulado (%)',
+                    data: comp.risco,
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff', font: { size: 9 } } } },
+                scales: {
+                    x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: '#1e293b' } },
+                    y: { min: 0, max: 100, ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: '#1e293b' } }
+                }
+            }
+        });
+    }
+
+    async function carregarDadosController(idEmpresa = "1", idServidor = "1") {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const empresaId = params.get("idEmpresa") || sessionStorage.ID_EMPRESA || idEmpresa;
+            const servidorId = params.get("idServidor") || idServidor;
+
+            const resposta = await fetch(`/servidores/predicao/${encodeURIComponent(empresaId)}/${encodeURIComponent(servidorId)}`);
+
+            if (!resposta.ok) {
+                throw new Error(`HTTP ${resposta.status}`);
+            }
+
+            const dadosApi = await resposta.json();
+            const fonte = dadosApi.dashboard_predicao || dadosApi;
+
+            if (fonte.hostname || fonte.servidor) {
+                const nomeSrv = fonte.hostname || fonte.servidor;
+                document.getElementById("servidor-titulo").innerHTML =
+                    `${nomeSrv} <span style="font-size: 0.75rem; color: #94a3b8; font-weight: normal;">(Análise Preditiva e Diagnóstico)</span>`;
+            }
+
+            if (fonte.health_score !== undefined || fonte.healthScore !== undefined) {
+                const hs = fonte.health_score ?? fonte.healthScore;
+                document.getElementById("health-score").innerText = typeof hs === "number" ? `${hs}%` : String(hs);
+            }
+
+            if (fonte.health_status || fonte.healthStatus) {
+                document.getElementById("health-status").innerText = fonte.health_status || fonte.healthStatus;
+            }
+
+            if (fonte.cpu) dadosAvancados.cpu = normalizarComponente(dadosAvancados.cpu, fonte.cpu, "cpu");
+            if (fonte.ram) dadosAvancados.ram = normalizarComponente(dadosAvancados.ram, fonte.ram, "ram");
+            if (fonte.disco) dadosAvancados.disco = normalizarComponente(dadosAvancados.disco, fonte.disco, "disco");
+        } catch (erro) {
+            console.warn("Não foi possível carregar dados do controller, mantendo dados locais:", erro);
+        } finally {
+            mudarComponente(componenteAtual);
+        }
+    }
+
+    window.onload = function () {
+        if (typeof escreverNavbar === "function") {
+            escreverNavbar();
+        }
+        carregarDadosController("1", "1");
+    };
+</script>

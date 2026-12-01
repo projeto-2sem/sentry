@@ -130,10 +130,67 @@ function adicionar(req, res) {
         });
 }
 
+const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
+
+const credentialsConfig = {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+};
+
+if (process.env.AWS_SESSION_TOKEN && process.env.AWS_SESSION_TOKEN.trim() !== "") {
+    credentialsConfig.sessionToken = process.env.AWS_SESSION_TOKEN.trim();
+}
+
+const s3Client = new S3Client({
+    region: process.env.BUCKET_REGION || "us-east-1",
+    credentials: credentialsConfig
+});
+
+async function streamParaTexto(stream) {
+    const chunks = [];
+    for await (const chunk of stream) {
+        chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+    }
+    return Buffer.concat(chunks).toString("utf-8");
+}
+
+async function buscarPredicaoBucket(req, res) {
+    try {
+        const { idEmpresa, idServidor } = req.params;
+        const key = `ouro/${idEmpresa}/${idServidor}/dados.json`;
+
+        const comando = new GetObjectCommand({
+            Bucket: process.env.BUCKET_NAME,
+            Key: key
+        });
+
+        const respostaS3 = await s3Client.send(comando);
+        const conteudoTexto = await streamParaTexto(respostaS3.Body);
+        const dadosJson = JSON.parse(conteudoTexto);
+
+        const basePredicao = dadosJson.dashboard_predicao || dadosJson;
+        const payload = basePredicao[idServidor] || basePredicao;
+
+        return res.status(200).json(payload);
+    } catch (erro) {
+        console.error("Erro ao buscar predição no bucket:", erro);
+        return res.status(500).json({
+            mensagem: "Erro ao consultar dados no bucket",
+            detalhe: erro.message
+        });
+    }
+}
+
+
+
+
+
+
 module.exports = {
     listar,
     deletar,
     editar,
     listarSO,
-    adicionar
+    adicionar,
+    buscarPredicaoBucket
 }
