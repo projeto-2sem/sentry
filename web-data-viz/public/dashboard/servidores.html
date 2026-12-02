@@ -115,7 +115,7 @@
                             <span class="span">Problemas</span>
                         </div>
                         <div class="scrollbar">
-                            <table>
+                            <table id="table-alertas">
                                 <tr>
                                     <th>Servidor</th>
                                     <th>Componente</th>
@@ -124,63 +124,7 @@
                                     <th></th>
                                 </tr>
                                 <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
+                                    <td class="table-titulo">SRV</td>
                                     <td>CPU</td>
                                     <td>98%</td>
                                     <td class="tipo">CRÍTICO</td>
@@ -1279,6 +1223,91 @@
         });
     }
 
+    function organizandoSituacoes() {
+        let metricas = [];
+        let situacoes = [];
+        let componentes = [];
+        let servidor = [];
+
+        for (let i = 0; i < servidoresData.length; i++) {
+            if (servidoresData[i]["historico"]["situacaoCpu"] == "critico"
+                || servidoresData[i]["historico"]["situacaoCpu"] == "atencao") {
+                metricas.push(servidoresData[i]["historico"]["cpu"].at(-1));
+                situacoes.push(servidoresData[i]["historico"]["situacaoCpu"] == "critico" ? "CRÍTICO" : "ATENÇÃO")
+                componentes.push("cpu");
+                servidor.push(i);
+            }
+            if (servidoresData[i]["historico"]["situacaoDisco"] == "critico"
+                || servidoresData[i]["historico"]["situacaoDisco"] == "atencao") {
+                metricas.push(servidoresData[i]["historico"]["disco"].at(-1));
+                situacoes.push(servidoresData[i]["historico"]["situacaoDisco"] == "critico" ? "CRÍTICO" : "ATENÇÃO")
+                componentes.push("disco");
+                servidor.push(i);
+            }
+            if (servidoresData[i]["historico"]["situacaoRam"] == "critico"
+                || servidoresData[i]["historico"]["situacaoRam"] == "atencao") {
+                metricas.push(servidoresData[i]["historico"]["ram"].at(-1));
+                situacoes.push(servidoresData[i]["historico"]["situacaoRam"] == "critico" ? "CRÍTICO" : "ATENÇÃO")
+                componentes.push("ram");
+                servidor.push(i);
+            }
+        }
+
+        for (let i = 0; i < metricas.length; i++) {
+            for (let j = 0; j < metricas.length; j++) {
+                if (metricas[i] < metricas[j]) {
+                    let guardar = metricas[i];
+                    metricas[i] = metricas[j];
+                    metricas[j] = guardar;
+
+                    guardar = situacoes[i];
+                    situacoes[i] = situacoes[j];
+                    situacoes[j] = guardar;
+
+                    guardar = componentes[i];
+                    componentes[i] = componentes[j];
+                    componentes[j] = guardar;
+
+                    guardar = servidor[i];
+                    servidor[i] = servidor[j];
+                    servidor[j] = guardar;
+                }
+            }
+        }
+
+        console.log("aqqqq", situacoes)
+
+        tabelaAlertas(metricas, situacoes, componentes, servidor)
+    }
+
+    function tabelaAlertas(metricas, situacoes, componentes, servidor) {
+        const tabela = document.getElementById("table-alertas");
+
+        tabela.innerHTML = `
+        <tr>
+                                    <th>Servidor</th>
+                                    <th>Componente</th>
+                                    <th>Métrica</th>
+                                    <th>Gravidade</th>
+                                    <th></th>
+                                </tr>
+        `;
+
+
+        for (let i = 0; i < situacoes.length; i++) {
+            tabela.innerHTML += `
+            <tr>
+                                    <td class="table-titulo">${servidoresData[servidor[i]]["hostname"]}</td>
+                                    <td>${componentes[i].toLowerCase()}</td>
+                                    <td>${metricas[i]}</td>
+                                    <td class="tipo">${situacoes[i]}</td>
+                                    <td><button>Detalhes</button></td>
+                                </tr>
+            `;
+        }
+
+    }
+
     function calcularCondicaoComponente(server) {
         const h = server.historico;
         const lim = server.limites;
@@ -1426,7 +1455,7 @@
 
                 console.log("Servidores atualizados:", servidoresData);
                 atualizarContadoresEExibir();
-                fazerGraficoUso("cpu")
+                organizandoSituacoes()
             })
             .catch(error => console.error("Erro ao carregar dados do S3:", error));
     }
