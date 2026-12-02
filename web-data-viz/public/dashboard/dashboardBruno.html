@@ -73,7 +73,6 @@
                     </div>
 
                     <p class="atualizacao-horario" id="ultimaAtualizacao">Aguardando dados...</p>
-                    <p class="atualizacao-data" id="dataAtualizacao">Aguardando conexão com a API</p>
                     <p class="atualizacao-status" id="statusAtualizacao">Conectando...</p>
                 </div>
 
@@ -87,8 +86,6 @@
                     <select id="selectPeriodo" name="periodo">
                         <option value="semanal">Semanal</option>
                         <option value="mensal" selected>Mensal</option>
-                        <option value="trimestral">Trimestral</option>
-                        <option value="semestral">Semestral</option>
                         <option value="anual">Anual</option>
                     </select>
                 </div>
@@ -215,6 +212,88 @@
 
 <script>
 
+var alertas = [];
+var servidores = [];
+var graficoMetricas;
+var graficoEvolucao;
+
+function buscarElemento(id) {
+    return document.getElementById(id);
+}
+
+function mostrarStatus(mensagem, erro) {
+    buscarElemento("statusAtualizacao").textContent = mensagem;
+
+    if (erro) {
+        buscarElemento("cartaoAtualizacao").className =
+            "cartao-atualizacao erro";
+    } else {
+        buscarElemento("cartaoAtualizacao").className =
+            "cartao-atualizacao";
+    }
+}
+
+function buscarNomeServidor(alerta) {
+    if (alerta.apelido != null && alerta.apelido != "") {
+        return alerta.apelido;
+    }
+
+    if (alerta.hostname != null && alerta.hostname != "") {
+        return alerta.hostname;
+    }
+
+    if (alerta.mac != null && alerta.mac != "") {
+        return alerta.mac;
+    }
+
+    return "Servidor não identificado";
+}
+
+function buscarMetrica(alerta) {
+    var texto = alerta.componente + " " +
+        alerta.tipo_alerta + " " +
+        alerta.descricao;
+
+    texto = texto.toUpperCase();
+
+    if (texto.indexOf("CPU") >= 0) {
+        return "CPU";
+    }
+
+    if (texto.indexOf("MEMORIA") >= 0 ||
+        texto.indexOf("MEMÓRIA") >= 0 ||
+        texto.indexOf("RAM") >= 0) {
+        return "Memória";
+    }
+
+    if (texto.indexOf("DISCO") >= 0) {
+        return "Disco";
+    }
+
+    if (texto.indexOf("REDE") >= 0) {
+        return "Rede";
+    }
+
+    return "Outros";
+}
+
+function alertaCritico(alerta) {
+    var prioridade = alerta.prioridade;
+
+    if (prioridade == "Highest" ||
+        prioridade == "High") {
+        return true;
+    }
+
+    var texto = alerta.tipo_alerta + " " +
+        alerta.descricao;
+
+    texto = texto.toUpperCase();
+
+    if (texto.indexOf("CRITICO") >= 0 ||
+        texto.indexOf("CRÍTICO") >= 0) {
+        return true;
+    }
     let incidentes = [];
     let servidoresAtuais = [];
 
@@ -363,7 +442,27 @@
         }
     });
 
+    return false;
+}
 
+function atualizarAnos() {
+    var selectAno = buscarElemento("selectAno");
+    var anoAtualSelecionado = selectAno.value;
+    var anos = [];
+
+    selectAno.innerHTML = "";
+
+    for (var i = 0; i < alertas.length; i++) {
+        var data = new Date(alertas[i].created_at);
+
+        if (isNaN(data.getTime())) {
+            continue;
+        }
+
+        var ano = data.getFullYear();
+
+        if (anos.indexOf(ano) == -1) {
+            anos.push(ano);
     function atualizarAnos() {
         let anos = [];
 
@@ -390,6 +489,21 @@
             }
         }
 
+    anos.sort(function(a, b) {
+        return b - a;
+    });
+
+    for (var i = 0; i < anos.length; i++) {
+        var opcao = document.createElement("option");
+
+        opcao.value = anos[i];
+        opcao.textContent = anos[i];
+
+        selectAno.appendChild(opcao);
+    }
+
+    if (anos.indexOf(Number(anoAtualSelecionado)) >= 0) {
+        selectAno.value = anoAtualSelecionado;
         let campoAno = document.getElementById("selectAno");
         let anoSelecionado = campoAno.value;
 
@@ -411,7 +525,240 @@
         }
     }
 
+function filtrarAlertas() {
+    var periodo = buscarElemento("selectPeriodo").value;
+    var anoSelecionado = Number(buscarElemento("selectAno").value);
+    var lista = [];
 
+    var hoje = new Date();
+    var inicio = new Date();
+    var fim = new Date();
+
+    if (periodo == "semanal") {
+        inicio.setDate(hoje.getDate() - 6);
+        inicio.setHours(0, 0, 0, 0);
+
+        fim.setHours(23, 59, 59, 999);
+    }
+
+    if (periodo == "mensal") {
+        inicio = new Date(anoSelecionado, hoje.getMonth(), 1);
+        fim = new Date(anoSelecionado, hoje.getMonth() + 1, 0);
+        fim.setHours(23, 59, 59, 999);
+    }
+
+    if (periodo == "trimestral") {
+        var primeiroMes = Math.floor(hoje.getMonth() / 3) * 3;
+
+        inicio = new Date(anoSelecionado, primeiroMes, 1);
+        fim = new Date(anoSelecionado, primeiroMes + 3, 0);
+        fim.setHours(23, 59, 59, 999);
+    }
+
+    if (periodo == "semestral") {
+        var mesInicio = 0;
+
+        if (hoje.getMonth() >= 6) {
+            mesInicio = 6;
+        }
+
+        inicio = new Date(anoSelecionado, mesInicio, 1);
+        fim = new Date(anoSelecionado, mesInicio + 6, 0);
+        fim.setHours(23, 59, 59, 999);
+    }
+
+    if (periodo == "anual") {
+        inicio = new Date(anoSelecionado, 0, 1);
+        fim = new Date(anoSelecionado, 11, 31);
+        fim.setHours(23, 59, 59, 999);
+    }
+
+    for (var i = 0; i < alertas.length; i++) {
+        var data = new Date(alertas[i].created_at);
+
+        if (isNaN(data.getTime())) {
+            continue;
+        }
+
+        if (periodo == "semanal") {
+            if (data >= inicio && data <= fim) {
+                lista.push(alertas[i]);
+            }
+        } else {
+            if (data.getFullYear() == anoSelecionado &&
+                data >= inicio && data <= fim) {
+                lista.push(alertas[i]);
+            }
+        }
+    }
+
+    return lista;
+}
+
+function atualizarIndicadores(lista) {
+    var total = lista.length;
+    var alta = 0;
+    var servidoresAtivos = [];
+
+    var quantidadeCPU = 0;
+    var quantidadeMemoria = 0;
+    var quantidadeDisco = 0;
+    var quantidadeRede = 0;
+
+    for (var i = 0; i < lista.length; i++) {
+        if (alertaCritico(lista[i])) {
+            alta++;
+        }
+
+        var nome = buscarNomeServidor(lista[i]);
+
+        if (servidoresAtivos.indexOf(nome) == -1) {
+            servidoresAtivos.push(nome);
+        }
+
+        var metrica = buscarMetrica(lista[i]);
+
+        if (metrica == "CPU") {
+            quantidadeCPU++;
+        }
+
+        if (metrica == "Memória") {
+            quantidadeMemoria++;
+        }
+
+        if (metrica == "Disco") {
+            quantidadeDisco++;
+        }
+
+        if (metrica == "Rede") {
+            quantidadeRede++;
+        }
+    }
+
+    var predominante = "Nenhuma";
+    var quantidade = 0;
+
+    if (quantidadeCPU > quantidade) {
+        predominante = "CPU";
+        quantidade = quantidadeCPU;
+    }
+
+    if (quantidadeMemoria > quantidade) {
+        predominante = "Memória";
+        quantidade = quantidadeMemoria;
+    }
+
+    if (quantidadeDisco > quantidade) {
+        predominante = "Disco";
+        quantidade = quantidadeDisco;
+    }
+
+    if (quantidadeRede > quantidade) {
+        predominante = "Rede";
+        quantidade = quantidadeRede;
+    }
+
+    buscarElemento("totalIncidentes").textContent = total;
+    buscarElemento("totalAltaPrioridade").textContent = alta;
+    buscarElemento("totalServidores").textContent = servidoresAtivos.length;
+    buscarElemento("metricaPredominante").textContent = predominante;
+    buscarElemento("quantidadeMetrica").textContent = quantidade;
+}
+
+function atualizarGraficos(lista) {
+    var cpu = 0;
+    var memoria = 0;
+    var disco = 0;
+    var rede = 0;
+
+    var periodo = buscarElemento("selectPeriodo").value;
+    var anoSelecionado = Number(buscarElemento("selectAno").value);
+
+    var datas = [];
+    var dias = [];
+    var criticos = [];
+    var avisos = [];
+
+    var inicio = new Date();
+    var fim = new Date();
+    var hoje = new Date();
+
+    if (periodo == "semanal") {
+        inicio.setDate(hoje.getDate() - 6);
+        inicio.setHours(0, 0, 0, 0);
+
+        fim = new Date(hoje.getTime());
+        fim.setHours(0, 0, 0, 0);
+    }
+
+    if (periodo == "mensal") {
+        inicio = new Date(anoSelecionado, hoje.getMonth(), 1);
+        fim = new Date(anoSelecionado, hoje.getMonth() + 1, 0);
+    }
+
+    if (periodo == "trimestral") {
+        var primeiroMes = Math.floor(hoje.getMonth() / 3) * 3;
+
+        inicio = new Date(anoSelecionado, primeiroMes, 1);
+        fim = new Date(anoSelecionado, primeiroMes + 3, 0);
+    }
+
+    if (periodo == "semestral") {
+        var mesInicio = 0;
+
+        if (hoje.getMonth() >= 6) {
+            mesInicio = 6;
+        }
+
+        inicio = new Date(anoSelecionado, mesInicio, 1);
+        fim = new Date(anoSelecionado, mesInicio + 6, 0);
+    }
+
+    if (periodo == "anual") {
+        inicio = new Date(anoSelecionado, 0, 1);
+        fim = new Date(anoSelecionado, 11, 31);
+    }
+
+    inicio.setHours(0, 0, 0, 0);
+    fim.setHours(0, 0, 0, 0);
+
+    // Semanal e mensal mostram os dias
+    if (periodo == "semanal" || periodo == "mensal") {
+        var dataAtual = new Date(inicio.getTime());
+
+        while (dataAtual <= fim) {
+            var ano = dataAtual.getFullYear();
+            var mes = dataAtual.getMonth() + 1;
+            var dia = dataAtual.getDate();
+
+            if (mes < 10) {
+                mes = "0" + mes;
+            }
+
+            if (dia < 10) {
+                dia = "0" + dia;
+            }
+
+            datas.push(ano + "-" + mes + "-" + dia);
+            dias.push(dia + "/" + mes);
+
+            criticos.push(0);
+            avisos.push(0);
+
+            dataAtual.setDate(dataAtual.getDate() + 1);
+        }
+    }
+
+    // Trimestral e semestral mostram os meses
+    if (periodo == "trimestral" || periodo == "semestral") {
+        var dataAtual = new Date(inicio.getTime());
+
+        while (dataAtual <= fim) {
+            var ano = dataAtual.getFullYear();
+            var mes = dataAtual.getMonth() + 1;
+
+            if (mes < 10) {
+                mes = "0" + mes;
     function atualizarDashboard() {
         let periodo = document.getElementById("selectPeriodo").value;
         let ano = Number(document.getElementById("selectAno").value);
@@ -625,8 +972,211 @@
                     }
                 }
             }
+
+            datas.push(ano + "-" + mes);
+            dias.push(dataAtual.toLocaleDateString("pt-BR", {
+                month: "short"
+            }));
+
+            criticos.push(0);
+            avisos.push(0);
+
+            dataAtual.setMonth(dataAtual.getMonth() + 1);
         }
 
+    // Anual mostra os meses de janeiro a dezembro
+    if (periodo == "anual") {
+        var meses = [
+            "Jan", "Fev", "Mar", "Abr",
+            "Mai", "Jun", "Jul", "Ago",
+            "Set", "Out", "Nov", "Dez"
+        ];
+
+        for (var i = 0; i < 12; i++) {
+            var mes = i + 1;
+
+            if (mes < 10) {
+                mes = "0" + mes;
+            }
+
+            datas.push(anoSelecionado + "-" + mes);
+            dias.push(meses[i]);
+
+            criticos.push(0);
+            avisos.push(0);
+        }
+    }
+
+    // Conta os alertas no dia ou mês correspondente
+    for (var i = 0; i < lista.length; i++) {
+        var data = new Date(lista[i].created_at);
+
+        if (isNaN(data.getTime())) {
+            continue;
+        }
+
+        var ano = data.getFullYear();
+        var mes = data.getMonth() + 1;
+        var dia = data.getDate();
+
+        if (mes < 10) {
+            mes = "0" + mes;
+        }
+
+        if (dia < 10) {
+            dia = "0" + dia;
+        }
+
+        var dataCompleta;
+
+        if (periodo == "semanal" || periodo == "mensal") {
+            dataCompleta = ano + "-" + mes + "-" + dia;
+        } else {
+            dataCompleta = ano + "-" + mes;
+        }
+
+        var posicao = datas.indexOf(dataCompleta);
+
+        if (posicao >= 0) {
+            if (alertaCritico(lista[i])) {
+                criticos[posicao]++;
+            } else {
+                avisos[posicao]++;
+            }
+        }
+
+        var metrica = buscarMetrica(lista[i]);
+
+        if (metrica == "CPU") {
+            cpu++;
+        }
+
+        if (metrica == "Memória") {
+            memoria++;
+        }
+
+        if (metrica == "Disco") {
+            disco++;
+        }
+
+        if (metrica == "Rede") {
+            rede++;
+        }
+    }
+
+    if (graficoMetricas != null) {
+        graficoMetricas.destroy();
+    }
+
+    if (graficoEvolucao != null) {
+        graficoEvolucao.destroy();
+    }
+
+    graficoMetricas = new Chart(buscarElemento("graficoMetricas"), {
+        type: "bar",
+        data: {
+            labels: ["CPU", "Memória", "Disco", "Rede"],
+            datasets: [{
+                label: "Quantidade de alertas",
+                data: [cpu, memoria, disco, rede],
+                backgroundColor: [
+                    "#60A5FA",
+                    "#3B82F6",
+                    "#2563EB",
+                    "#1D4ED8"
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#FFFFFF"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#FFFFFF"
+                    },
+                    grid: {
+                        color: "#263248"
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: "#FFFFFF"
+                    },
+                    grid: {
+                        color: "#263248"
+                    }
+                }
+            }
+        }
+    });
+
+    graficoEvolucao = new Chart(buscarElemento("graficoEvolucao"), {
+        type: "line",
+        data: {
+            labels: dias,
+            datasets: [{
+                label: "Críticos",
+                data: criticos,
+                borderColor: "#F87171",
+                backgroundColor: "#F87171",
+                tension: 0.3,
+                pointRadius: 2,
+                pointHoverRadius: 5,
+                borderWidth: 2
+            }, {
+                label: "Alertas",
+                data: avisos,
+                borderColor: "#FBBF24",
+                backgroundColor: "#FBBF24",
+                tension: 0.3,
+                pointRadius: 2,
+                pointHoverRadius: 5,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#FFFFFF"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#FFFFFF",
+                        autoSkip: true,
+                        maxTicksLimit: 8
+                    },
+                    grid: {
+                        color: "#263248"
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: "#FFFFFF"
+                    },
+                    grid: {
+                        color: "#263248"
+                    }
+                }
+            }
+        }
+    });
+}
         servidoresAtuais = servidores;
 
         document.getElementById("totalIncidentes").textContent = total;
@@ -705,7 +1255,93 @@
         graficoEvolucao.update();
     }
 
+function atualizarServidores(lista) {
+    servidores = [];
 
+    var listaHTML = buscarElemento("listaServidores");
+    listaHTML.innerHTML = "";
+
+    for (var i = 0; i < lista.length; i++) {
+        var nome = buscarNomeServidor(lista[i]);
+
+        if (servidores.indexOf(nome) == -1) {
+            servidores.push(nome);
+        }
+    }
+
+    for (var i = 0; i < servidores.length; i++) {
+        var item = document.createElement("div");
+        item.className = "dados-servidor";
+
+        var nome = document.createElement("strong");
+        nome.textContent = servidores[i];
+
+        var botao = document.createElement("button");
+        botao.textContent = "Ver servidor";
+        botao.setAttribute("data-servidor", servidores[i]);
+
+        botao.onclick = function() {
+            window.location.href =
+                "DETALHES_SERVIDORES.html?hostname=" +
+                encodeURIComponent(this.getAttribute("data-servidor"));
+        };
+
+        item.appendChild(nome);
+        item.appendChild(botao);
+        listaHTML.appendChild(item);
+    }
+}
+
+function atualizarDashboard() {
+    var lista = filtrarAlertas();
+
+    atualizarIndicadores(lista);
+    atualizarGraficos(lista);
+    atualizarServidores(lista);
+}
+
+function buscarAlertas() {
+    fetch("/dashboard/alertas")
+        .then(function(resposta) {
+            if (!resposta.ok) {
+                throw new Error("Erro ao buscar dados");
+            }
+
+            return resposta.json();
+        })
+        .then(function(dados) {
+            alertas = dados;
+
+            atualizarAnos();
+            atualizarDashboard();
+
+            var data = new Date();
+
+            buscarElemento("ultimaAtualizacao").textContent =
+                data.toLocaleDateString() + " " +
+                data.toLocaleTimeString();
+
+            mostrarStatus("Dados recebidos do banco", false);
+        })
+        .catch(function() {
+            mostrarStatus("Erro ao receber dados do banco", true);
+        });
+}
+
+buscarElemento("selectPeriodo").onchange = atualizarDashboard;
+buscarElemento("selectAno").onchange = atualizarDashboard;
+
+buscarElemento("botaoServidores").onclick = function() {
+    buscarElemento("fundoServidores").style.display = "flex";
+};
+
+buscarElemento("fecharServidores").onclick = function() {
+    buscarElemento("fundoServidores").style.display = "none";
+};
+
+buscarAlertas();
+
+setInterval(buscarAlertas, 15000);
     function mostrarServidores() {
         let lista = document.getElementById("listaServidores");
 

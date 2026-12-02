@@ -1,7 +1,8 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap');
+
+/* CONFIGURAÇÕES GERAIS */
 
 * {
     margin: 0;
@@ -11,20 +12,33 @@
 
 html, body {
     width: 100%;
-    height: 100%;
+    min-height: 100%;
     font-family: "Montserrat", sans-serif;
     background-color: #0b1120;
     color: #f1f5f9;
-    overflow: hidden;
+}
+
+body {
+    overflow-x: hidden;
 }
 
 .pagina {
     display: flex;
     width: 100%;
     height: 100vh;
-    overflow: hidden;
 }
 
+/* MENU LATERAL */
+
+.menu-lateral {
+    width: 250px;
+    min-width: 250px;
+    min-height: 100vh;
+    background-color: #0f172a;
+    border-right: 1px solid #263248;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
 .sidebar {
   display: flex;
   flex-direction: column;
@@ -97,6 +111,16 @@ html, body {
   font-size: 1.7rem;
 }
 
+/* USUÁRIO */
+
+.usuario {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    margin-bottom: 25px;
+    padding-top: 18px;
+    border-top: 1px solid #263248;
 .sidebar_mid_wrapper {
   display: flex;
   flex-direction: column;
@@ -127,6 +151,10 @@ html, body {
   font-size: 16px;
 }
 
+.usuario-dados span {
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    color: #B6C3D3;
 .sidebar_items span {
   display: flex;
   gap: 10px;
@@ -223,25 +251,29 @@ html, body {
   font-size: 13px;
 }
 
+/* CONTEÚDO PRINCIPAL */
+
 .conteudo {
     flex: 1;
     min-width: 0;
+    height: 100vh;
     min-height: 0;
-    height: 100%;
-    padding: 18px 28px;
+    padding: 22px 28px;
     display: flex;
     flex-direction: column;
+    gap: 14px;
     overflow: hidden;
     margin-left: 13%;
 }
+
+/* TOPO */
 
 .topo {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    margin-bottom: 12px;
-    flex-shrink: 0;
+    margin-bottom: 2px;
 }
 
 .subtitulo {
@@ -261,11 +293,13 @@ html, body {
 }
 
 .descricao {
-    color: #94a3b8;
+    color: #B6C3D3;
     font-family: "Montserrat", sans-serif;
-    font-size: 15px;
-    line-height: 1.3;
+    font-size: 16px;
+    line-height: 1.5;
 }
+
+/* CARTÃO DE ATUALIZAÇÃO */
 
 .cartao-atualizacao {
     min-width: 220px;
@@ -279,8 +313,8 @@ html, body {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #cbd5e1;
-    font-size: 12px;
+    color: #D5DFEA;
+    font-size: 14px;
     font-weight: 600;
     margin-bottom: 9px;
 }
@@ -303,13 +337,13 @@ html, body {
 }
 
 .atualizacao-data {
-    font-size: 12px;
-    color: #94a3b8;
+    font-size: 14px;
+    color: #B6C3D3;
     margin-bottom: 7px;
 }
 
 .atualizacao-status {
-    font-size: 11px;
+    font-size: 13px;
     color: #22c55e;
 }
 
@@ -321,6 +355,8 @@ html, body {
     color: #ef4444;
 }
 
+/* FILTROS */
+
 .filtros {
     display: flex;
     flex-wrap: nowrap;
@@ -328,41 +364,41 @@ html, body {
     gap: 18px;
     background-color: #111c30;
     border: 1px solid #263248;
-    padding: 12px 18px;
+    padding: 14px 18px;
     border-radius: 12px;
-    margin-bottom: 12px;
 }
 
 .filtro {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
     flex: 1;
     min-width: 0;
 }
 
 .filtro label {
     font-family: "Montserrat", sans-serif;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
-    color: #cbd5e1;
+    color: #D5DFEA;
 }
 
 .filtro select {
     width: 100%;
-    padding: 10px;
+    padding: 11px;
     border-radius: 7px;
     border: 1px solid #334155;
     background-color: #0f172a;
     color: #f1f5f9;
     font-family: "Montserrat", sans-serif;
-    font-size: 14px;
+    font-size: 15px;
 }
+
+/* INDICADORES */
 
 .indicadores {
     display: flex;
     gap: 15px;
-    margin-bottom: 12px;
     width: 100%;
 }
 
@@ -370,16 +406,16 @@ html, body {
     background-color: #111c30;
     border: 1px solid #263248;
     border-radius: 12px;
-    padding: 15px 18px;
+    padding: 17px 18px;
     flex: 1;
     min-width: 0;
     transition: 0.3s;
 }
 
 .indicador-topo {
-    color: #cbd5e1;
+    color: #D5DFEA;
     font-family: "Montserrat", sans-serif;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
 }
 
@@ -388,14 +424,14 @@ html, body {
     font-size: 36px;
     font-weight: 800;
     margin-top: 10px;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
 }
 
 .texto-indicador {
     font-family: "Montserrat", sans-serif;
-    font-size: 12px;
-    color: #94a3b8;
-    line-height: 1.3;
+    font-size: 14px;
+    color: #B6C3D3;
+    line-height: 1.45;
 }
 
 .indicador-servidores {
@@ -414,6 +450,8 @@ html, body {
     min-width: 0;
 }
 
+/* BOTÃO VER SERVIDORES */
+
 .botao-servidores {
     display: flex;
     align-items: center;
@@ -425,9 +463,15 @@ html, body {
     background-color: #172c46;
     color: #60A5FA;
     font-family: "Montserrat", sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
+    transition: 0.2s;
+}
+
+.botao-servidores:hover {
+    background-color: #203b5c;
+    border-color: #38bdf8;
 }
 
 .botao-servidores:focus-visible,
@@ -435,6 +479,8 @@ html, body {
     outline: 2px solid #60A5FA;
     outline-offset: 3px;
 }
+
+/* GRÁFICOS */
 
 .graficos {
     display: flex;
@@ -457,32 +503,36 @@ html, body {
 }
 
 .grafico-titulo {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .grafico-titulo h2 {
     font-family: "Geist Mono", monospace;
     font-size: 20px;
     font-weight: bold;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
 }
 
 .grafico-titulo p {
     font-family: "Montserrat", sans-serif;
-    font-size: 13px;
-    color: #94a3b8;
+    font-size: 14px;
+    color: #B6C3D3;
+    line-height: 1.4;
 }
 
 .area-grafico {
-    width: 100%;
     flex: 1;
     min-height: 0;
+    width: 100%;
     position: relative;
 }
 
 .area-grafico canvas {
-    max-width: 100%;
+    width: 100%;
+    height: 100%;
 }
+
+/* MODAL DE SERVIDORES */
 
 .fundo-servidores {
     display: none;
@@ -528,8 +578,8 @@ html, body {
 
 .topo-servidores p {
     font-family: "Montserrat", sans-serif;
-    font-size: 12px;
-    color: #94a3b8;
+    font-size: 14px;
+    color: #B6C3D3;
     line-height: 1.5;
 }
 
@@ -546,7 +596,14 @@ html, body {
     color: #cbd5e1;
     font-size: 23px;
     cursor: pointer;
+    transition: 0.2s;
 }
+
+.fechar-servidores:hover {
+    background-color: #334155;
+}
+
+/* LISTA DE SERVIDORES */
 
 .lista-servidores {
     display: flex;
@@ -554,33 +611,91 @@ html, body {
     gap: 12px;
 }
 
-.item-servidor {
+.botao-servidor {
+    width: 100%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 58px;
-    padding: 16px 18px;
+    gap: 15px;
+    padding: 16px;
+    background-color: #0f172a;
     border: 1px solid #263248;
     border-left: 3px solid #38bdf8;
     border-radius: 10px;
-    background-color: #0f172a;
-    color: #e2e8f0;
-    font-family: "Geist", sans-serif;
-    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.botao-servidor:hover {
+    background-color: #17243a;
+    border-color: #38bdf8;
+    transform: translateY(-2px);
+}
+
+.icone-servidor {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #1e3a5f;
+    border-radius: 9px;
+}
+
+.icone-servidor img {
+    width: 23px;
+    height: 23px;
+    object-fit: contain;
+}
+
+.dados-servidor {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.dados-servidor strong {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
     font-weight: 600;
-    overflow-wrap: anywhere;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: #f1f5f9;
+}
+
+.dados-servidor span {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #94a3b8;
+}
+
+.seta-servidor {
+    margin-left: auto;
+    color: #38bdf8;
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+.botao-servidor:focus-visible {
+    outline: 2px solid #60A5FA;
+    outline-offset: 3px;
 }
 
 .lista-servidores p {
     padding: 22px 15px;
     border: 1px dashed #334155;
     border-radius: 10px;
-    color: #94a3b8;
-    font-size: 13px;
+    color: #B6C3D3;
+    font-size: 14px;
     text-align: center;
     line-height: 1.5;
 }
+
+/* BARRA DE ROLAGEM DO MODAL */
 
 .janela-servidores::-webkit-scrollbar {
     width: 7px;
@@ -596,6 +711,8 @@ html, body {
     border-radius: 10px;
 }
 
+/* TABLETS */
+
 @media (max-width: 1000px) and (min-width: 601px) {
 
     .menu-lateral {
@@ -605,7 +722,6 @@ html, body {
 
     .conteudo {
         padding: 16px;
-        overflow-y: auto;
     }
 
     .topo {
@@ -614,6 +730,10 @@ html, body {
 
     .titulo h1 {
         font-size: 30px;
+    }
+
+    .descricao {
+        font-size: 15px;
     }
 
     .cartao-atualizacao {
@@ -635,20 +755,27 @@ html, body {
         padding: 14px;
     }
 
+    .indicador-topo {
+        font-size: 14px;
+    }
+
+    .texto-indicador {
+        font-size: 13px;
+    }
+
     .numero {
         font-size: 32px;
     }
 
     .botao-servidores {
         padding: 6px 8px;
-        font-size: 10px;
+        font-size: 11px;
     }
 
     .graficos {
         flex-direction: column;
         flex: none;
-        gap: 15px;
-        overflow: visible;
+        gap: 10px;
     }
 
     .cartao-grafico {
@@ -670,6 +797,8 @@ html, body {
     }
 }
 
+/* CELULARES */
+
 @media (max-width: 600px) {
 
     html, body {
@@ -681,7 +810,6 @@ html, body {
 
     .pagina {
         flex-direction: column;
-        height: auto;
         min-height: 100vh;
     }
 
@@ -735,17 +863,16 @@ html, body {
     }
 
     .conteudo {
-        height: auto;
+        width: 100%;
         min-height: 0;
         padding: 20px 16px 100px;
-        overflow: visible;
     }
 
     .topo {
         flex-direction: column;
         align-items: stretch;
         gap: 15px;
-        margin-bottom: 20px;
+        margin-bottom: 5px;
     }
 
     .titulo h1 {
@@ -753,7 +880,7 @@ html, body {
     }
 
     .descricao {
-        font-size: 13px;
+        font-size: 14px;
     }
 
     .cartao-atualizacao {
@@ -763,6 +890,15 @@ html, body {
 
     .atualizacao-horario {
         font-size: 22px;
+    }
+
+    .atualizacao-topo,
+    .atualizacao-data {
+        font-size: 14px;
+    }
+
+    .atualizacao-status {
+        font-size: 13px;
     }
 
     .filtros {
@@ -776,8 +912,13 @@ html, body {
         flex: none;
     }
 
+    .filtro label {
+        font-size: 15px;
+    }
+
     .filtro select {
         padding: 12px;
+        font-size: 15px;
     }
 
     .indicadores {
@@ -792,6 +933,14 @@ html, body {
         padding: 18px;
     }
 
+    .indicador-topo {
+        font-size: 15px;
+    }
+
+    .texto-indicador {
+        font-size: 14px;
+    }
+
     .numero {
         font-size: 32px;
         margin-top: 14px;
@@ -804,7 +953,7 @@ html, body {
     .botao-servidores {
         padding: 8px 11px;
         min-height: 36px;
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .graficos {
@@ -825,7 +974,7 @@ html, body {
     }
 
     .grafico-titulo p {
-        font-size: 12px;
+        font-size: 13px;
     }
 
     .area-grafico {
@@ -850,15 +999,28 @@ html, body {
     }
 
     .topo-servidores p {
-        font-size: 11px;
+        font-size: 13px;
     }
 
-    .item-servidor {
-        min-height: 54px;
-        padding: 13px;
+    .botao-servidor {
+        padding: 14px 12px;
+        gap: 11px;
+    }
+
+    .dados-servidor strong {
+        font-size: 14px;
+    }
+
+    .dados-servidor span {
         font-size: 12px;
     }
+
+    .lista-servidores p {
+        font-size: 13px;
+    }
 }
+
+/* CELULARES PEQUENOS */
 
 @media (max-width: 360px) {
 
