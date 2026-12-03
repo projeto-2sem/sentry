@@ -8,13 +8,11 @@ function diaAtual() {
 
 function escreverNavbar(cargo) {
     if (cargo.toLowerCase() == "gestor") {
-        document.getElementById("navbar-server").style.display = "none";
-        document.getElementById("navbar-server-predict").style.display = "none";
-
-
+        document.getElementById("navbar_servidores").style.display = "none";
     } else {
-        document.getElementById("navbar-server-alertas").style.display = "none";
-        document.getElementById("navbar-alertas-visao").style.display = "none";
+        document.getElementById("navbar_incidentes").style.display = "none";
+        document.getElementById("navbar_rede").style.display = "none";
+        document.getElementById("navbar_equipe").style.display = "none";
 
     }
 
