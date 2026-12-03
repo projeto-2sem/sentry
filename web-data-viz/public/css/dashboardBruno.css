@@ -698,6 +698,20 @@ body {
 
 @media (max-width: 1000px) and (min-width: 601px) {
 
+    html,
+    body {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .pagina {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
     .sidebar {
         width: 200px;
         min-width: 200px;
@@ -706,6 +720,9 @@ body {
     .conteudo {
         margin-left: 200px;
         padding: 16px;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
     }
 
     .topo {
@@ -759,6 +776,7 @@ body {
     .graficos {
         flex-direction: column;
         flex: none;
+        min-height: auto;
         gap: 10px;
     }
 
@@ -794,18 +812,27 @@ body {
     }
 
     .pagina {
-        flex-direction: column;
+        display: block;
+        width: 100%;
         min-height: 100vh;
         height: auto;
+        overflow: visible;
     }
 
     .sidebar {
-        position: relative;
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
         width: 100%;
         min-width: 0;
-        height: auto;
+        height: 70px;
         min-height: 0;
-        padding: 8px 12px;
+        padding: 0 10px;
+        z-index: 1000;
+        border-right: none;
+        border-top: 1px solid #263248;
+        background-color: #0f172a;
     }
 
     .sidebar_top_wrapper,
@@ -814,31 +841,62 @@ body {
     }
 
     .sidebar_mid_wrapper {
+        display: flex;
         width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
     }
 
     .sidebar_list {
+        display: flex;
         flex-direction: row;
-        justify-content: center;
+        justify-content: space-around;
+        align-items: center;
+        width: 100%;
+        height: 100%;
         gap: 8px;
+        padding: 0;
+        margin: 0;
     }
 
-    .sidebar_items {
+    .sidebar_list a {
+        display: flex;
+        flex: 1;
         justify-content: center;
-        padding: 10px 14px;
-        font-size: 13px;
+        height: 100%;
+    }
+
+    .sidebar_items,
+    .selected_items {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+        height: 100%;
+        padding: 5px;
+        border-radius: 8px;
+        font-size: 11px;
     }
 
     .sidebar_items i {
-        font-size: 18px;
+        width: auto;
+        font-size: 22px;
+    }
+
+    .text-sidebar {
+        display: none;
     }
 
     .conteudo {
         width: 100%;
+        min-width: 0;
         min-height: 0;
         height: auto;
         margin-left: 0;
-        padding: 20px 16px 40px;
+        padding: 20px 16px 90px;
         overflow: visible;
     }
 
@@ -932,6 +990,8 @@ body {
 
     .graficos {
         flex-direction: column;
+        flex: none;
+        min-height: auto;
         gap: 15px;
     }
 
