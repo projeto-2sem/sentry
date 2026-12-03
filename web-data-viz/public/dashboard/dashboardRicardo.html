@@ -214,6 +214,8 @@
 <script src="../js/sessao.js"></script>
 <script src="../js/global-functions.js"></script>
 <script>
+    escrevernavbar(sessionStorage.CARGO)
+
     document.getElementById("nome_usuario").innerText = sessionStorage.NOME_USUARIO || "Usuário";
     document.getElementById("cargo_usuario").innerText = sessionStorage.CARGO == "gestor" ? "Gestor" : "Analista";
     document.getElementById("date_now").innerHTML = diaAtual()
