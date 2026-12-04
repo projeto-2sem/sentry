@@ -154,13 +154,8 @@
         align-items: center;
         flex-direction: row;
         font-family: "Montserrat", sans-serif;
-    }
-
-    .tipo {
-        background-color: rgba(255, 0, 0, 0.21);
-        border-radius: 10px;
-        color: rgb(255, 0, 0);
-        height: 40px;
+        margin-top: 5px;
+        margin-bottom: 5px;
     }
 
     button {
@@ -174,6 +169,58 @@
         cursor: pointer;
         color: white;
     }
+}
+
+.tipo_critico {
+    background-color: rgba(255, 0, 0, 0.21);
+    border-radius: 10px;
+    color: rgb(255, 0, 0);
+    width: 125px;
+    height: 40px;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Montserrat", sans-serif;
+}
+
+.tipo_alta {
+    background-color: rgb(249, 115, 22, 0.21);
+    border-radius: 10px;
+    color: rgb(249, 115, 22);
+    width: 125px;
+    height: 40px;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Montserrat", sans-serif;
+}
+
+.tipo_atencao {
+    background-color: rgb(255, 230, 0, 0.21);
+    border-radius: 10px;
+    color: rgb(255, 230, 0);
+    width: 125px;
+    height: 40px;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Montserrat", sans-serif;
+}
+
+.tipo_estavel {
+    background-color: rgb(0, 255, 21, 0.21);
+    border-radius: 10px;
+    color: rgb(0, 255, 21);
+    width: 125px;
+    height: 40px;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Montserrat", sans-serif;
 }
 
 .div-servidores {
@@ -292,6 +339,7 @@
     border-radius: 15px;
     margin-bottom: 3px;
     flex-direction: column;
+    padding: 10px;
 }
 
 .div-grafico-mini-kpis {
@@ -309,6 +357,7 @@
     margin-bottom: 3px;
     border-radius: 15px;
     flex-direction: column;
+    padding: 10px;
 }
 
 .div-grafico-mini-2 {
@@ -319,6 +368,7 @@
     margin-top: 3px;
     border-radius: 15px;
     flex-direction: column;
+    padding: 10px;
 }
 
 .div-kpis-kpis {
@@ -332,9 +382,7 @@
     justify-content: center;
 }
 
-.grafico-content {
-
-}
+.grafico-content {}
 
 .content-kpis-metricas {
     width: 100%;
@@ -353,7 +401,6 @@
             display: flex;
             justify-content: space-between;
             width: 100%;
-            padding: 5px;
             font-size: 22px;
         }
 
