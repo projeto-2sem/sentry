@@ -116,8 +116,12 @@
 .div-problemas {
     width: 37.5%;
     height: 565px;
-    background-color: var(--kpi-color);
+    background-color: var(--first-color);
     border-radius: 7px;
+    padding: 8px;
+    gap: 0.7rem;
+    display: flex;
+    flex-direction: column;
 
     table {
         width: 100%;
@@ -226,10 +230,13 @@
 .div-servidores {
     width: 61.5%;
     height: 565px;
-    background-color: var(--kpi-color);
+    background-color: var(--first-color);
     border-radius: 7px;
     display: flex;
     flex-direction: column;
+    padding: 8px;
+    gap: 0.7rem;
+    /* border: 1px solid red; */
 
     .button-componentes {
         font-size: 23px;
@@ -247,6 +254,18 @@
         width: 100%;
         display: flex;
         justify-content: end;
+        gap: 0.3rem;
+        align-items: center;
+        /* border: 1px solid blue; */
+
+        /* i{
+            font-size: 1.7rem;
+        } */
+
+        button{
+            width: fit-content;
+            /* border: 1px solid red; */
+        }
     }
 }
 
@@ -302,7 +321,7 @@
     border-radius: 20px;
     padding: 40px;
     padding-bottom: 15px;
-    width: 100%;
+    width: 90%;
     max-width: 200rem;
     max-height: 500rem;
     height: 59rem;
@@ -405,7 +424,7 @@
         }
 
         h2 {
-            font-size: 40px;
+            font-size: 25px;
         }
 
         .text-kpi {
@@ -435,26 +454,35 @@
     width: 100%;
 }
 
+.scrollbar-problemas{
+    overflow-y: auto;
+    height: 500px;
+    background-color: var(--kpi-color);
+    border-radius: 0.7rem;
+}
+
 .scrollbar {
     overflow-y: auto;
     height: 500px;
+    background-color: var(--first-color);
+    border-radius: 0.7rem;
 }
 
-.scrollbar::-webkit-scrollbar {
+.scrollbar::-webkit-scrollbar, .scrollbar-problemas::-webkit-scrollbar {
     height: 5px;
     width: 8px;
 }
 
-.scrollbar::-webkit-scrollbar-track {
+.scrollbar::-webk-trackit-scrollbar, .scrollbar-problemas::-webk-trackit-scrollbar {
     background-color: #101d2d;
 }
 
-.scrollbar::-webkit-scrollbar-thumb {
+.scrollbar::-webkit-scrollbar-thumb, .scrollbar-problemas::-webkit-scrollbar-thum {
     background: white;
     border-radius: 1rem;
 }
 
-.scrollbar::-webkit-scrollbar-thumb:hover {
+.scrollbar::-webkit-scrollbar-thumb:hover, .scrollbar-problemas::-webkit-scrollbar-thumb:hover {
     background: white;
 }
 

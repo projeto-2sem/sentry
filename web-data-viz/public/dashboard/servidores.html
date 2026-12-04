@@ -111,10 +111,10 @@
 
                 <div class="servidores-container">
                     <div class="div-problemas">
-                        <div>
+                        <div class="problemas-header">
                             <span class="span">Problemas</span>
                         </div>
-                        <div class="scrollbar">
+                        <div class="scrollbar-problemas">
                             <table id="table-alertas">
                                 <tr>
                                     <th>Servidor</th>
@@ -170,7 +170,7 @@
                                         </div>
 
                                         <div class="server-card-actions">
-                                            <div>
+                                            <div title="Legenda">
                                                 <span class="tipo_alta">CRÍTICO</span>
                                             </div>
 
@@ -439,6 +439,16 @@
                 <div class="inputComTxt">
                     <span class="txtInput">Sistema Operacional <span class="txtDestaque">*</span></span>
                     <select id="ipt_SO_create"></select>
+                </div>
+
+                <div class="inputComTxt">
+                    <span class="txtInput">Região <span class="txtDestaque">*</span></span>
+                    <input id="ipt_regiao">
+                </div>
+
+                <div class="inputComTxt">
+                    <span class="txtInput">Região <span class="txtDestaque">*</span></span>
+                    <input type="text" id="ipt_regiao_create" placeholder="São-Paulo">
                 </div>
 
 
@@ -1148,7 +1158,7 @@
         for (let i = 0; i < servidoresData.length; i++) {
             if (servidoresData[i]["idServidor"] == idServidor) {
                 if (componente == "ram") {
-                comparacao_nome.innerHTML = ` Uso de RAM vs SWAP`;
+                    comparacao_nome.innerHTML = ` Uso de RAM vs SWAP`;
                     for (let j = 0; j < servidoresData[i]["historico"]["ram"].length; j++) {
                         leiturasDisco[j] = servidoresData[i]["historico"]["ram"][j];
                         horarios[j] = servidoresData[i]["historico"]["horarios"][j];
@@ -1159,7 +1169,7 @@
                 }
 
                 if (componente == "disco") {
-                comparacao_nome.innerHTML = `Tempo de leitura vs Tempo de escrita`;
+                    comparacao_nome.innerHTML = `Tempo de leitura vs Tempo de escrita`;
                     for (let j = 0; j < servidoresData[i]["historico"]["disk_read_time"].length; j++) {
                         tempoLeituras[j] = servidoresData[i]["historico"]["disk_read_time"][j];
                         horarios[j] = servidoresData[i]["historico"]["horarios"][j];
@@ -1303,7 +1313,7 @@
             tabela.innerHTML += `
             <tr>
                                     <td class="table-titulo">${servidoresData[servidor[i]]["hostname"]}</td>
-                                    <td>${componentes[i].toLowerCase()}</td>
+                                    <td>${componentes[i].toUpperCase()}</td>
                                     <td>${metricas[i]}</td>
                                     <td class="${qualClass}">${situacoes[i]}</td>
                                     <td><button>Detalhes</button></td>
@@ -1618,7 +1628,7 @@
     <div class="server-metrics-container" id="metrics-${server.idServidor}" style="display: none;">
         <div class="metrics-content">
             <div class="metrics-botao">
-                <button onclick="abrirCardCreateComponentes('card-componentes', ${server.idServidor})" class="button-componentes">Veja mais</button>
+                <button onclick="abrirCardCreateComponentes('card-componentes', ${server.idServidor})" class="button-componentes">Expandir visão</button>
             </div>
             <div class="metrics-right-panel metrics-right-panel-4">
                 <div class="gauge-wrapper">

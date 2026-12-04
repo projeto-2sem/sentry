@@ -247,7 +247,7 @@ main {
   padding-top: 2rem;
   padding-right: 2rem;
   gap: 2rem;
-  margin-left: 250px;
+  margin-left: 13.5%;
 }
 
 .server-header {
@@ -316,14 +316,14 @@ main {
 }
 
 .server-card {
-  background-color: var(--first-color);
+  background-color: var(--kpi-color);
   padding: 1rem 2rem;
   display: flex;
   flex-direction: column;
-  border-radius: 2rem;
+  border-radius: 1rem;
   box-shadow: 0 3px 3px rgba(255, 255, 255, 0.1);
   gap: 2rem;
-  width: 63rem;
+  width: 100%;
 }
 
 .server-card-header {
@@ -940,7 +940,7 @@ select {
 }
 
 .search-bar {
-  display: flex;
+  display: none;
   flex-direction: row;
   align-items: center;
   gap: 20px;
