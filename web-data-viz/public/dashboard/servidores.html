@@ -127,7 +127,7 @@
                                     <td class="table-titulo">SRV</td>
                                     <td>CPU</td>
                                     <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
+                                    <td class="tipo_critico">CRÍTICO</td>
                                     <td><button>Detalhes</button></td>
                                 </tr>
                                 <tr>
@@ -170,13 +170,8 @@
                                         </div>
 
                                         <div class="server-card-actions">
-                                            <div class="status-dots">
-                                                <span class="dot dot-green"
-                                                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4b5563; margin-right:4px;"></span>
-                                                <span class="dot dot-yellow"
-                                                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4b5563; margin-right:4px;"></span>
-                                                <span class="dot dot-red"
-                                                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#22c55e;"></span>
+                                            <div>
+                                                <span class="tipo_alta">CRÍTICO</span>
                                             </div>
 
                                             <button class="btn-action" title="Excluir">
@@ -314,7 +309,7 @@
 
             <div class="div-componentes-kpis">
                 <div class="div-grafico-grande-kpis" id="div-grafico-grande-kpis">
-                    <p>Histórico de uso</p>
+                    <p>Histórico de uso CPU</p>
                     <div class="grafico-content">
                         <canvas id="grafico-cpu"></canvas>
                     </div>
@@ -322,13 +317,13 @@
 
                 <div class="div-grafico-mini-kpis" id="div-grafico-mini-kpis">
                     <div class="div-grafico-mini-1">
-                        <p>Histórico de uso</p>
+                        <p id="uso_nome">Histórico de uso</p>
                         <div class="grafico-content">
                             <canvas id="grafico-uso"></canvas>
                         </div>
                     </div>
                     <div class="div-grafico-mini-2">
-                        <p>Histórico de uso CPU</p>
+                        <p id="comparacao_nome">Histórico de uso CPU</p>
                         <div class="grafico-content">
                             <canvas id="grafico-comparacao"></canvas>
                         </div>
@@ -939,40 +934,40 @@
             let situacaoClass = (situacao == "critico" ? "atual-critico" : situacao == "atencao" ? "atual-atencao" : "atual-estavel");
 
             div.innerHTML = `
-        <div class="content-metrica ${situacaoClass}" style="height: 100px;">
+        <div class="content-metrica ${situacaoClass}" style="height: 100px; padding: 5px;">
             <div>
                 <span>Atual</span>
                 <span class="text-kpi">${atual.toFixed(2)}GB</span>
             </div>
             <h2>${atual_percent.toFixed(2)}%</h2>
         </div>
-        <div class="content-metrica" style="height: 100px;">
+        <div class="content-metrica" style="height: 100px; padding: 5px;">
             <div>
                 <span>Total</span>
             </div>
             <h2>${memory_total_gb.toFixed(2)}GB</h2>
         </div>
-        <div class="content-metrica" style="height: 100px;">
+        <div class="content-metrica" style="height: 100px; padding: 5px;">
             <div>
                 <span>Disponível</span>
                 <span class="text-kpi">${total_percent.toFixed(2)}GB</span>
             </div>
             <h2>${disponivel_percent.toFixed(2)}%</h2>
         </div>
-        <div class="content-metrica" style="height: 100px;">
+        <div class="content-metrica" style="height: 100px; padding: 5px;">
             <div>
                 <span>Swap usada</span>
                 <span class="text-kpi">${swap.toFixed(2)}GB</span>
             </div>
             <h2>${swap_percent.toFixed(2)}%</h2>
         </div>
-        <div class="content-metrica" style="height: 100px;">
+        <div class="content-metrica" style="height: 100px; padding: 5px;">
             <div>
                 <span>Swap total</span>
             </div>
             <h2>${swap_total.toFixed(2)}GB</h2>
         </div>
-        <div class="content-metrica" style="height: 100px;">
+        <div class="content-metrica" style="height: 100px; padding: 5px;">
             <div>
                 <span>Swap disponível</span>
                 <span class="text-kpi">${swap_disponivel.toFixed(2)}GB</span>
@@ -984,7 +979,7 @@
             let situacaoClass = (situacao == "critico" ? "atual-critico" : situacao == "atencao" ? "atual-atencao" : "atual-estavel");
 
             div.innerHTML = `
-        <div class="content-metrica ${situacaoClass}" style="height: 100px;">
+        <div class="content-metrica ${situacaoClass}" style="height: 100px; padding: 5px;">
             <div>
                 <span>Espaço utilizado</span>
                 <span class="text-kpi">${atual.toFixed(2)}GB</span>
@@ -992,14 +987,14 @@
             <h2>${atual_percent.toFixed(2)}%</h2>
         </div>
 
-        <div class="content-metrica" style="height: 100px;">
+        <div class="content-metrica" style="height: 100px; padding: 5px;">
             <div>
                 <span>Espaço total</span>
             </div>
             <h2>${disk_total.toFixed(2)}GB</h2>
         </div>
 
-        <div class="content-metrica" style="height: 100px;">
+        <div class="content-metrica" style="height: 100px; padding: 5px;">
             <div>
                 <span>Espaço disponível</span>
                 <span class="text-kpi">${disponivel_percent.toFixed(2)}GB</span>
@@ -1007,14 +1002,14 @@
             <h2>${total_percent.toFixed(2)}%</h2>
         </div>
 
-        <div class="content-metrica" style="height: 100px;">
+        <div class="content-metrica" style="height: 100px; padding: 5px;">
             <div>
                 <span>Tempo de leitura</span>
             </div>
             <h2>${disk_read_time.toFixed(2)} milissegundos</h2>
         </div>
 
-        <div class="content-metrica" style="height: 100px;">
+        <div class="content-metrica" style="height: 100px; padding: 5px;">
             <div>
                 <span>Tempo de escrita</span>
             </div>
@@ -1025,28 +1020,28 @@
             let situacaoClass = (situacao == "critico" ? "atual-critico" : situacao == "atencao" ? "atual-atencao" : "atual-estavel");
 
             div.innerHTML = `
-        <div class="content-metrica ${situacaoClass}" style="height: 150px;">
+        <div class="content-metrica ${situacaoClass}" style="height: 150px; padding: 25px;">
             <div>
                 <span>Uso da CPU</span>
             </div>
             <h2>${atual_percent.toFixed(2)}%</h2>
         </div>
 
-        <div class="content-metrica" style="height: 150px;">
+        <div class="content-metrica" style="height: 150px; padding: 25px;">
             <div>
                 <span>Núcleos físicos</span>
             </div>
             <h2>${cpu_cores.toFixed(2)}</h2>
         </div>
 
-        <div class="content-metrica" style="height: 150px;">
+        <div class="content-metrica" style="height: 150px; padding: 25px;">
             <div>
                 <span>Threads</span>
             </div>
             <h2>${cpu_threads.toFixed(2)}</h2>
         </div>
 
-        <div class="content-metrica" style="height: 150px;">
+        <div class="content-metrica" style="height: 150px; padding: 25px;">
             <div>
                 <span>Uso da GPU</span>
             </div>
@@ -1068,6 +1063,8 @@
         if (graficoExistente2) {
             graficoExistente2.destroy();
         }
+
+        uso_nome.innerHTML = `Histórico de uso ` + componente.toUpperCase();
 
         let leituras = [];
         let horarios = [];
@@ -1151,6 +1148,7 @@
         for (let i = 0; i < servidoresData.length; i++) {
             if (servidoresData[i]["idServidor"] == idServidor) {
                 if (componente == "ram") {
+                comparacao_nome.innerHTML = ` Uso de RAM vs SWAP`;
                     for (let j = 0; j < servidoresData[i]["historico"]["ram"].length; j++) {
                         leiturasDisco[j] = servidoresData[i]["historico"]["ram"][j];
                         horarios[j] = servidoresData[i]["historico"]["horarios"][j];
@@ -1161,6 +1159,7 @@
                 }
 
                 if (componente == "disco") {
+                comparacao_nome.innerHTML = `Tempo de leitura vs Tempo de escrita`;
                     for (let j = 0; j < servidoresData[i]["historico"]["disk_read_time"].length; j++) {
                         tempoLeituras[j] = servidoresData[i]["historico"]["disk_read_time"][j];
                         horarios[j] = servidoresData[i]["historico"]["horarios"][j];
@@ -1254,7 +1253,7 @@
         }
 
         for (let i = 0; i < metricas.length; i++) {
-            for (let j = 0; j < metricas.length; j++) {
+            for (let j = i + 1; j < metricas.length; j++) {
                 if (metricas[i] < metricas[j]) {
                     let guardar = metricas[i];
                     metricas[i] = metricas[j];
@@ -1277,10 +1276,14 @@
 
         console.log("aqqqq", situacoes)
 
-        tabelaAlertas(metricas, situacoes, componentes, servidor)
+        return { metricas, situacoes, componentes, servidor };
+
+        // tabelaAlertas(metricas, situacoes, componentes, servidor)
     }
 
-    function tabelaAlertas(metricas, situacoes, componentes, servidor) {
+    function tabelaAlertas() {
+        const { metricas, situacoes, componentes, servidor } = organizandoSituacoes();
+
         const tabela = document.getElementById("table-alertas");
 
         tabela.innerHTML = `
@@ -1295,12 +1298,14 @@
 
 
         for (let i = 0; i < situacoes.length; i++) {
+            let qualClass = situacoes[i] == "CRÍTICO" ? "tipo_critico" : "tipo_atencao";
+
             tabela.innerHTML += `
             <tr>
                                     <td class="table-titulo">${servidoresData[servidor[i]]["hostname"]}</td>
                                     <td>${componentes[i].toLowerCase()}</td>
                                     <td>${metricas[i]}</td>
-                                    <td class="tipo">${situacoes[i]}</td>
+                                    <td class="${qualClass}">${situacoes[i]}</td>
                                     <td><button>Detalhes</button></td>
                                 </tr>
             `;
@@ -1398,6 +1403,54 @@
                 mac;
         });
 
+        filtrados.sort((a, b) => {
+            let criticoA = 0;
+            let atencaoA = 0;
+            let estavelA = 0;
+            let criticoB = 0;
+            let atencaoB = 0;
+            let estavelB = 0;
+
+            if (a.historico.situacaoCpu === "critico") criticoA++;
+            else if (a.historico.situacaoCpu === "atencao") atencaoA++;
+            else if (a.historico.situacaoCpu === "estavel") estavelA++;
+
+            if (a.historico.situacaoRam === "critico") criticoA++;
+            else if (a.historico.situacaoRam === "atencao") atencaoA++;
+            else if (a.historico.situacaoRam === "estavel") estavelA++;
+
+            if (a.historico.situacaoDisco === "critico") criticoA++;
+            else if (a.historico.situacaoDisco === "atencao") atencaoA++;
+            else if (a.historico.situacaoDisco === "estavel") estavelA++;
+
+
+            if (b.historico.situacaoCpu === "critico") criticoB++;
+            else if (b.historico.situacaoCpu === "atencao") atencaoB++;
+            else if (b.historico.situacaoCpu === "estavel") estavelB++;
+
+            if (b.historico.situacaoRam === "critico") criticoB++;
+            else if (b.historico.situacaoRam === "atencao") atencaoB++;
+            else if (b.historico.situacaoRam === "estavel") estavelB++;
+
+            if (b.historico.situacaoDisco === "critico") criticoB++;
+            else if (b.historico.situacaoDisco === "atencao") atencaoB++;
+            else if (b.historico.situacaoDisco === "estavel") estavelB++;
+
+            if (criticoA >= 2) a.prioridadeAtuacao = "IMEDIATA";
+            else if (criticoA === 1 || atencaoA === 3) a.prioridadeAtuacao = "ALTA";
+            else if (atencaoA > 0) a.prioridadeAtuacao = "ATENÃO";
+            else a.prioridadeAtuacao = "BAIXA";
+
+            if (criticoB >= 2) b.prioridadeAtuacao = "IMEDIATA";
+            else if (criticoB === 1 || atencaoB === 3) b.prioridadeAtuacao = "ALTA";
+            else if (atencaoB > 0) b.prioridadeAtuacao = "ATENÇÃO";
+            else b.prioridadeAtuacao = "BAIXA";
+
+            if (criticoA !== criticoB) return criticoB - criticoA;
+            if (atencaoA !== atencaoB) return atencaoB - atencaoA;
+            return estavelB - estavelA;
+        });
+
         listarServidores(filtrados);
     }
 
@@ -1455,7 +1508,8 @@
 
                 console.log("Servidores atualizados:", servidoresData);
                 atualizarContadoresEExibir();
-                organizandoSituacoes()
+                // organizandoSituacoes()
+                tabelaAlertas()
             })
             .catch(error => console.error("Erro ao carregar dados do S3:", error));
     }
@@ -1471,6 +1525,8 @@
         if (!serverList) return;
         serverList.innerHTML = `
         `;
+
+        console.log("ee", servidores)
 
         if (servidores.length === 0) {
             serverList.innerHTML = `<p style="text-align: center; color: #94a3b8; padding: 20px;">Nenhum servidor encontrado com este filtro.</p>`;
@@ -1530,8 +1586,14 @@
         </div>
 
         <div class="server-card-actions">
-            <div class="status-dots">
-                ${statusBolinhas}
+            <div class="${server.prioridadeAtuacao == 'IMEDIATA' ? 'tipo_critico'
+                    : server.prioridadeAtuacao == 'ALTA' ? 'tipo_alta'
+                        : server.prioridadeAtuacao == 'ATENÇÃO' ? 'tipo_atencao'
+                            : 'tipo_estavel'}">
+                ${server.prioridadeAtuacao == 'IMEDIATA' ? 'IMEDIATA'
+                    : server.prioridadeAtuacao == 'ALTA' ? 'ALTA'
+                        : server.prioridadeAtuacao == 'ATENÇÃO' ? 'ATENÇÃO'
+                            : 'BAIXA'}
             </div>
 
             <button class="btn-action" title="Excluir" onclick="abrirCardDelete(${server.idServidor})">

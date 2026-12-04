@@ -9,13 +9,13 @@ function listar(req, res) {
                 let limites = { atencao: { cpu: 70, ram: 40, disco: 60 }, critico: { cpu: 80, ram: 50, disco: 70 } };
 
                 medicoes.forEach(m => {
-                    if (m.tipoMetrica === 'cpu') {
+                    if (m.tipoMetrica.toLowerCase() === 'cpu') {
                         limites.atencao.cpu = Number(m.limiteAtencao);
                         limites.critico.cpu = Number(m.limiteCritico);
-                    } else if (m.tipoMetrica === 'ram') {
+                    } else if (m.tipoMetrica.toLowerCase() === 'ram') {
                         limites.atencao.ram = Number(m.limiteAtencao);
                         limites.critico.ram = Number(m.limiteCritico);
-                    } else if (m.tipoMetrica === 'disco') {
+                    } else if (m.tipoMetrica.toLowerCase() === 'disco') {
                         limites.atencao.disco = Number(m.limiteAtencao);
                         limites.critico.disco = Number(m.limiteCritico);
                     }
@@ -51,14 +51,23 @@ function listar(req, res) {
                     };
                 } else {
                     servidor.historico = {
-                        horarios: ['22:15', '22:30', '22:45', '23:00', '23:30'],
-                        cpu: [10.5, 11.2, 12.0, 12.8, 16.7],
+                        horarios: ['22:15', '22:30', '22:45', '23:00', '23:15', '23:30', '23:45', '00:00', '00:15', '00:30'],
+                        cpu: [10.5, 11.2, 12.0, 12.8, 13.5, 14.2, 15.1, 14.8, 16.2, 90.7],
+                        cpu_cores: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+                        cpu_threads: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8],
                         situacaoCpu: 0,
-                        ram: [41.2, 41.5, 41.9, 42.1, 42.9],
+                        gpu_percent: [15.2, 18.4, 20.1, 17.5, 22.3, 24.1, 21.8, 19.5, 23.2, 22.3],
+                        ram: [41.2, 41.5, 41.9, 42.1, 42.9, 43.2, 43.8, 44.1, 44.5, 80.9],
+                        memory_total_gb: [16, 16, 16, 16, 16, 16, 16, 16, 16, 16],
+                        swap_percent: [5.2, 5.4, 5.6, 5.8, 6.0, 6.2, 6.5, 6.7, 6.9, 7.1],
+                        swap_total: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
                         situacaoRam: 0,
-                        disco: [94.8, 94.7, 94.6, 94.6, 10.5],
+                        disco: [94.8, 94.7, 94.6, 94.6, 94.5, 94.4, 94.3, 94.2, 94.1, 10.5],
+                        disk_read_time: [12, 14, 13, 15, 18, 16, 19, 17, 21, 18],
+                        disk_write_time: [8, 9, 11, 10, 12, 13, 11, 14, 15, 12],
+                        disk_total: [512, 512, 512, 512, 512, 512, 512, 512, 512, 512],
                         situacaoDisco: 0,
-                        perdaPacote: "0.1%",
+                        perdaPacote: "1.5%",
                         situacaoPacote: 0
                     };
                 }

@@ -89,7 +89,8 @@ function adicionar(idEmpresa, hostName, modelo, situacao, apelido, so) {
 
 
 async function buscarS3(empresaId, vetorId) {
-    const bucketName = "amzn-s3-dashboard";
+    // const bucketName = "amzn-s3-dashboard";
+    const bucketName = "amzn-datalake-medalion-sentry";
     let todasLeituras = [];
 
     for (let i = 0; i < vetorId.length; i++) {        
@@ -97,7 +98,7 @@ async function buscarS3(empresaId, vetorId) {
     }
 
     for (let i = 0; i < vetorId.length; i++) {
-        const prefixo = `gold/${empresaId}/${vetorId[i]}/`;
+        const prefixo = `ouro/${empresaId}/${vetorId[i]}/`;
         try {
             const listCommand = new ListObjectsV2Command({
                 Bucket: bucketName,
@@ -112,20 +113,17 @@ async function buscarS3(empresaId, vetorId) {
                 listResponse.Contents?.map(arquivo => arquivo.Key)
             );
 
-            // Filtra apenas arquivos JSON e ordena do mais recente para o mais antigo
             const arquivosOrdenados = (listResponse.Contents || [])
                 .filter(arquivo => arquivo.Key.endsWith(".json"))
                 .sort((a, b) => b.LastModified - a.LastModified);
 
-            // Pega no máximo os 10 arquivos mais recentes
             const ultimosArquivos = arquivosOrdenados.slice(0, 1);
 
-            // Verifica se existe pelo menos um arquivo
             if (ultimosArquivos.length === 0) {
                 throw new Error("Nenhum arquivo JSON encontrado no S3.");
             }
 
-            // Busca o conteúdo de cada arquivo
+            //busca o conteúdo de cada arquivo
             const dados = await Promise.all(
                 ultimosArquivos.map(async (arquivo) => {
                     const getCommand = new GetObjectCommand({
