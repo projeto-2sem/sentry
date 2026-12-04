@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENTRY | Dashboard Jira</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../css/dashboardBruno.css">
     <link rel="icon" href="../assets/imgs/logo_oficial.png">
 </head>
@@ -14,46 +13,70 @@
 
     <div class="pagina">
 
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar_top_wrapper">
-                <div class="sidebar_logo">
+        <aside class="barraLateral" id="barraLateral">
+
+            <div class="topoBarraLateral">
+                <div class="logoBarraLateral">
                     <img src="../assets/imgs/sentry_logo_grid-removebg-preview.png" alt="">
-                    <span class="text-sidebar">SENTRY</span>
+                    <span class="textoBarraLateral">SENTRY</span>
                 </div>
-                <button class="sidebar_close" type="button" onclick="move_aside()" data-hidden="0"
-                    id="btn_move_aside"><i class="bi bi-chevron-left" id="move_aside"></i></button>
+
+                <button class="botaoFecharBarra" type="button" onclick="moverBarraLateral()" data-oculto="0" id="botaoMoverBarra">
+                    <span class="iconeMoverBarra" id="iconeMoverBarra">‹</span>
+                </button>
             </div>
-            <div class="sidebar_mid_wrapper">
-                <ul class="sidebar_list">
+
+            <div class="meioBarraLateral">
+                <ul class="listaBarraLateral">
+
                     <a href="servidores.html">
-                        <li class="sidebar_items"><i class="bi bi-database"></i><span class="text-sidebar">Server</span>
+                        <li class="itemBarraLateral">
+                            <span class="iconeMenu">▦</span>
+                            <span class="textoBarraLateral">Server</span>
                         </li>
                     </a>
+
                     <a href="alertas.html">
-                        <li class="sidebar_items selected_items"><i class="bi bi-exclamation-triangle-fill"></i><span
-                                class="text-sidebar">Alertas</span></li>
-                    </a>
-                    <a href="ajuda.html">
-                        <li class="sidebar_items"><i class="bi bi-headset"></i><span class="text-sidebar">Ajuda</span>
+                        <li class="itemBarraLateral itemSelecionado">
+                            <span class="iconeMenu">⚠</span>
+                            <span class="textoBarraLateral">Alertas</span>
                         </li>
                     </a>
+
+                    <a href="ajuda.html">
+                        <li class="itemBarraLateral">
+                            <span class="iconeMenu">?</span>
+                            <span class="textoBarraLateral">Ajuda</span>
+                        </li>
+                    </a>
+
                 </ul>
             </div>
-            <div class="sidebar_bot_wrapper">
-                <div class="sidebar_account_wrapper" id="sidebar_account_wrapper">
-                    <div class="sidebar_account_photo">
-                        <h3 id="siglas_usuario">GS</h3>
+
+            <div class="rodapeBarraLateral">
+
+                <div class="contaBarraLateral" id="dadosContaUsuario">
+
+                    <div class="fotoConta">
+                        <h3 id="iniciaisUsuario">GS</h3>
                     </div>
-                    <div class="sidebar_account_infos">
-                        <p class="text-sidebar" id="nome_usuario">Usuário</p>
-                        <p class="text-sidebar" id="cargo_usuario">Analista</p>
+
+                    <div class="dadosConta">
+                        <p class="textoBarraLateral" id="nomeUsuario">Usuário</p>
+                        <p class="textoBarraLateral" id="cargoUsuario">Analista</p>
                     </div>
+
                 </div>
-                <a class="sidebar_bot_leave" href="../index.html">
-                    <div class="card_logout"><i class="bi bi-box-arrow-in-right"></i><span
-                            class="text-sidebar">Sair</span></div>
+
+                <a class="botaoSairBarra" href="../index.html">
+                    <div class="cartaoSair">
+                        <span class="iconeMenu">↪</span>
+                        <span class="textoBarraLateral">Sair</span>
+                    </div>
                 </a>
+
             </div>
+
         </aside>
 
         <div class="conteudo">
@@ -66,14 +89,34 @@
                     <p class="descricao">Acompanhe os incidentes e alertas do Jira.</p>
                 </div>
 
-                <div class="cartao-atualizacao" id="cartaoAtualizacao">
-                    <div class="atualizacao-topo">
-                        <span class="ponto-atualizacao"></span>
-                        <span>Última atualização</span>
+                <div class="acoesTopo">
+
+                    <div class="cartaoAtualizacao" id="cartaoAtualizacao">
+
+                        <div class="topoAtualizacao">
+                            <span class="pontoAtualizacao"></span>
+                            <span>Última atualização</span>
+                        </div>
+
+                        <p class="horarioAtualizacao" id="ultimaAtualizacao">Aguardando dados...</p>
+                        <p class="statusAtualizacao" id="statusAtualizacao">Conectando...</p>
+
                     </div>
 
-                    <p class="atualizacao-horario" id="ultimaAtualizacao">Aguardando dados...</p>
-                    <p class="atualizacao-status" id="statusAtualizacao">Conectando...</p>
+                    <div class="botoesTopo">
+
+                        <a class="botaoJira" href="https://sentry-scada.atlassian.net/issues/?jql=project%20%3D%20KAN" target="_blank" rel="noopener noreferrer">
+                            <span class="iconeBotao">↗</span>
+                            <span>Acessar Jira</span>
+                        </a>
+
+                        <button type="button" class="botaoJira" id="botaoRelatorio">
+                            <span class="iconeBotao">▤</span>
+                            <span>Gerar relatório</span>
+                        </button>
+
+                    </div>
+
                 </div>
 
             </div>
@@ -99,47 +142,47 @@
 
             <div class="indicadores">
 
-                <div class="cartao-indicador">
-                    <div class="indicador-topo">
+                <div class="cartaoIndicador">
+                    <div class="indicadorTopo">
                         <span>Total de incidentes</span>
                     </div>
 
                     <p class="numero" id="totalIncidentes">0</p>
-                    <p class="texto-indicador">Incidentes registrados no período</p>
+                    <p class="textoIndicador">Incidentes registrados no período</p>
                 </div>
 
-                <div class="cartao-indicador">
-                    <div class="indicador-topo">
+                <div class="cartaoIndicador">
+                    <div class="indicadorTopo">
                         <span>Alta prioridade (Críticos)</span>
                     </div>
 
                     <p class="numero" id="totalAltaPrioridade">0</p>
-                    <p class="texto-indicador">Incidentes de alta prioridade</p>
+                    <p class="textoIndicador">Incidentes de alta prioridade</p>
                 </div>
 
-                <div class="cartao-indicador indicador-servidores">
+                <div class="cartaoIndicador indicadorServidores">
 
-                    <div class="indicador-topo">
+                    <div class="indicadorTopo">
                         <span>Servidores afetados</span>
 
-                        <button id="botaoServidores" class="botao-servidores">
+                        <button id="botaoServidores" class="botaoServidores">
                             Ver servidores
                         </button>
                     </div>
 
                     <p class="numero" id="totalServidores">0</p>
-                    <p class="texto-indicador">Servidores com incidentes registrados</p>
+                    <p class="textoIndicador">Servidores com incidentes registrados</p>
 
                 </div>
 
-                <div class="cartao-indicador">
-                    <div class="indicador-topo">
+                <div class="cartaoIndicador">
+                    <div class="indicadorTopo">
                         <span>Métrica predominante</span>
                     </div>
 
                     <p class="numero" id="metricaPredominante">-</p>
 
-                    <p class="texto-indicador">
+                    <p class="textoIndicador">
                         <span id="quantidadeMetrica">0</span>
                         incidentes registrados
                     </p>
@@ -149,31 +192,31 @@
 
             <div class="graficos">
 
-                <div class="cartao-grafico">
+                <div class="cartaoGrafico">
 
-                    <div class="grafico-titulo">
+                    <div class="tituloGrafico">
                         <div>
                             <h2>Alertas por métrica</h2>
                             <p>Quantidade de alertas por recurso</p>
                         </div>
                     </div>
 
-                    <div class="area-grafico">
+                    <div class="areaGrafico">
                         <canvas id="graficoMetricas"></canvas>
                     </div>
 
                 </div>
 
-                <div class="cartao-grafico">
+                <div class="cartaoGrafico">
 
-                    <div class="grafico-titulo">
+                    <div class="tituloGrafico">
                         <div>
                             <h2>Evolução dos alertas</h2>
                             <p>Alertas críticos e médios ao longo do tempo</p>
                         </div>
                     </div>
 
-                    <div class="area-grafico">
+                    <div class="areaGrafico">
                         <canvas id="graficoEvolucao"></canvas>
                     </div>
 
@@ -185,20 +228,20 @@
 
     </div>
 
-    <div class="fundo-servidores" id="fundoServidores">
+    <div class="fundoServidores" id="fundoServidores">
 
-        <div class="janela-servidores">
+        <div class="janelaServidores">
 
-            <div class="topo-servidores">
+            <div class="topoServidores">
                 <div>
                     <h2>Servidores afetados</h2>
                     <p>Servidores com incidentes no período selecionado</p>
                 </div>
 
-                <button id="fecharServidores" class="fechar-servidores">×</button>
+                <button id="fecharServidores" class="fecharServidores">×</button>
             </div>
 
-            <div id="listaServidores" class="lista-servidores"></div>
+            <div id="listaServidores" class="listaServidores"></div>
 
         </div>
 
@@ -209,758 +252,652 @@
 </html>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+    
 <script>
 
-var alertas = [];
-var servidoresAtuais = [];
-var graficoMetricas = null;
-var graficoEvolucao = null;
+    // Lista que guarda os alertas recebidos do servidor
+    var alertas = [];
 
-function buscarElemento(id) {
-    return document.getElementById(id);
-}
+    // Variáveis que guardam os gráficos
+    var graficoMetricas = null;
+    var graficoEvolucao = null;
 
-function mostrarStatus(mensagem, erro) {
-    buscarElemento("statusAtualizacao").textContent = mensagem;
 
-    if (erro) {
-        buscarElemento("cartaoAtualizacao").className = "cartao-atualizacao erro";
-    } else {
-        buscarElemento("cartaoAtualizacao").className = "cartao-atualizacao";
-    }
-}
+    // Mostra o status da atualização dos dados
+    function mostrarStatus(mensagem, erro) {
+        var status = document.getElementById("statusAtualizacao");
+        var cartao = document.getElementById("cartaoAtualizacao");
 
-function buscarNomeServidor(alerta) {
-    if (alerta.apelido != null && alerta.apelido != "") {
-        return alerta.apelido;
-    }
+        status.innerText = mensagem;
 
-    if (alerta.hostname != null && alerta.hostname != "") {
-        return alerta.hostname;
+        if (erro == true) {
+            status.style.color = "#ef4444";
+            cartao.classList.add("erro");
+        } else {
+            status.style.color = "#94a3b8";
+            cartao.classList.remove("erro");
+        }
     }
 
-    if (alerta.mac != null && alerta.mac != "") {
-        return alerta.mac;
+
+    // Procura o nome do servidor
+    function buscarNomeServidor(alerta) {
+
+        if (alerta.apelido != null && alerta.apelido != "") {
+            return alerta.apelido;
+        }
+
+        if (alerta.hostname != null && alerta.hostname != "") {
+            return alerta.hostname;
+        }
+
+        if (alerta.mac != null && alerta.mac != "") {
+            return alerta.mac;
+        }
+
+        return "Servidor sem nome";
     }
 
-    return "Servidor não identificado";
-}
 
-function buscarMetrica(alerta) {
-    var texto = (alerta.componente || "") + " " +
-        (alerta.tipo_alerta || "") + " " +
-        (alerta.descricao || "");
+    // Descobre qual métrica aparece no alerta
+    function buscarMetrica(alerta) {
+        var texto = alerta.componente + " " + alerta.tipo_alerta + " " + alerta.descricao;
 
-    texto = texto.toUpperCase();
+        texto = texto.toUpperCase();
 
-    if (texto.indexOf("CPU") >= 0) {
-        return "CPU";
+        if (texto.indexOf("CPU") != -1) {
+            return "CPU";
+        }
+
+        if (texto.indexOf("MEMORIA") != -1 || texto.indexOf("MEMÓRIA") != -1) {
+            return "Memória";
+        }
+
+        if (texto.indexOf("DISCO") != -1) {
+            return "Disco";
+        }
+
+        return "Outros";
     }
 
-    if (texto.indexOf("MEMORIA") >= 0 ||
-        texto.indexOf("MEMÓRIA") >= 0 ||
-        texto.indexOf("RAM") >= 0) {
-        return "Memória";
+
+    // Verifica se o alerta é crítico
+    function alertaCritico(alerta) {
+        var prioridade = alerta.prioridade.toUpperCase();
+        var descricao = alerta.descricao.toUpperCase();
+
+        if (prioridade == "HIGHEST" || prioridade == "HIGH" || prioridade == "BLOCKER") {
+            return true;
+        }
+
+        if (descricao.indexOf("CRITICO") != -1 || descricao.indexOf("CRÍTICO") != -1) {
+            return true;
+        }
+
+        return false;
     }
 
-    if (texto.indexOf("DISCO") >= 0) {
-        return "Disco";
-    }
 
-    if (texto.indexOf("REDE") >= 0 ||
-        texto.indexOf("PACOTE") >= 0) {
-        return "Rede";
-    }
+    // Preenche o filtro com os anos encontrados
+    function atualizarAnos() {
+        var selectAno = document.getElementById("selectAno");
+        var anoSelecionado = selectAno.value;
+        var anos = [];
 
-    return "Outros";
-}
-
-function alertaCritico(alerta) {
-    var prioridade = (alerta.prioridade || "").toString().toUpperCase();
-
-    if (prioridade == "HIGHEST" ||
-        prioridade == "HIGH" ||
-        prioridade == "BLOCKER") {
-        return true;
-    }
-
-    var texto = ((alerta.tipo_alerta || "") + " " +
-        (alerta.descricao || "")).toUpperCase();
-
-    if (texto.indexOf("CRITICO") >= 0 ||
-        texto.indexOf("CRÍTICO") >= 0) {
-        return true;
-    }
-
-    return false;
-}
-
-function atualizarAnos() {
-    var campoAno = buscarElemento("selectAno");
-    var anoSelecionado = campoAno.value;
-    var anos = [];
-
-    for (var i = 0; i < alertas.length; i++) {
-        var data = new Date(alertas[i].created_at);
-
-        if (!isNaN(data.getTime())) {
+        for (var i = 0; i < alertas.length; i++) {
+            var data = new Date(alertas[i].created_at);
             var ano = data.getFullYear();
 
             if (anos.indexOf(ano) == -1) {
                 anos.push(ano);
             }
         }
-    }
 
-    anos.sort(function(a, b) {
-        return b - a;
-    });
-
-    campoAno.innerHTML = "";
-
-    if (anos.length == 0) {
-        var opcaoVazia = document.createElement("option");
-        opcaoVazia.value = "";
-        opcaoVazia.textContent = "Sem anos disponíveis";
-        campoAno.appendChild(opcaoVazia);
-        return;
-    }
-
-    for (var j = 0; j < anos.length; j++) {
-        var opcao = document.createElement("option");
-
-        opcao.value = anos[j];
-        opcao.textContent = anos[j];
-
-        campoAno.appendChild(opcao);
-    }
-
-    if (anos.indexOf(Number(anoSelecionado)) >= 0) {
-        campoAno.value = anoSelecionado;
-    } else {
-        campoAno.value = anos[0];
-    }
-}
-
-function filtrarAlertas() {
-    var periodo = buscarElemento("selectPeriodo").value;
-    var anoSelecionado = Number(buscarElemento("selectAno").value);
-
-    var lista = [];
-
-    var hoje = new Date();
-    var inicio;
-    var fim;
-
-    if (periodo == "semanal") {
-        inicio = new Date(
-            hoje.getFullYear(),
-            hoje.getMonth(),
-            hoje.getDate() - 6
-        );
-
-        fim = new Date(
-            hoje.getFullYear(),
-            hoje.getMonth(),
-            hoje.getDate(),
-            23, 59, 59, 999
-        );
-    }
-
-    if (periodo == "mensal") {
-        inicio = new Date(anoSelecionado, hoje.getMonth(), 1);
-
-        if (anoSelecionado == hoje.getFullYear()) {
-            fim = new Date(
-                hoje.getFullYear(),
-                hoje.getMonth(),
-                hoje.getDate(),
-                23, 59, 59, 999
-            );
-        } else {
-            fim = new Date(anoSelecionado, hoje.getMonth() + 1, 0);
-            fim.setHours(23, 59, 59, 999);
-        }
-    }
-
-    if (periodo == "anual") {
-        inicio = new Date(anoSelecionado, 0, 1);
-
-        if (anoSelecionado == hoje.getFullYear()) {
-            fim = new Date(
-                hoje.getFullYear(),
-                hoje.getMonth(),
-                hoje.getDate(),
-                23, 59, 59, 999
-            );
-        } else {
-            fim = new Date(anoSelecionado, 11, 31);
-            fim.setHours(23, 59, 59, 999);
-        }
-    }
-
-    for (var i = 0; i < alertas.length; i++) {
-        var data = new Date(alertas[i].created_at);
-
-        if (isNaN(data.getTime())) {
-            continue;
-        }
-
-        if (data >= inicio && data <= fim) {
-            lista.push(alertas[i]);
-        }
-    }
-
-    return lista;
-}
-
-function atualizarIndicadores(lista) {
-    var alta = 0;
-    var servidores = [];
-
-    var cpu = 0;
-    var memoria = 0;
-    var disco = 0;
-    var rede = 0;
-
-    for (var i = 0; i < lista.length; i++) {
-        if (alertaCritico(lista[i])) {
-            alta++;
-        }
-
-        var nome = buscarNomeServidor(lista[i]);
-
-        if (servidores.indexOf(nome) == -1) {
-            servidores.push(nome);
-        }
-
-        var metrica = buscarMetrica(lista[i]);
-
-        if (metrica == "CPU") {
-            cpu++;
-        }
-
-        if (metrica == "Memória") {
-            memoria++;
-        }
-
-        if (metrica == "Disco") {
-            disco++;
-        }
-
-        if (metrica == "Rede") {
-            rede++;
-        }
-    }
-
-    var predominante = "Nenhuma";
-    var quantidade = 0;
-
-    if (cpu > quantidade) {
-        predominante = "CPU";
-        quantidade = cpu;
-    }
-
-    if (memoria > quantidade) {
-        predominante = "Memória";
-        quantidade = memoria;
-    }
-
-    if (disco > quantidade) {
-        predominante = "Disco";
-        quantidade = disco;
-    }
-
-    if (rede > quantidade) {
-        predominante = "Rede";
-        quantidade = rede;
-    }
-
-    buscarElemento("totalIncidentes").textContent = lista.length;
-    buscarElemento("totalAltaPrioridade").textContent = alta;
-    buscarElemento("totalServidores").textContent = servidores.length;
-    buscarElemento("metricaPredominante").textContent = predominante;
-    buscarElemento("quantidadeMetrica").textContent = quantidade;
-
-    servidoresAtuais = servidores;
-}
-
-function atualizarGraficos(lista) {
-    var periodo = buscarElemento("selectPeriodo").value;
-    var ano = Number(buscarElemento("selectAno").value);
-
-    var hoje = new Date();
-
-    var datas = [];
-    var rotulos = [];
-    var criticos = [];
-    var avisos = [];
-
-    var cpu = 0;
-    var memoria = 0;
-    var disco = 0;
-    var rede = 0;
-
-    var inicio;
-    var fim;
-
-    // Define o período
-    if (periodo == "semanal") {
-        inicio = new Date(
-            hoje.getFullYear(),
-            hoje.getMonth(),
-            hoje.getDate() - 6
-        );
-
-        fim = new Date(
-            hoje.getFullYear(),
-            hoje.getMonth(),
-            hoje.getDate()
-        );
-    }
-
-    if (periodo == "mensal") {
-        inicio = new Date(ano, hoje.getMonth(), 1);
-
-        if (ano == hoje.getFullYear()) {
-            fim = new Date(ano, hoje.getMonth(), hoje.getDate());
-        } else {
-            fim = new Date(ano, hoje.getMonth() + 1, 0);
-        }
-    }
-
-    if (periodo == "anual") {
-        inicio = new Date(ano, 0, 1);
-
-        if (ano == hoje.getFullYear()) {
-            fim = new Date(ano, hoje.getMonth(), 1);
-        } else {
-            fim = new Date(ano, 11, 1);
-        }
-    }
-
-    // Busca a data de criação do primeiro servidor
-    var primeiraDataCadastro = null;
-
-    if (alertas.length > 0 && alertas[0].primeiraDataServidor != null) {
-        primeiraDataCadastro = new Date(alertas[0].primeiraDataServidor);
-
-        primeiraDataCadastro = new Date(
-            primeiraDataCadastro.getFullYear(),
-            primeiraDataCadastro.getMonth(),
-            1
-        );
-    }
-
-    // Ajusta o início do gráfico
-    if (primeiraDataCadastro != null) {
-        if (periodo == "anual") {
-            var primeiroMes = new Date(
-                primeiraDataCadastro.getFullYear(),
-                primeiraDataCadastro.getMonth(),
-                1
-            );
-
-            if (primeiroMes > inicio) {
-                inicio = primeiroMes;
-            }
-        } else {
-            if (primeiraDataCadastro > inicio) {
-                inicio = primeiraDataCadastro;
-            }
-        }
-    }
-
-    // Não permite mostrar datas futuras
-    var hojeSemHora = new Date(
-        hoje.getFullYear(),
-        hoje.getMonth(),
-        hoje.getDate()
-    );
-
-    if (periodo == "anual") {
-        var mesAtual = new Date(
-            hoje.getFullYear(),
-            hoje.getMonth(),
-            1
-        );
-
-        if (fim > mesAtual) {
-            fim = mesAtual;
-        }
-    } else {
-        if (fim > hojeSemHora) {
-            fim = hojeSemHora;
-        }
-    }
-
-    // Cria os períodos do gráfico
-    var dataAtual;
-
-    if (periodo == "anual") {
-        dataAtual = new Date(
-            inicio.getFullYear(),
-            inicio.getMonth(),
-            1
-        );
-
-        while (dataAtual <= fim) {
-            var mes = dataAtual.getMonth() + 1;
-
-            var chave = dataAtual.getFullYear() + "-" +
-                (mes < 10 ? "0" + mes : mes);
-
-            var meses = [
-                "Jan", "Fev", "Mar", "Abr",
-                "Mai", "Jun", "Jul", "Ago",
-                "Set", "Out", "Nov", "Dez"
-            ];
-
-            datas.push(chave);
-            rotulos.push(meses[dataAtual.getMonth()]);
-
-            criticos.push(0);
-            avisos.push(0);
-
-            dataAtual = new Date(
-                dataAtual.getFullYear(),
-                dataAtual.getMonth() + 1,
-                1
-            );
-        }
-    } else {
-        dataAtual = new Date(inicio.getTime());
-
-        while (dataAtual <= fim) {
-            var anoData = dataAtual.getFullYear();
-            var mesData = dataAtual.getMonth() + 1;
-            var diaData = dataAtual.getDate();
-
-            var mesTexto = mesData < 10 ? "0" + mesData : mesData;
-            var diaTexto = diaData < 10 ? "0" + diaData : diaData;
-
-            var chave = anoData + "-" + mesTexto + "-" + diaTexto;
-
-            datas.push(chave);
-            rotulos.push(diaTexto + "/" + mesTexto);
-
-            criticos.push(0);
-            avisos.push(0);
-
-            dataAtual.setDate(dataAtual.getDate() + 1);
-        }
-    }
-
-    // Conta os alertas
-    for (var i = 0; i < lista.length; i++) {
-        var dataAlerta = new Date(lista[i].created_at);
-
-        if (isNaN(dataAlerta.getTime())) {
-            continue;
-        }
-
-        var mesAlerta = dataAlerta.getMonth() + 1;
-        var diaAlerta = dataAlerta.getDate();
-
-        var mesTexto = mesAlerta < 10 ? "0" + mesAlerta : mesAlerta;
-        var diaTexto = diaAlerta < 10 ? "0" + diaAlerta : diaAlerta;
-
-        var chaveAlerta;
-
-        if (periodo == "anual") {
-            chaveAlerta = dataAlerta.getFullYear() + "-" + mesTexto;
-        } else {
-            chaveAlerta = dataAlerta.getFullYear() + "-" +
-                mesTexto + "-" + diaTexto;
-        }
-
-        var posicao = datas.indexOf(chaveAlerta);
-
-        if (posicao >= 0) {
-            if (alertaCritico(lista[i])) {
-                criticos[posicao]++;
-            } else {
-                avisos[posicao]++;
-            }
-        }
-
-        var metrica = buscarMetrica(lista[i]);
-
-        if (metrica == "CPU") {
-            cpu++;
-        }
-
-        if (metrica == "Memória") {
-            memoria++;
-        }
-
-        if (metrica == "Disco") {
-            disco++;
-        }
-
-        if (metrica == "Rede") {
-            rede++;
-        }
-    }
-
-    // Remove os gráficos anteriores
-    if (graficoMetricas != null) {
-        graficoMetricas.destroy();
-    }
-
-    if (graficoEvolucao != null) {
-        graficoEvolucao.destroy();
-    }
-
-    // Gráfico de métricas
-    var labelsMetricas = [];
-    var dadosMetricas = [];
-    var coresMetricas = [];
-
-    if (cpu > 0) {
-        labelsMetricas.push("CPU");
-        dadosMetricas.push(cpu);
-        coresMetricas.push("#60A5FA");
-    }
-
-    if (memoria > 0) {
-        labelsMetricas.push("Memória");
-        dadosMetricas.push(memoria);
-        coresMetricas.push("#3B82F6");
-    }
-
-    if (disco > 0) {
-        labelsMetricas.push("Disco");
-        dadosMetricas.push(disco);
-        coresMetricas.push("#2563EB");
-    }
-
-    if (rede > 0) {
-        labelsMetricas.push("Rede");
-        dadosMetricas.push(rede);
-        coresMetricas.push("#1D4ED8");
-    }
-
-    graficoMetricas = new Chart(buscarElemento("graficoMetricas"), {
-        type: "bar",
-        data: {
-            labels: labelsMetricas,
-            datasets: [{
-                label: "Quantidade de alertas",
-                data: dadosMetricas,
-                backgroundColor: coresMetricas
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                x: {
-                    ticks: {
-                        color: "#FFFFFF"
-                    },
-                    grid: {
-                        color: "#263248"
-                    }
-                },
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        color: "#FFFFFF",
-                        precision: 0
-                    },
-                    grid: {
-                        color: "#263248"
-                    }
-                }
-            }
-        }
-    });
-
-    // Gráfico de evolução
-    graficoEvolucao = new Chart(buscarElemento("graficoEvolucao"), {
-        type: "line",
-        data: {
-            labels: rotulos,
-            datasets: [{
-                label: "Críticos",
-                data: criticos,
-                borderColor: "#F87171",
-                backgroundColor: "#F87171",
-                tension: 0.3,
-                pointRadius: 2
-            }, {
-                label: "Alertas",
-                data: avisos,
-                borderColor: "#FBBF24",
-                backgroundColor: "#FBBF24",
-                tension: 0.3,
-                pointRadius: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    labels: {
-                        color: "#FFFFFF"
-                    }
-                }
-            },
-            scales: {
-                x: {
-                    ticks: {
-                        color: "#FFFFFF",
-                        autoSkip: false,
-                        maxRotation: 0,
-                        minRotation: 0
-                    },
-                    grid: {
-                        color: "#263248"
-                    }
-                },
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        color: "#FFFFFF",
-                        precision: 0
-                    },
-                    grid: {
-                        color: "#263248"
-                    }
-                }
-            }
-        }
-    });
-}
-
-function atualizarServidores(lista) {
-    var listaHTML = buscarElemento("listaServidores");
-
-    listaHTML.innerHTML = "";
-
-    var servidores = [];
-
-    for (var i = 0; i < lista.length; i++) {
-        var id = lista[i].servidorId;
-        var nome = buscarNomeServidor(lista[i]);
-
-        var existe = false;
-
-        for (var j = 0; j < servidores.length; j++) {
-            if (servidores[j].id == id) {
-                existe = true;
-            }
-        }
-
-        if (!existe) {
-            servidores.push({
-                id: id,
-                nome: nome
-            });
-        }
-    }
-
-    if (servidores.length == 0) {
-        listaHTML.innerHTML = "<p>Nenhum servidor afetado neste período.</p>";
-        return;
-    }
-
-    for (var i = 0; i < servidores.length; i++) {
-        var item = document.createElement("a");
-
-        item.className = "botao-servidor";
-
-        item.href = "/dashboardKevin/dashboard.html?idServidor=" +
-            servidores[i].id +
-            "&nomeServidor=" +
-            encodeURIComponent(servidores[i].nome);
-
-        var dados = document.createElement("div");
-        dados.className = "dados-servidor";
-
-        var nomeServidor = document.createElement("strong");
-        nomeServidor.textContent = servidores[i].nome;
-
-        var descricao = document.createElement("span");
-        descricao.textContent = "Servidor com alerta registrado";
-
-        dados.appendChild(nomeServidor);
-        dados.appendChild(descricao);
-
-        item.appendChild(dados);
-
-        listaHTML.appendChild(item);
-    }
-}
-
-function atualizarDashboard() {
-    var lista = filtrarAlertas();
-
-    atualizarIndicadores(lista);
-    atualizarGraficos(lista);
-    atualizarServidores(lista);
-}
-
-function buscarAlertas() {
-    fetch("/dashboardBruno/alertas")
-        .then(function(resposta) {
-            if (!resposta.ok) {
-                throw new Error("Erro ao buscar os alertas");
-            }
-
-            return resposta.json();
-        })
-        .then(function(dados) {
-            if (!Array.isArray(dados)) {
-                throw new Error("O servidor não retornou uma lista de alertas");
-            }
-
-            alertas = dados;
-
-            atualizarAnos();
-            atualizarDashboard();
-
-            var agora = new Date();
-
-            buscarElemento("ultimaAtualizacao").textContent =
-                agora.toLocaleDateString("pt-BR") + " " +
-                agora.toLocaleTimeString("pt-BR");
-
-            mostrarStatus("Dados recebidos do banco", false);
-        })
-        .catch(function(erro) {
-            mostrarStatus("Erro ao receber dados do banco", true);
-            console.error(erro);
+        // Organiza os anos do mais recente para o mais antigo
+        anos.sort(function (a, b) {
+            return b - a;
         });
-}
 
-buscarElemento("selectPeriodo").onchange = atualizarDashboard;
-buscarElemento("selectAno").onchange = atualizarDashboard;
+        selectAno.innerHTML = "";
 
-buscarElemento("botaoServidores").onclick = function() {
-    buscarElemento("fundoServidores").style.display = "flex";
-};
+        for (var i = 0; i < anos.length; i++) {
+            var opcao = document.createElement("option");
 
-buscarElemento("fecharServidores").onclick = function() {
-    buscarElemento("fundoServidores").style.display = "none";
-};
+            opcao.value = anos[i];
+            opcao.innerText = anos[i];
 
-buscarElemento("fundoServidores").onclick = function(evento) {
-    if (evento.target == buscarElemento("fundoServidores")) {
-        buscarElemento("fundoServidores").style.display = "none";
+            selectAno.appendChild(opcao);
+        }
+
+        if (anos.length == 0) {
+            var opcao = document.createElement("option");
+
+            opcao.value = "";
+            opcao.innerText = "Sem dados";
+
+            selectAno.appendChild(opcao);
+        } else if (anos.indexOf(Number(anoSelecionado)) != -1) {
+            selectAno.value = anoSelecionado;
+        } else {
+            selectAno.value = anos[0];
+        }
     }
-};
 
-buscarAlertas();
 
-setInterval(buscarAlertas, 15000);
+    // Filtra os alertas de acordo com o período escolhido
+    function filtrarAlertas() {
+        var periodo = document.getElementById("selectPeriodo").value;
+        var anoSelecionado = Number(document.getElementById("selectAno").value);
+
+        var hoje = new Date();
+        var inicio = new Date(hoje);
+        var listaFiltrada = [];
+
+        if (periodo == "semanal") {
+            inicio.setDate(hoje.getDate() - 6);
+        } else if (periodo == "mensal") {
+            inicio.setDate(hoje.getDate() - 29);
+        }
+
+        inicio.setHours(0, 0, 0, 0);
+
+        for (var i = 0; i < alertas.length; i++) {
+            var data = new Date(alertas[i].created_at);
+
+            if (periodo == "anual") {
+                if (data.getFullYear() == anoSelecionado) {
+                    listaFiltrada.push(alertas[i]);
+                }
+            } else {
+                if (data >= inicio && data <= hoje) {
+                    listaFiltrada.push(alertas[i]);
+                }
+            }
+        }
+
+        return listaFiltrada;
+    }
+
+
+    // Atualiza os números dos cartões
+    function atualizarIndicadores(lista) {
+        var total = lista.length;
+        var criticos = 0;
+        var servidores = [];
+
+        var cpu = 0;
+        var memoria = 0;
+        var disco = 0;
+        var outros = 0;
+
+        for (var i = 0; i < lista.length; i++) {
+
+            if (alertaCritico(lista[i])) {
+                criticos++;
+            }
+
+            var nomeServidor = buscarNomeServidor(lista[i]);
+
+            if (servidores.indexOf(nomeServidor) == -1) {
+                servidores.push(nomeServidor);
+            }
+
+            var metrica = buscarMetrica(lista[i]);
+
+            if (metrica == "CPU") {
+                cpu++;
+            } else if (metrica == "Memória") {
+                memoria++;
+            } else if (metrica == "Disco") {
+                disco++;
+            } else {
+                outros++;
+            }
+        }
+
+        var predominante = "-";
+        var quantidade = 0;
+
+        if (cpu > quantidade) {
+            predominante = "CPU";
+            quantidade = cpu;
+        }
+
+        if (memoria > quantidade) {
+            predominante = "Memória";
+            quantidade = memoria;
+        }
+
+        if (disco > quantidade) {
+            predominante = "Disco";
+            quantidade = disco;
+        }
+
+        if (outros > quantidade) {
+            predominante = "Outros";
+            quantidade = outros;
+        }
+
+        document.getElementById("totalIncidentes").innerText = total;
+        document.getElementById("totalAltaPrioridade").innerText = criticos;
+        document.getElementById("totalServidores").innerText = servidores.length;
+        document.getElementById("metricaPredominante").innerText = predominante;
+        document.getElementById("quantidadeMetrica").innerText = quantidade;
+    }
+
+
+    // Prepara as datas que aparecem no gráfico de evolução
+    function prepararDatasGrafico(lista) {
+        var periodo = document.getElementById("selectPeriodo").value;
+        var ano = Number(document.getElementById("selectAno").value);
+
+        var hoje = new Date();
+
+        var nomesDatas = [];
+        var datasReferencia = [];
+        var valores = [];
+        var valoresCriticos = [];
+
+        // Período semanal
+        if (periodo == "semanal") {
+            var data = new Date(hoje);
+
+            data.setDate(hoje.getDate() - 6);
+            data.setHours(0, 0, 0, 0);
+
+            for (var i = 0; i < 7; i++) {
+                nomesDatas.push(data.getDate() + "/" + (data.getMonth() + 1));
+                datasReferencia.push(new Date(data));
+
+                valores.push(0);
+                valoresCriticos.push(0);
+
+                data.setDate(data.getDate() + 1);
+            }
+        }
+
+        // Período mensal
+        else if (periodo == "mensal") {
+
+            for (var i = 0; i < lista.length; i++) {
+                var dataAlerta = new Date(lista[i].created_at);
+                var nomeData = dataAlerta.getDate() + "/" + (dataAlerta.getMonth() + 1);
+
+                var existe = false;
+
+                for (var j = 0; j < datasReferencia.length; j++) {
+                    if (
+                        datasReferencia[j].getDate() == dataAlerta.getDate() &&
+                        datasReferencia[j].getMonth() == dataAlerta.getMonth() &&
+                        datasReferencia[j].getFullYear() == dataAlerta.getFullYear()
+                    ) {
+                        existe = true;
+                    }
+                }
+
+                if (existe == false) {
+                    var novaData = new Date(dataAlerta);
+
+                    novaData.setHours(0, 0, 0, 0);
+
+                    nomesDatas.push(nomeData);
+                    datasReferencia.push(novaData);
+
+                    valores.push(0);
+                    valoresCriticos.push(0);
+                }
+            }
+
+            for (var i = 0; i < datasReferencia.length; i++) {
+                for (var j = 0; j < datasReferencia.length - 1; j++) {
+
+                    if (datasReferencia[j] > datasReferencia[j + 1]) {
+
+                        var dataTemporaria = datasReferencia[j];
+                        datasReferencia[j] = datasReferencia[j + 1];
+                        datasReferencia[j + 1] = dataTemporaria;
+
+                        var nomeTemporario = nomesDatas[j];
+                        nomesDatas[j] = nomesDatas[j + 1];
+                        nomesDatas[j + 1] = nomeTemporario;
+                    }
+                }
+            }
+        }
+
+        // Período anual
+        else {
+            var quantidadeMeses = 12;
+
+            if (ano == hoje.getFullYear()) {
+                quantidadeMeses = hoje.getMonth() + 1;
+            }
+
+            var data = new Date(ano, 0, 1);
+
+            for (var i = 0; i < quantidadeMeses; i++) {
+                nomesDatas.push(data.toLocaleString("pt-BR", { month: "short" }));
+                datasReferencia.push(new Date(data));
+
+                valores.push(0);
+                valoresCriticos.push(0);
+
+                data.setMonth(data.getMonth() + 1);
+            }
+        }
+
+        return {
+            nomesDatas: nomesDatas,
+            datasReferencia: datasReferencia,
+            valores: valores,
+            valoresCriticos: valoresCriticos
+        };
+    }
+
+
+    // Conta os alertas de cada dia ou mês
+    function contarAlertasNoGrafico(lista, dadosGrafico) {
+        var periodo = document.getElementById("selectPeriodo").value;
+        var ano = Number(document.getElementById("selectAno").value);
+
+        for (var i = 0; i < lista.length; i++) {
+            var dataAlerta = new Date(lista[i].created_at);
+
+            for (var j = 0; j < dadosGrafico.datasReferencia.length; j++) {
+                var dataReferencia = dadosGrafico.datasReferencia[j];
+                var mesmaData = false;
+
+                if (periodo == "anual") {
+                    if (
+                        dataAlerta.getMonth() == dataReferencia.getMonth() &&
+                        dataAlerta.getFullYear() == ano
+                    ) {
+                        mesmaData = true;
+                    }
+                } else {
+                    if (
+                        dataAlerta.getDate() == dataReferencia.getDate() &&
+                        dataAlerta.getMonth() == dataReferencia.getMonth() &&
+                        dataAlerta.getFullYear() == dataReferencia.getFullYear()
+                    ) {
+                        mesmaData = true;
+                    }
+                }
+
+                if (mesmaData == true) {
+                    dadosGrafico.valores[j]++;
+
+                    if (alertaCritico(lista[i])) {
+                        dadosGrafico.valoresCriticos[j]++;
+                    }
+                }
+            }
+        }
+    }
+
+
+    // Atualiza os dois gráficos
+    function atualizarGraficos(lista) {
+        var cpu = 0;
+        var memoria = 0;
+        var disco = 0;
+
+        for (var i = 0; i < lista.length; i++) {
+            var metrica = buscarMetrica(lista[i]);
+
+            if (metrica == "CPU") {
+                cpu++;
+            } else if (metrica == "Memória") {
+                memoria++;
+            } else if (metrica == "Disco") {
+                disco++;
+            }
+        }
+
+        var nomesMetricas = [];
+        var valoresMetricas = [];
+
+        if (cpu > 0) {
+            nomesMetricas.push("CPU");
+            valoresMetricas.push(cpu);
+        }
+
+        if (memoria > 0) {
+            nomesMetricas.push("Memória");
+            valoresMetricas.push(memoria);
+        }
+
+        if (disco > 0) {
+            nomesMetricas.push("Disco");
+            valoresMetricas.push(disco);
+        }
+
+        var dadosGrafico = prepararDatasGrafico(lista);
+
+        contarAlertasNoGrafico(lista, dadosGrafico);
+
+        // Apaga os gráficos anteriores antes de criar novos
+        if (graficoMetricas != null) {
+            graficoMetricas.destroy();
+        }
+
+        if (graficoEvolucao != null) {
+            graficoEvolucao.destroy();
+        }
+
+        graficoMetricas = new Chart(document.getElementById("graficoMetricas"), {
+            type: "bar",
+            data: {
+                labels: nomesMetricas,
+                datasets: [{
+                    label: "Quantidade de alertas",
+                    data: valoresMetricas,
+                    backgroundColor: "#2563EB",
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: { color: "#ffffff" },
+                        grid: { color: "#334155" }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#ffffff",
+                            precision: 0
+                        },
+                        grid: { color: "#334155" }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        graficoEvolucao = new Chart(document.getElementById("graficoEvolucao"), {
+            type: "line",
+            data: {
+                labels: dadosGrafico.nomesDatas,
+                datasets: [
+                    {
+                        label: "Alertas",
+                        data: dadosGrafico.valores,
+                        borderColor: "#2563EB",
+                        backgroundColor: "rgba(37, 99, 235, 0.15)",
+                        fill: true,
+                        tension: 0.3
+                    },
+                    {
+                        label: "Críticos",
+                        data: dadosGrafico.valoresCriticos,
+                        borderColor: "#ef4444",
+                        backgroundColor: "rgba(239, 68, 68, 0.1)",
+                        fill: false,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: { color: "#ffffff" },
+                        grid: { color: "#334155" }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#ffffff",
+                            precision: 0
+                        },
+                        grid: { color: "#334155" }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: "#ffffff" }
+                    }
+                }
+            }
+        });
+    }
+
+    // Mostra os servidores
+    function atualizarServidores(lista) {
+        var listaServidores = document.getElementById("listaServidores");
+        var servidores = [];
+
+        listaServidores.innerHTML = "";
+
+        for (var i = 0; i < lista.length; i++) {
+            var idServidor = lista[i].servidorId;
+            var existe = false;
+
+            for (var j = 0; j < servidores.length; j++) {
+                if (servidores[j].id == idServidor) {
+                    existe = true;
+                }
+            }
+
+            if (existe == false) {
+                servidores.push({
+                    id: idServidor,
+                    nome: buscarNomeServidor(lista[i])
+                });
+            }
+        }
+
+        for (var i = 0; i < servidores.length; i++) {
+            var link = document.createElement("a");
+
+            link.className = "botao-servidor";
+
+            link.href = "/dashboardKevin/dashboard.html?idServidor=" +
+                encodeURIComponent(servidores[i].id) +
+                "&nomeServidor=" +
+                encodeURIComponent(servidores[i].nome);
+
+            link.innerText = servidores[i].nome;
+
+            listaServidores.appendChild(link);
+        }
+
+        if (servidores.length == 0) {
+            listaServidores.innerHTML = "<p>Nenhum servidor encontrado.</p>";
+        }
+    }
+
+
+    // Atualiza os números, gráficos e servidores
+    function atualizarDashboard() {
+        var lista = filtrarAlertas();
+
+        atualizarIndicadores(lista);
+        atualizarGraficos(lista);
+        atualizarServidores(lista);
+    }
+
+
+    // Busca os alertas
+    function buscarAlertas() {
+        mostrarStatus("Dados sendo puxados...", false);
+
+        fetch("/dashboardBruno/alertas")
+            .then(function (resposta) {
+
+                if (resposta.ok == false) {
+                    throw new Error("Erro ao buscar alertas");
+                }
+
+                return resposta.json();
+            })
+            .then(function (dados) {
+                alertas = dados;
+
+                atualizarAnos();
+                atualizarDashboard();
+
+                document.getElementById("ultimaAtualizacao").innerText =
+                    "Última atualização: " + new Date().toLocaleTimeString("pt-BR");
+
+                mostrarStatus("Dados atualizados", false);
+            })
+            .catch(function (erro) {
+                console.log(erro);
+                mostrarStatus("Erro ao carregar os dados", true);
+            });
+    }
+
+
+    // Atualiza a dashboard quando o período mudar
+    document.getElementById("selectPeriodo").addEventListener("change", function () {
+        atualizarDashboard();
+    });
+
+
+    // Atualiza a dashboard quando o ano mudar
+    document.getElementById("selectAno").addEventListener("change", function () {
+        atualizarDashboard();
+    });
+
+
+    // Abre a lista de servidores
+    document.getElementById("botaoServidores").addEventListener("click", function () {
+        document.getElementById("fundoServidores").style.display = "flex";
+    });
+
+
+    // Fecha a lista de servidores
+    document.getElementById("fecharServidores").addEventListener("click", function () {
+        document.getElementById("fundoServidores").style.display = "none";
+    });
+
+
+    // Fecha a lista ao clicar fora dela
+    document.getElementById("fundoServidores").addEventListener("click", function (evento) {
+        if (evento.target.id == "fundoServidores") {
+            document.getElementById("fundoServidores").style.display = "none";
+        }
+    });
+
+
+    // Abre a opção de imprimir ou salvar o relatório em PDF
+    document.getElementById("botaoRelatorio").addEventListener("click", function () {
+        window.print();
+    });
+
+
+    // Busca os dados quando a página abre
+    buscarAlertas();
+
+
+    // Busca os dados novamente a cada 16 minutos
+    setInterval(buscarAlertas, 960000);
 
 </script>
