@@ -2196,6 +2196,30 @@ select {
     border-radius: 10px;
 }
 
+.severity-badge {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-block;
+}
+
+.severity-critico {
+    background-color: #ef4444;
+    color: #fff;
+}
+
+.severity-atencao {
+    background-color: #facc15;
+    color: #000;
+}
+
+.severity-estavel {
+    background-color: #22c55e;
+    color: #fff;
+}
+
 .process-item small {
     display: block;
     margin-top: 8px;

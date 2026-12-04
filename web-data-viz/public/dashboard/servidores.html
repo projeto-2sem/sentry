@@ -1282,6 +1282,7 @@
 
     function tabelaAlertas(metricas, situacoes, componentes, servidor) {
         const tabela = document.getElementById("table-alertas");
+        const alertas = [];
 
         tabela.innerHTML = `
         <tr>
@@ -1295,17 +1296,34 @@
 
 
         for (let i = 0; i < situacoes.length; i++) {
+            const servidorAlerta = servidoresData[servidor[i]];
+            const historico = servidorAlerta.historico;
+            const horarios = historico.horarios || [];
+
+            alertas.push({
+                titulo: `${servidorAlerta.hostname} - ${componentes[i].toUpperCase()}`,
+                gravidade: situacoes[i],
+                quando: horarios[horarios.length - 1] || "Horário não disponível"
+            });
+
             tabela.innerHTML += `
             <tr>
                                     <td class="table-titulo">${servidoresData[servidor[i]]["hostname"]}</td>
                                     <td>${componentes[i].toLowerCase()}</td>
                                     <td>${metricas[i]}</td>
                                     <td class="tipo">${situacoes[i]}</td>
-                                    <td><button>Detalhes</button></td>
+                                    <td><button type="button" class="btn-alerta-detalhes" data-alert-index="${i}">Detalhes</button></td>
                                 </tr>
             `;
         }
 
+        tabela.querySelectorAll(".btn-alerta-detalhes").forEach((botao) => {
+            botao.addEventListener("click", () => {
+                const alerta = alertas[Number(botao.dataset.alertIndex)];
+                sessionStorage.setItem("ALERTA_SELECIONADO", JSON.stringify(alerta));
+                window.location.href = "alerta-detalhe-layout.html";
+            });
+        });
     }
 
     function calcularCondicaoComponente(server) {
