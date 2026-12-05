@@ -24,7 +24,8 @@
             <div class="sidebar_mid_wrapper">
                 <ul class="sidebar_list">
                     <a href="servidores.html" id="navbar_servidores">
-                        <li class="sidebar_items"><i class="bi bi-database"></i><span class="text-sidebar">Servidores</span>
+                        <li class="sidebar_items"><i class="bi bi-database"></i><span
+                                class="text-sidebar">Servidores</span>
                         </li>
                     </a>
                     <a href="incidentes.html" id="navbar_incidentes">
@@ -36,7 +37,8 @@
                                 class="text-sidebar">Observabilidade de Rede</span></li>
                     </a>
                     <a href="equipe.html" id="navbar_equipe">
-                        <li class="sidebar_items"><i class="bi bi-people-fill"></i><span class="text-sidebar">Equipe</span>
+                        <li class="sidebar_items"><i class="bi bi-people-fill"></i><span
+                                class="text-sidebar">Equipe</span>
                         </li>
                     </a>
                     <a href="ajuda.html" id="navbar_ajuda">
@@ -184,6 +186,11 @@
 
     document.getElementById("date_now").innerHTML = diaAtual()
 
+    var parametros = new URLSearchParams(window.location.search);
+
+    var idServidor = parametros.get("idServidor");
+    var nomeServidor = parametros.get("nomeServidor");
+
     function move_aside() {
         let move = document.getElementById("btn_move_aside");
         let data = move.dataset.hidden;
@@ -204,7 +211,7 @@
 
 
     async function atualizarGrafico() {
-        const servidor = 1;
+        const servidor = idServidor;
         const periodo = document.getElementById('selectPeriodo').value;
 
         if (!servidor || !periodo) return;
@@ -425,7 +432,7 @@
         function atualizarTudo() {
             atualizarGrafico();
             atualizarPizza();
-            
+
         }
 
         selectPeriodo.addEventListener("change", atualizarTudo);
