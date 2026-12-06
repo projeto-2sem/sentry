@@ -1,16 +1,12 @@
 var database = require("../database/config");
 
 function buscarAlertas() {
-
     var instrucaoSql = `
         SELECT
             a.id,
             a.servidorId,
-            a.jira_key,
             a.componente,
             a.tipo_alerta,
-            a.descricao,
-            a.prioridade,
             a.created_at,
             s.apelido,
             s.hostname,

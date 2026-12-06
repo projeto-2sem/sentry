@@ -393,6 +393,10 @@ html, body {
 }
 
 .indicadorTopo {
+    display: flex;
+    align-items: center;
+    height: 35px;
+    min-height: 35px;
     color: #cbd5e1;
     font-size: 13px;
     font-weight: 600;
@@ -404,6 +408,7 @@ html, body {
     font-weight: 800;
     margin-top: 12px;
     margin-bottom: 7px;
+    line-height: 1.2;
 }
 
 .textoIndicador {
@@ -417,11 +422,9 @@ html, body {
 }
 
 .indicadorServidores .indicadorTopo {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
+    flex-wrap: nowrap;
     gap: 9px;
-    flex-wrap: wrap;
 }
 
 .botaoServidores {

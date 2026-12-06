@@ -254,16 +254,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
 <script>
-
-    // Lista que guarda os alertas recebidos do servidor
+  
     var alertas = [];
 
-    // Variáveis que guardam os gráficos
     var graficoMetricas = null;
     var graficoEvolucao = null;
 
 
-    // Mostra o status da atualização dos dados
+    // MOSTRAR STATUS DA ATUALIZACAO
+
     function mostrarStatus(mensagem, erro) {
         var status = document.getElementById("statusAtualizacao");
         var cartao = document.getElementById("cartaoAtualizacao");
@@ -280,9 +279,9 @@
     }
 
 
-    // Procura o nome do servidor
-    function buscarNomeServidor(alerta) {
+    // BUSCAR NOME DO SERVIDOR
 
+    function buscarNomeServidor(alerta) {
         if (alerta.apelido != null && alerta.apelido != "") {
             return alerta.apelido;
         }
@@ -299,11 +298,14 @@
     }
 
 
-    // Descobre qual métrica aparece no alerta
-    function buscarMetrica(alerta) {
-        var texto = alerta.componente + " " + alerta.tipo_alerta + " " + alerta.descricao;
+    // IDENTIFICAR A METRICA DO ALERTA
 
-        texto = texto.toUpperCase();
+    function buscarMetrica(alerta) {
+        if (alerta.componente == null || alerta.componente == "") {
+            return null;
+        }
+
+        var texto = alerta.componente.toUpperCase();
 
         if (texto.indexOf("CPU") != -1) {
             return "CPU";
@@ -317,20 +319,20 @@
             return "Disco";
         }
 
-        return "Outros";
+        return null;
     }
 
 
-    // Verifica se o alerta é crítico
-    function alertaCritico(alerta) {
-        var prioridade = alerta.prioridade.toUpperCase();
-        var descricao = alerta.descricao.toUpperCase();
+    // VERIFICAR SE O ALERTA E CRITICO
 
-        if (prioridade == "HIGHEST" || prioridade == "HIGH" || prioridade == "BLOCKER") {
-            return true;
+    function alertaCritico(alerta) {
+        if (alerta.tipo_alerta == null) {
+            return false;
         }
 
-        if (descricao.indexOf("CRITICO") != -1 || descricao.indexOf("CRÍTICO") != -1) {
+        var tipo = alerta.tipo_alerta.toUpperCase();
+
+        if (tipo == "CRITICO" || tipo == "CRÍTICO") {
             return true;
         }
 
@@ -338,10 +340,12 @@
     }
 
 
-    // Preenche o filtro com os anos encontrados
+    // ATUALIZAR OS ANOS DO FILTRO
+
     function atualizarAnos() {
         var selectAno = document.getElementById("selectAno");
         var anoSelecionado = selectAno.value;
+
         var anos = [];
 
         for (var i = 0; i < alertas.length; i++) {
@@ -353,7 +357,6 @@
             }
         }
 
-        // Organiza os anos do mais recente para o mais antigo
         anos.sort(function (a, b) {
             return b - a;
         });
@@ -384,22 +387,55 @@
     }
 
 
-    // Filtra os alertas de acordo com o período escolhido
+    // CONTROLAR OS PERIODOS DISPONIVEIS
+
+    function atualizarFiltroPeriodo() {
+        var anoAtual = new Date().getFullYear();
+
+        var anoSelecionado = Number(document.getElementById("selectAno").value);
+
+        var selectPeriodo = document.getElementById("selectPeriodo");
+
+        if (anoSelecionado != anoAtual) {
+            selectPeriodo.value = "anual";
+
+            for (var i = 0; i < selectPeriodo.options.length; i++) {
+                if (selectPeriodo.options[i].value == "anual") {
+                    selectPeriodo.options[i].disabled = false;
+                } else {
+                    selectPeriodo.options[i].disabled = true;
+                }
+            }
+        } else {
+            for (var i = 0; i < selectPeriodo.options.length; i++) {
+                selectPeriodo.options[i].disabled = false;
+            }
+        }
+    }
+
+
+    // FILTRAR OS ALERTAS
+
     function filtrarAlertas() {
         var periodo = document.getElementById("selectPeriodo").value;
+
         var anoSelecionado = Number(document.getElementById("selectAno").value);
 
         var hoje = new Date();
         var inicio = new Date(hoje);
+
         var listaFiltrada = [];
 
         if (periodo == "semanal") {
             inicio.setDate(hoje.getDate() - 6);
-        } else if (periodo == "mensal") {
+        }
+
+        if (periodo == "mensal") {
             inicio.setDate(hoje.getDate() - 29);
         }
 
         inicio.setHours(0, 0, 0, 0);
+        hoje.setHours(23, 59, 59, 999);
 
         for (var i = 0; i < alertas.length; i++) {
             var data = new Date(alertas[i].created_at);
@@ -408,7 +444,19 @@
                 if (data.getFullYear() == anoSelecionado) {
                     listaFiltrada.push(alertas[i]);
                 }
-            } else {
+            }
+
+            if (periodo == "mensal") {
+                if (
+                    data.getFullYear() == anoSelecionado &&
+                    data >= inicio &&
+                    data <= hoje
+                ) {
+                    listaFiltrada.push(alertas[i]);
+                }
+            }
+
+            if (periodo == "semanal") {
                 if (data >= inicio && data <= hoje) {
                     listaFiltrada.push(alertas[i]);
                 }
@@ -419,20 +467,21 @@
     }
 
 
-    // Atualiza os números dos cartões
+    // ATUALIZAR OS INDICADORES
+
     function atualizarIndicadores(lista) {
         var total = lista.length;
         var criticos = 0;
+
         var servidores = [];
 
         var cpu = 0;
         var memoria = 0;
         var disco = 0;
-        var outros = 0;
 
         for (var i = 0; i < lista.length; i++) {
 
-            if (alertaCritico(lista[i])) {
+            if (alertaCritico(lista[i]) == true) {
                 criticos++;
             }
 
@@ -446,12 +495,14 @@
 
             if (metrica == "CPU") {
                 cpu++;
-            } else if (metrica == "Memória") {
+            }
+
+            if (metrica == "Memória") {
                 memoria++;
-            } else if (metrica == "Disco") {
+            }
+
+            if (metrica == "Disco") {
                 disco++;
-            } else {
-                outros++;
             }
         }
 
@@ -473,117 +524,82 @@
             quantidade = disco;
         }
 
-        if (outros > quantidade) {
-            predominante = "Outros";
-            quantidade = outros;
-        }
-
         document.getElementById("totalIncidentes").innerText = total;
+
         document.getElementById("totalAltaPrioridade").innerText = criticos;
+
         document.getElementById("totalServidores").innerText = servidores.length;
+
         document.getElementById("metricaPredominante").innerText = predominante;
+
         document.getElementById("quantidadeMetrica").innerText = quantidade;
     }
 
 
-    // Prepara as datas que aparecem no gráfico de evolução
+    // PREPARAR AS DATAS DO GRAFICO
+
     function prepararDatasGrafico(lista) {
         var periodo = document.getElementById("selectPeriodo").value;
-        var ano = Number(document.getElementById("selectAno").value);
-
-        var hoje = new Date();
 
         var nomesDatas = [];
         var datasReferencia = [];
+
         var valores = [];
         var valoresCriticos = [];
 
-        // Período semanal
-        if (periodo == "semanal") {
-            var data = new Date(hoje);
+        var datasEncontradas = [];
 
-            data.setDate(hoje.getDate() - 6);
-            data.setHours(0, 0, 0, 0);
+        for (var i = 0; i < lista.length; i++) {
+            var dataAlerta = new Date(lista[i].created_at);
 
-            for (var i = 0; i < 7; i++) {
+            var referencia;
+
+            if (periodo == "anual") {
+                referencia = new Date(
+                    dataAlerta.getFullYear(),
+                    dataAlerta.getMonth(),
+                    1
+                );
+            } else {
+                referencia = new Date(
+                    dataAlerta.getFullYear(),
+                    dataAlerta.getMonth(),
+                    dataAlerta.getDate()
+                );
+            }
+
+            var existe = false;
+
+            for (var j = 0; j < datasEncontradas.length; j++) {
+                if (datasEncontradas[j].getTime() == referencia.getTime()) {
+                    existe = true;
+                }
+            }
+
+            if (existe == false) {
+                datasEncontradas.push(referencia);
+            }
+        }
+
+        datasEncontradas.sort(function (a, b) {
+            return a - b;
+        });
+
+        for (var i = 0; i < datasEncontradas.length; i++) {
+            var data = datasEncontradas[i];
+
+            if (periodo == "anual") {
+                nomesDatas.push(data.toLocaleString("pt-BR", {
+                    month: "short"
+                }));
+            } else {
                 nomesDatas.push(data.getDate() + "/" + (data.getMonth() + 1));
-                datasReferencia.push(new Date(data));
-
-                valores.push(0);
-                valoresCriticos.push(0);
-
-                data.setDate(data.getDate() + 1);
-            }
-        }
-
-        // Período mensal
-        else if (periodo == "mensal") {
-
-            for (var i = 0; i < lista.length; i++) {
-                var dataAlerta = new Date(lista[i].created_at);
-                var nomeData = dataAlerta.getDate() + "/" + (dataAlerta.getMonth() + 1);
-
-                var existe = false;
-
-                for (var j = 0; j < datasReferencia.length; j++) {
-                    if (
-                        datasReferencia[j].getDate() == dataAlerta.getDate() &&
-                        datasReferencia[j].getMonth() == dataAlerta.getMonth() &&
-                        datasReferencia[j].getFullYear() == dataAlerta.getFullYear()
-                    ) {
-                        existe = true;
-                    }
-                }
-
-                if (existe == false) {
-                    var novaData = new Date(dataAlerta);
-
-                    novaData.setHours(0, 0, 0, 0);
-
-                    nomesDatas.push(nomeData);
-                    datasReferencia.push(novaData);
-
-                    valores.push(0);
-                    valoresCriticos.push(0);
-                }
             }
 
-            for (var i = 0; i < datasReferencia.length; i++) {
-                for (var j = 0; j < datasReferencia.length - 1; j++) {
+            datasReferencia.push(data);
 
-                    if (datasReferencia[j] > datasReferencia[j + 1]) {
-
-                        var dataTemporaria = datasReferencia[j];
-                        datasReferencia[j] = datasReferencia[j + 1];
-                        datasReferencia[j + 1] = dataTemporaria;
-
-                        var nomeTemporario = nomesDatas[j];
-                        nomesDatas[j] = nomesDatas[j + 1];
-                        nomesDatas[j + 1] = nomeTemporario;
-                    }
-                }
-            }
-        }
-
-        // Período anual
-        else {
-            var quantidadeMeses = 12;
-
-            if (ano == hoje.getFullYear()) {
-                quantidadeMeses = hoje.getMonth() + 1;
-            }
-
-            var data = new Date(ano, 0, 1);
-
-            for (var i = 0; i < quantidadeMeses; i++) {
-                nomesDatas.push(data.toLocaleString("pt-BR", { month: "short" }));
-                datasReferencia.push(new Date(data));
-
-                valores.push(0);
-                valoresCriticos.push(0);
-
-                data.setMonth(data.getMonth() + 1);
-            }
+            valores.push(0);
+            valoresCriticos.push(0);
         }
 
         return {
@@ -595,22 +611,23 @@
     }
 
 
-    // Conta os alertas de cada dia ou mês
+    // CONTAR OS ALERTAS DO GRAFICO
+
     function contarAlertasNoGrafico(lista, dadosGrafico) {
         var periodo = document.getElementById("selectPeriodo").value;
-        var ano = Number(document.getElementById("selectAno").value);
 
         for (var i = 0; i < lista.length; i++) {
             var dataAlerta = new Date(lista[i].created_at);
 
             for (var j = 0; j < dadosGrafico.datasReferencia.length; j++) {
                 var dataReferencia = dadosGrafico.datasReferencia[j];
+
                 var mesmaData = false;
 
                 if (periodo == "anual") {
                     if (
                         dataAlerta.getMonth() == dataReferencia.getMonth() &&
-                        dataAlerta.getFullYear() == ano
+                        dataAlerta.getFullYear() == dataReferencia.getFullYear()
                     ) {
                         mesmaData = true;
                     }
@@ -625,10 +642,18 @@
                 }
 
                 if (mesmaData == true) {
-                    dadosGrafico.valores[j]++;
+                    var tipo = lista[i].tipo_alerta;
 
-                    if (alertaCritico(lista[i])) {
-                        dadosGrafico.valoresCriticos[j]++;
+                    if (tipo != null) {
+                        tipo = tipo.toUpperCase();
+
+                        if (tipo == "ALERTA") {
+                            dadosGrafico.valores[j]++;
+                        }
+
+                        if (tipo == "CRITICO" || tipo == "CRÍTICO") {
+                            dadosGrafico.valoresCriticos[j]++;
+                        }
                     }
                 }
             }
@@ -636,7 +661,8 @@
     }
 
 
-    // Atualiza os dois gráficos
+    // ATUALIZAR OS GRAFICOS
+
     function atualizarGraficos(lista) {
         var cpu = 0;
         var memoria = 0;
@@ -647,9 +673,13 @@
 
             if (metrica == "CPU") {
                 cpu++;
-            } else if (metrica == "Memória") {
+            }
+
+            if (metrica == "Memória") {
                 memoria++;
-            } else if (metrica == "Disco") {
+            }
+
+            if (metrica == "Disco") {
                 disco++;
             }
         }
@@ -676,7 +706,6 @@
 
         contarAlertasNoGrafico(lista, dadosGrafico);
 
-        // Apaga os gráficos anteriores antes de criar novos
         if (graficoMetricas != null) {
             graficoMetricas.destroy();
         }
@@ -685,10 +714,14 @@
             graficoEvolucao.destroy();
         }
 
+        // GRAFICO DE METRICAS
+
         graficoMetricas = new Chart(document.getElementById("graficoMetricas"), {
             type: "bar",
+
             data: {
                 labels: nomesMetricas,
+
                 datasets: [{
                     label: "Quantidade de alertas",
                     data: valoresMetricas,
@@ -696,42 +729,62 @@
                     borderRadius: 6
                 }]
             },
+
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+
                 scales: {
                     x: {
-                        ticks: { color: "#ffffff" },
-                        grid: { color: "#334155" }
+                        ticks: {
+                            color: "#ffffff"
+                        },
+                        grid: {
+                            color: "#334155"
+                        }
                     },
+
                     y: {
                         beginAtZero: true,
+
                         ticks: {
                             color: "#ffffff",
                             precision: 0
                         },
-                        grid: { color: "#334155" }
+
+                        grid: {
+                            color: "#334155"
+                        }
                     }
                 },
+
                 plugins: {
-                    legend: { display: false }
+                    legend: {
+                        display: false
+                    }
                 }
             }
         });
 
+
+        // GRAFICO DE EVOLUCAO
+
         graficoEvolucao = new Chart(document.getElementById("graficoEvolucao"), {
             type: "line",
+
             data: {
                 labels: dadosGrafico.nomesDatas,
+
                 datasets: [
                     {
-                        label: "Alertas",
+                        label: "Médios",
                         data: dadosGrafico.valores,
                         borderColor: "#2563EB",
                         backgroundColor: "rgba(37, 99, 235, 0.15)",
                         fill: true,
                         tension: 0.3
                     },
+
                     {
                         label: "Críticos",
                         data: dadosGrafico.valoresCriticos,
@@ -742,41 +795,59 @@
                     }
                 ]
             },
+
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+
                 scales: {
                     x: {
-                        ticks: { color: "#ffffff" },
-                        grid: { color: "#334155" }
+                        ticks: {
+                            color: "#ffffff"
+                        },
+                        grid: {
+                            color: "#334155"
+                        }
                     },
+
                     y: {
                         beginAtZero: true,
+
                         ticks: {
                             color: "#ffffff",
                             precision: 0
                         },
-                        grid: { color: "#334155" }
+
+                        grid: {
+                            color: "#334155"
+                        }
                     }
                 },
+
                 plugins: {
                     legend: {
-                        labels: { color: "#ffffff" }
+                        labels: {
+                            color: "#ffffff"
+                        }
                     }
                 }
             }
         });
     }
 
-    // Mostra os servidores
+
+    // ATUALIZAR A LISTA DE SERVIDORES
+
     function atualizarServidores(lista) {
         var listaServidores = document.getElementById("listaServidores");
+
         var servidores = [];
 
         listaServidores.innerHTML = "";
 
         for (var i = 0; i < lista.length; i++) {
             var idServidor = lista[i].servidorId;
+
             var existe = false;
 
             for (var j = 0; j < servidores.length; j++) {
@@ -796,7 +867,7 @@
         for (var i = 0; i < servidores.length; i++) {
             var link = document.createElement("a");
 
-            link.className = "botao-servidor";
+            link.className = "botaoServidor";
 
             link.href = "/dashboardKevin/dashboard.html?idServidor=" +
                 encodeURIComponent(servidores[i].id) +
@@ -814,33 +885,45 @@
     }
 
 
-    // Atualiza os números, gráficos e servidores
+    // ATUALIZAR TODA A DASHBOARD
+
     function atualizarDashboard() {
+        atualizarFiltroPeriodo();
+
         var lista = filtrarAlertas();
 
         atualizarIndicadores(lista);
+
         atualizarGraficos(lista);
+
         atualizarServidores(lista);
     }
 
 
-    // Busca os alertas
+    // BUSCAR OS ALERTAS NO BACKEND
+
     function buscarAlertas() {
         mostrarStatus("Dados sendo puxados...", false);
 
         fetch("/dashboardBruno/alertas")
-            .then(function (resposta) {
 
+            .then(function (resposta) {
                 if (resposta.ok == false) {
                     throw new Error("Erro ao buscar alertas");
                 }
 
                 return resposta.json();
             })
+
             .then(function (dados) {
+                if (Array.isArray(dados) == false) {
+                    throw new Error("O servidor não retornou uma lista de alertas");
+                }
+
                 alertas = dados;
 
                 atualizarAnos();
+
                 atualizarDashboard();
 
                 document.getElementById("ultimaAtualizacao").innerText =
@@ -848,38 +931,45 @@
 
                 mostrarStatus("Dados atualizados", false);
             })
+
             .catch(function (erro) {
                 console.log(erro);
+
                 mostrarStatus("Erro ao carregar os dados", true);
             });
     }
 
 
-    // Atualiza a dashboard quando o período mudar
+    // QUANDO O PERIODO FOR ALTERADO
+
     document.getElementById("selectPeriodo").addEventListener("change", function () {
         atualizarDashboard();
     });
 
 
-    // Atualiza a dashboard quando o ano mudar
+    // QUANDO O ANO FOR ALTERADO
+
     document.getElementById("selectAno").addEventListener("change", function () {
         atualizarDashboard();
     });
 
 
-    // Abre a lista de servidores
+    // ABRIR A LISTA DE SERVIDORES
+
     document.getElementById("botaoServidores").addEventListener("click", function () {
         document.getElementById("fundoServidores").style.display = "flex";
     });
 
 
-    // Fecha a lista de servidores
+    // FECHAR A LISTA DE SERVIDORES
+
     document.getElementById("fecharServidores").addEventListener("click", function () {
         document.getElementById("fundoServidores").style.display = "none";
     });
 
 
-    // Fecha a lista ao clicar fora dela
+    // FECHAR CLICANDO FORA DA JANELA
+
     document.getElementById("fundoServidores").addEventListener("click", function (evento) {
         if (evento.target.id == "fundoServidores") {
             document.getElementById("fundoServidores").style.display = "none";
@@ -887,17 +977,20 @@
     });
 
 
-    // Abre a opção de imprimir ou salvar o relatório em PDF
+    // GERAR RELATORIO
+
     document.getElementById("botaoRelatorio").addEventListener("click", function () {
         window.print();
     });
 
 
-    // Busca os dados quando a página abre
+    // BUSCAR OS DADOS AO ABRIR A PAGINA
+
     buscarAlertas();
 
 
-    // Busca os dados novamente a cada 16 minutos
+    // ATUALIZAR OS DADOS A CADA 16 MINUTOS
+
     setInterval(buscarAlertas, 960000);
 
 </script>
