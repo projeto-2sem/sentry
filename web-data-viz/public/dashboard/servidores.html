@@ -170,7 +170,7 @@
                                         </div>
 
                                         <div class="server-card-actions">
-                                            <div title="Legenda">
+                                            <div title="prioridade atuação">
                                                 <span class="tipo_alta">CRÍTICO</span>
                                             </div>
 
@@ -1312,6 +1312,7 @@
             const servidorAlerta = servidoresData[servidor[i]];
             const historico = servidorAlerta.historico;
             const horarios = historico.horarios || [];
+            let qualClass = situacoes[i] == "CRÍTICO" ? "tipo_critico" : "tipo_atencao";
 
             alertas.push({
                 titulo: `${servidorAlerta.hostname} - ${componentes[i].toUpperCase()}`,
@@ -1323,8 +1324,8 @@
             <tr>
                                     <td class="table-titulo">${servidoresData[servidor[i]]["hostname"]}</td>
                                     <td>${componentes[i].toUpperCase()}</td>
-                                    <td>${metricas[i]}</td>
-                                    <td class="tipo">${situacoes[i]}</td>
+                                    <td>${metricas[i]}%</td>
+                                    <td class="${qualClass}">${situacoes[i]}</td>
                                     <td><button type="button" class="btn-alerta-detalhes" data-alert-index="${i}">Detalhes</button></td>
                                 </tr>
             `;
@@ -1612,7 +1613,7 @@
         </div>
 
         <div class="server-card-actions">
-            <div class="${server.prioridadeAtuacao == 'IMEDIATA' ? 'tipo_critico'
+            <div title="Prioridade atuação" class="${server.prioridadeAtuacao == 'IMEDIATA' ? 'tipo_critico'
                     : server.prioridadeAtuacao == 'ALTA' ? 'tipo_alta'
                         : server.prioridadeAtuacao == 'ATENÇÃO' ? 'tipo_atencao'
                             : 'tipo_estavel'}">
