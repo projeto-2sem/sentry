@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SENTRY | Alerta — Simulação</title>
+
+  <link rel="icon" href="../assets/imgs/logo_oficial.png">
+  <link rel="stylesheet" href="../css/dashboards.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <style>
+    /* Pequenas customizações para a página de simulação */
+    .sim-badge { font-size:12px; color:#94a3b8; }
+    .header-sim { display:flex; align-items:center; gap:12px; }
+    .kpi-grid-sim { display:grid; grid-template-columns: repeat(2,1fr); gap:12px; }
+    .sim-small { font-size:13px; color:#94a3b8; }
+    .back-link {
+      color: var(--text-color);
+      font-family: "Montserrat", sans-serif;
+      text-decoration: none;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 17px;
+      font-weight: 600;
+      padding: 15px 14px;
+      border: 1px solid #263248;
+      border-radius: 10px;
+      background-color: #172c46;
+    }
+
+    .back-link i {
+      font-size: 20px;
+    }
+
+    .back-link:hover {
+      background-color: #203b5c;
+    }
+
+    .severity-badge {
+      min-width: 110px;
+      padding: 12px 18px;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .server-content {
+      width: 100%;
+    }
+
+    main {
+      width: calc(100% - 250px);
+    }
+
+    .metrics-content {
+      display: grid;
+      grid-template-columns: 1fr;
+      width: 100%;
+    }
+
+    .metrics-left-panel,
+    .metrics-right-panel {
+      width: 100%;
+    }
+
+    .kpi-cards-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      width: 100%;
+      margin-bottom: 0;
+    }
+
+    .processes-panel {
+      width: 100%;
+      min-height: 360px;
+      padding: 28px;
+    }
+
+    .processes-panel,
+    .processes-panel h3,
+    .processes-panel select,
+    .process-item,
+    .process-name,
+    .process-item small {
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .processes-panel h3 {
+      font-size: 20px;
+      margin-bottom: 28px;
+    }
+
+    .processes-panel select {
+      font-size: 15px;
+      padding: 6px;
+    }
+
+    .process-item {
+      padding: 18px 0;
+    }
+
+    .process-name {
+      font-size: 16px;
+    }
+
+    .process-item small {
+      font-size: 13px;
+    }
+
+    .process-bar {
+      height: 9px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      main {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .kpi-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar_top_wrapper">
+        <div class="sidebar_logo">
+          <img src="../assets/imgs/sentry_logo_grid-removebg-preview.png" alt="">
+          <span class="text-sidebar">SENTRY</span>
+        </div>
+      </div>
+
+      <div class="sidebar_mid_wrapper">
+        <ul class="sidebar_list">
+          <a href="analytics.html">
+            <li class="sidebar_items"><i class="bi bi-columns-gap"></i><span class="text-sidebar">Analytics</span></li>
+          </a>
+          <a href="servidores.html">
+            <li class="sidebar_items selected_items"><i class="bi bi-database"></i><span class="text-sidebar">Server</span></li>
+          </a>
+          <a href="alertas.html">
+            <li class="sidebar_items"><i class="bi bi-exclamation-triangle-fill"></i><span class="text-sidebar">Alertas</span></li>
+          </a>
+          <a href="equipe.html">
+            <li class="sidebar_items"><i class="bi bi-people-fill"></i><span class="text-sidebar">Equipe</span></li>
+          </a>
+          <a href="ajuda.html">
+            <li class="sidebar_items"><i class="bi bi-headset"></i><span class="text-sidebar">Ajuda</span></li>
+          </a>
+        </ul>
+      </div>
+
+      <div class="sidebar_bot_wrapper">
+        <div class="sidebar_account_wrapper" id="sidebar_account_wrapper">
+          <div class="sidebar_account_photo">
+            <h3 id="siglas_usuario">GS</h3>
+          </div>
+          <div class="sidebar_account_infos">
+            <p class="text-sidebar" id="nome_usuario">Usuário</p>
+            <p class="text-sidebar" id="cargo_usuario">Analista</p>
+          </div>
+        </div>
+        <a class="sidebar_bot_leave" href="../index.html">
+          <div class="card_logout">
+            <i class="bi bi-box-arrow-in-right"></i><span class="text-sidebar">Sair</span>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <main>
+      <header class="server-header">
+        <div class="title-header" style="align-items:flex-start;">
+          <div style="display:flex; flex-direction:column; gap:8px; width:100%;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; gap:12px; align-items:center;">
+                <a href="servidores.html" class="back-link"><i class="bi bi-arrow-left"></i> Voltar</a>
+                <div>
+                  <h1>SRV-SIM-01</h1>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <time style="color:#94a3b8; font-size:20x;">10/11/2026 14:32:10</time>
+                    <span class="sim-small"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:12px; align-items:center;">
+                <div class="severity-badge severity-critico">Crítico</div>
+              </div>
+            </div>
+            <div class="sim-badge"></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="server-content" style="padding-top:16px;">
+        <div class="metrics-content">
+          <div class="metrics-left-panel">
+            <div class="kpi-cards-grid">
+              <article class="kpi-card kpi-highlight">
+                <span>Disco</span>
+                <h2>94.5%</h2>
+                <div class="sim-small">Utilizado: 945 GB / 1000 GB</div>
+              </article>
+              <article class="kpi-card">
+                <span>Memória (RAM)</span>
+                <h2>88.2%</h2>
+                <div class="sim-small">8.8 GB / 10 GB</div>
+              </article>
+              <article class="kpi-card">
+                <span>CPU</span>
+                <h2>92.1%</h2>
+                <div class="sim-small"></div>
+              </article>
+              <article class="kpi-card">
+                <span>Perda de Pacotes</span>
+                <h2>4.8%</h2>
+                <div class="sim-small"></div>
+              </article>
+            </div>
+          </div>
+
+          <div class="metrics-right-panel">
+            <div class="processes-panel">
+              <h3><i class="bi bi-list-ul"></i> Top Consumers
+                <span style="margin-left:auto; font-size:13px; color:#94a3b8;">Ordenar por:
+                  <select id="simSort" style="background:none; color:#fff; border:none;">
+                    <option value="cpu">CPU (%)</option>
+                    <option value="ram">RAM (MB)</option>
+                  </select>
+                </span>
+              </h3>
+
+              <div id="simProcessList">
+                <!-- items populated by script -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Simulated processes
+    const processes = [
+      { nome: 'backup_worker', pid: 4210, cpu: 38.6, ramMB: 1536 },
+      { nome: 'java -jar app.jar', pid: 3321, cpu: 21.4, ramMB: 2048 },
+      { nome: 'postgres', pid: 516, cpu: 12.2, ramMB: 1024 },
+      { nome: 'nginx', pid: 110, cpu: 4.2, ramMB: 128 }
+    ];
+
+    const listRoot = document.getElementById('simProcessList');
+    const sortSelect = document.getElementById('simSort');
+
+    function renderProcesses(sortBy = 'cpu') {
+      listRoot.innerHTML = '';
+      const sorted = processes.slice().sort((a,b) => (b[sortBy]||0) - (a[sortBy]||0));
+      sorted.forEach((p, idx) => {
+        const item = document.createElement('div');
+        item.className = 'process-item';
+        item.innerHTML = `
+          <div class="process-info">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <strong class="process-name">#${idx+1} ${p.nome}</strong>
+              <small style="color:#94a3b8">PID: ${p.pid}</small>
+            </div>
+            <div style="width:40%; display:flex; justify-content:flex-end; align-items:center; gap:8px;">
+              <small style="color:#94a3b8">${sortBy === 'cpu' ? p.cpu + '%' : p.ramMB + ' MB'}</small>
+            </div>
+          </div>
+          <div class="process-bar"><span style="width:${Math.min(100, sortBy === 'cpu' ? p.cpu : (p.ramMB/2048*100))}%"></span></div>
+        `;
+        listRoot.appendChild(item);
+      });
+    }
+
+    sortSelect.addEventListener('change', () => renderProcesses(sortSelect.value));
+    renderProcesses('cpu');
+  </script>
+
+  <script>
+    (function () {
+      const nome = sessionStorage.getItem('NOME_USUARIO') || 'Usuário';
+      const cargo = sessionStorage.getItem('CARGO') || 'Analista';
+      const partes = nome.trim().split(/\s+/).filter(Boolean);
+      const siglas = partes.length
+        ? (partes[0][0] + (partes[1] ? partes[1][0] : '')).toUpperCase()
+        : 'U';
+
+      document.getElementById('nome_usuario').textContent = nome;
+      document.getElementById('cargo_usuario').textContent = cargo === 'gestor' ? 'Gestor' : 'Analista';
+      document.getElementById('siglas_usuario').textContent = siglas;
+    })();
+  </script>
+
+  <script>
+    // Aplica dados do alerta selecionado (via sessionStorage) no layout de detalhe
+    (function(){
+      try {
+        const raw = sessionStorage.getItem('ALERTA_SELECIONADO');
+        if (!raw) return;
+        const alerta = JSON.parse(raw);
+
+        if (alerta.titulo) {
+          const h1 = document.querySelector('main h1') || document.querySelector('h1');
+          if (h1) h1.textContent = alerta.titulo;
+        }
+
+        if (alerta.gravidade) {
+          const badge = document.querySelector('.severity-badge');
+          if (badge) {
+            const g = (alerta.gravidade || '').toUpperCase();
+            // normaliza texto exibido
+            if (g === 'CRÍTICO' || g === 'CRITICO') badge.textContent = 'Crítico';
+            else if (g === 'ATENÇÃO' || g === 'ATENCAO') badge.textContent = 'Atenção';
+            else badge.textContent = alerta.gravidade;
+
+            badge.classList.remove('severity-critico','severity-atencao','severity-estavel');
+            if (g === 'CRÍTICO' || g === 'CRITICO') badge.classList.add('severity-critico');
+            else if (g === 'ATENÇÃO' || g === 'ATENCAO') badge.classList.add('severity-atencao');
+            else badge.classList.add('severity-estavel');
+          }
+        }
+
+        if (alerta.quando) {
+          const timeEl = document.querySelector('main time') || document.querySelector('time');
+          if (timeEl) timeEl.textContent = alerta.quando;
+        }
+      } catch (e) {
+        console.warn('Erro ao aplicar alerta selecionado:', e);
+      }
+    })();
+  </script>
+</body>
+</html>

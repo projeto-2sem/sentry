@@ -247,7 +247,7 @@ main {
   padding-top: 2rem;
   padding-right: 2rem;
   gap: 2rem;
-  margin-left: 250px;
+  margin-left: 13.5%;
 }
 
 .server-header {
@@ -306,6 +306,10 @@ main {
   overflow-y: auto;
   border-radius: 20px;
   height: auto;
+
+  p {
+    font-size: 18px;
+  }
 }
 
 .server-list::-webkit-scrollbar {
@@ -316,21 +320,20 @@ main {
 }
 
 .server-card {
-  background-color: var(--first-color);
+  background-color: var(--kpi-color);
   padding: 1rem 2rem;
   display: flex;
   flex-direction: column;
-  border-radius: 2rem;
+  border-radius: 1rem;
   box-shadow: 0 3px 3px rgba(255, 255, 255, 0.1);
   gap: 2rem;
-  width: 63rem;
+  width: 100%;
 }
 
 .server-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  
 }
 
 .server-card-details {
@@ -941,7 +944,7 @@ select {
 }
 
 .search-bar {
-  display: flex;
+  display: none;
   flex-direction: row;
   align-items: center;
   gap: 20px;
@@ -1007,6 +1010,8 @@ select {
   gap: 20px;
   align-items: stretch;
   justify-content: center;
+  flex-direction: column;
+  width: 100%;
 }
 
 .metrics-left-panel {
@@ -1031,6 +1036,7 @@ select {
   flex-direction: column;
   gap: 10px;
   align-items: center;
+  width: 100%;
 }
 .cardCreateSection, .cardEditSection, cardDeleteSection {
     display: none; 
@@ -1055,21 +1061,22 @@ select {
     align-items: center;
     justify-content: center;
     position: relative;
-    min-height: 100px;
+    min-height: 200px;
+    display: flex;
+    justify-content: center;
   }
 
 .gauge-wrapper span {
-  font-size: 0.7rem;
+  font-size: 1.3rem;
   color: #8a99ad;
   align-self: flex-start;
-  margin-bottom: -10px;
   z-index: 2;
 }
 
 .gauge-canvas-container {
     position: relative;
-    width: 110px;
-    height: 55px;
+    width: 150px;
+    height: 130px;
 }
 
 .gauge-text {
@@ -1077,10 +1084,19 @@ select {
     bottom: -2px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 1.1rem;
+    font-size: 1.3rem;
     font-weight: bold;
     color: #fff;
+    margin-bottom: 50px;
 }
+
+.gauge-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  width: 100%;
+}
+
 .metrics-right-panel-4 {
   display: grid !important;
   grid-template-columns: repeat(2, 1fr) !important;
@@ -2115,6 +2131,7 @@ select {
     gap: 12px;
     min-width: 0;
     align-items: center;
+    justify-content: center;
 }
 
 .processes-panel {
@@ -2181,6 +2198,30 @@ select {
     height: 100%;
     background-color: #2f81f7;
     border-radius: 10px;
+}
+
+.severity-badge {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-block;
+}
+
+.severity-critico {
+    background-color: #ef4444;
+    color: #fff;
+}
+
+.severity-atencao {
+    background-color: #facc15;
+    color: #000;
+}
+
+.severity-estavel {
+    background-color: #22c55e;
+    color: #fff;
 }
 
 .process-item small {

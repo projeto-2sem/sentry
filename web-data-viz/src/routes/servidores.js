@@ -1,5 +1,6 @@
 var express = require("express");
 var router = express.Router();
+var validarJWT=require("../autorizacao/auth")
 
 var servidorController = require("../controllers/servidorController")
 // por enquanto essa é a unica parte do codigo que utiliza realmente o jwt, aqui ele faz a verificação do token enviado pelo front
@@ -20,12 +21,16 @@ router.delete("/deletar/:idServer",auth , function (req, res) {
     servidorController.deletar(req, res);
 });
 
-router.put("/editar/:idServer",auth, function (req, res) {
+router.post("/editar/:idServer",validarJWT, function (req, res) {
     servidorController.editar(req, res);
 });
 
-router.post("/adicionar/:idEmpresa",auth, function(req, res){
+router.post("/adicionar",validarJWT, function(req, res){
     servidorController.adicionar(req, res);
+});
+
+router.get("/bucarS3/:vetorId",validarJWT,function (req, res) {
+    servidorController.buscarS3(req, res);
 });
 
 router.get("/predicao/:idEmpresa/:idServidor", function (req, res) {

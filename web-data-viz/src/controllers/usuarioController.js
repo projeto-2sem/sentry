@@ -30,7 +30,8 @@ async function autenticar(req, res) {
                             {
                                 id: resultadoAutenticar[0].idUsuario,
                                 username: resultadoAutenticar[0].nome,
-                                email: resultadoAutenticar[0].email
+                                email: resultadoAutenticar[0].email,
+                                empresaId: resultadoAutenticar[0].fkEmpresa
                             },
                             process.env.JWT_SECRET,
                             { expiresIn: "2h" }

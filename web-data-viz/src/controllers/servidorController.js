@@ -7,15 +7,15 @@ function listar(req, res) {
         let promessas = servidores.map(servidor => {
             return servidorModel.listarMedicoesServidor(servidor.idServidor).then(medicoes => {
                 let limites = { atencao: { cpu: 70, ram: 40, disco: 60 }, critico: { cpu: 80, ram: 50, disco: 70 } };
-                
+
                 medicoes.forEach(m => {
-                    if (m.tipoMetrica === 'cpu') {
+                    if (m.tipoMetrica.toLowerCase() === 'cpu') {
                         limites.atencao.cpu = Number(m.limiteAtencao);
                         limites.critico.cpu = Number(m.limiteCritico);
-                    } else if (m.tipoMetrica === 'ram') {
+                    } else if (m.tipoMetrica.toLowerCase() === 'ram') {
                         limites.atencao.ram = Number(m.limiteAtencao);
                         limites.critico.ram = Number(m.limiteCritico);
-                    } else if (m.tipoMetrica === 'disco') {
+                    } else if (m.tipoMetrica.toLowerCase() === 'disco') {
                         limites.atencao.disco = Number(m.limiteAtencao);
                         limites.critico.disco = Number(m.limiteCritico);
                     }
@@ -51,14 +51,23 @@ function listar(req, res) {
                     };
                 } else {
                     servidor.historico = {
-                        horarios: ['22:15', '22:30', '22:45', '23:00', '23:30'],
-                        cpu: [10.5, 11.2, 12.0, 12.8, 16.7],
+                        horarios: ['22:15', '22:30', '22:45', '23:00', '23:15', '23:30', '23:45', '00:00', '00:15', '00:30'],
+                        cpu: [10.5, 11.2, 12.0, 12.8, 13.5, 14.2, 15.1, 14.8, 16.2, 90.7],
+                        cpu_cores: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+                        cpu_threads: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8],
                         situacaoCpu: 0,
-                        ram: [41.2, 41.5, 41.9, 42.1, 42.9],
+                        gpu_percent: [15.2, 18.4, 20.1, 17.5, 22.3, 24.1, 21.8, 19.5, 23.2, 22.3],
+                        ram: [41.2, 41.5, 41.9, 42.1, 42.9, 43.2, 43.8, 44.1, 44.5, 80.9],
+                        memory_total_gb: [16, 16, 16, 16, 16, 16, 16, 16, 16, 16],
+                        swap_percent: [5.2, 5.4, 5.6, 5.8, 6.0, 6.2, 6.5, 6.7, 6.9, 7.1],
+                        swap_total: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
                         situacaoRam: 0,
-                        disco: [94.8, 94.7, 94.6, 94.6, 10.5],
+                        disco: [94.8, 94.7, 94.6, 94.6, 94.5, 94.4, 94.3, 94.2, 94.1, 10.5],
+                        disk_read_time: [12, 14, 13, 15, 18, 16, 19, 17, 21, 18],
+                        disk_write_time: [8, 9, 11, 10, 12, 13, 11, 14, 15, 12],
+                        disk_total: [512, 512, 512, 512, 512, 512, 512, 512, 512, 512],
                         situacaoDisco: 0,
-                        perdaPacote: "0.1%",
+                        perdaPacote: "1.5%",
                         situacaoPacote: 0
                     };
                 }
@@ -101,8 +110,9 @@ function editar(req, res) {
     var modeloId = req.body.modeloId;
     var situacao = req.body.situacao;
     var apelido = req.body.apelido;
+    var regiao = req.body.regiao;
 
-    servidorModel.editar(idServer, hostName, modeloId, situacao, apelido)
+    servidorModel.editar(idServer, hostName, modeloId, situacao, apelido, regiao)
         .then(function (resultado) {
             res.json(resultado);
         })
@@ -113,14 +123,55 @@ function editar(req, res) {
 }
 
 function adicionar(req, res) {
-    var idEmpresa = req.params.idEmpresa;
+    var empresaId = req.user.empresaId;
     var hostName = req.body.hostName;
-    var modelo = req.body.modelo;
-    var situacao = req.body.situacao;
     var apelido = req.body.apelido;
-    var so = req.body.so;
+    var modelo = req.body.modeloId;
+    var macAddress = req.body.macAddress;
+    var so = req.body.sistemaOperacional;
+    var regiao = req.body.regiao;
+    var cpu = req.body.cpu;
+    var ram = req.body.ram;
+    var disco = req.body.disco;
+    var rede = req.body.rede;
+    var atencaoCpu = req.body.atencaoCpu;
+    var atencaoRam = req.body.atencaoRam;
+    var atencaoDisco = req.body.atencaoDisco;
+    var atencaoPacote = req.body.atencaoPacote;
+    var atencaoAtraso = req.body.atencaoAtraso;
+    var atencaoLatencia = req.body.atencaoLatencia;
+    var criticoCpu = req.body.criticoCpu;
+    var criticoRam = req.body.criticoRam;
+    var criticoDisco = req.body.criticoDisco;
+    var criticoPacote = req.body.criticoPacote;
+    var criticoAtraso = req.body.criticoAtraso;
+    var criticoLatencia = req.body.criticoLatencia;
 
-    servidorModel.adicionar(idEmpresa, hostName, modelo, situacao, apelido, so)
+    servidorModel.adicionar(
+        empresaId,
+        hostName,
+        apelido,
+        modelo,
+        macAddress,
+        so,
+        regiao,
+        cpu,
+        ram,
+        disco,
+        rede,
+        atencaoCpu,
+        atencaoRam,
+        atencaoDisco,
+        atencaoPacote,
+        atencaoAtraso,
+        atencaoLatencia,
+        criticoCpu,
+        criticoRam,
+        criticoDisco,
+        criticoPacote,
+        criticoAtraso,
+        criticoLatencia
+    )
         .then(function (resultado) {
             res.json(resultado);
         })
@@ -128,6 +179,48 @@ function adicionar(req, res) {
             console.log(erro);
             res.status(500).json(erro.sqlMessage);
         });
+}
+
+async function buscarS3(req, res) {
+    const empresaId = req.user.empresaId;
+    const vetorId = req.params.vetorId.split(",").map(Number);
+
+    if (!empresaId || vetorId.length === 0 || vetorId.some(isNaN)) {
+        return res.status(400).json({
+            erro: "Parâmetros empresaId e vetorId são obrigatórios."
+        });
+    }
+
+    try {
+        const resultado = await servidorModel.buscarS3(empresaId, vetorId);
+
+        const historicos = resultado.map(leituras => {
+
+            return {
+                horarios: leituras.map(l => l.timestamp),
+                cpu_cores: leituras.map(l => Number(l.cpu_cores)),
+                cpu: leituras.map(l => Number(l.cpu_percent)),
+                cpu_threads: leituras.map(l => Number(l.cpu_threads)),
+                gpu_percent: leituras.map(l => Number(l.gpu_percent)),
+                disk_read_time: leituras.map(l => Number(l.disk_read_time)),
+                disk_total: leituras.map(l => Number(l.disk_total)),
+                disco: leituras.map(l => Number(l.disk_usage)),
+                disk_write_time: leituras.map(l => Number(l.disk_write_time)),
+                ram: leituras.map(l => Number(l.memory_percent)),
+                memory_total_gb: leituras.map(l => Number(l.memory_total_gb)),
+                swap_percent: leituras.map(l => Number(l.swap_percent)),
+                swap_total: leituras.map(l => Number(l.swap_total)),
+                perdaPacote: leituras.map(l => Number(l.network_packet_loss_percentage))
+            };
+
+        });
+
+        res.status(200).json(historicos);
+
+    } catch (erro) {
+        console.log(erro);
+        res.status(500).json({ erro: "Erro ao buscar dados do S3" });
+    }
 }
 
 
@@ -242,6 +335,7 @@ module.exports = {
     editar,
     listarSO,
     adicionar,
+    buscarS3,
     buscarAlertasK,
     listarServidoresEmpresa,
     buscarAlertasPorComponente,

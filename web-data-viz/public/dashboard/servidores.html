@@ -74,7 +74,6 @@
             <header class="server-header">
                 <div class="title-header">
                     <h1>Server</h1>
-                    <time id="date_now"></time>
                 </div>
             </header>
             <section class="server-content">
@@ -112,11 +111,11 @@
 
                 <div class="servidores-container">
                     <div class="div-problemas">
-                        <div class="section-title-header">
-                            <h2 class="section-title">Problemas</h2>
+                        <div class="problemas-header">
+                            <span class="span">Problemas</span>
                         </div>
-                        <div class="scrollbar">
-                            <table>
+                        <div class="scrollbar-problemas">
+                            <table id="table-alertas">
                                 <tr>
                                     <th>Servidor</th>
                                     <th>Componente</th>
@@ -125,66 +124,10 @@
                                     <th></th>
                                 </tr>
                                 <tr>
-                                    <td>SRV</td>
+                                    <td class="table-titulo">SRV</td>
                                     <td>CPU</td>
                                     <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
+                                    <td class="tipo_critico">CRÍTICO</td>
                                     <td><button>Detalhes</button></td>
                                 </tr>
                                 <tr>
@@ -227,13 +170,8 @@
                                         </div>
 
                                         <div class="server-card-actions">
-                                            <div class="status-dots">
-                                                <span class="dot dot-green"
-                                                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4b5563; margin-right:4px;"></span>
-                                                <span class="dot dot-yellow"
-                                                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#4b5563; margin-right:4px;"></span>
-                                                <span class="dot dot-red"
-                                                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#22c55e;"></span>
+                                            <div title="prioridade atuação">
+                                                <span class="tipo_alta">CRÍTICO</span>
                                             </div>
 
                                             <button class="btn-action" title="Excluir">
@@ -283,7 +221,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="gauge-wrapper">
+                                                <div class="gauge-wrapper esconder">
                                                     <span>PACOTES</span>
                                                     <div class="gauge-canvas-container">
                                                         <canvas id="gauge-pacote-3"></canvas>
@@ -338,7 +276,7 @@
                         title="Adicionar Servidor e Escalabilidade">
                         <i class="bi bi-plus-lg"></i>
                     </button> -->
-    </div> -->
+    </div>
 
     <!-- <div class="search-bar">
                     <input id="input_busca" type="text" placeholder="Pesquisar servidor (Hostname, Apelido, Modelo)..."
@@ -354,35 +292,65 @@
 
     <div class="card-componentes" id="card-componentes">
         <div class="componentes-content">
-            <span class="fechar-card" id="fechar-card" onclick="fecharCardComponentes('card-componentes')">&times;</span>
-            <h2>Mande email para outro funcionário</h2>
-            <p class="card-subtitulo">
-                Preencha os dados abaixo.
-            </p>
+            <span class="fechar-card" id="fechar-card"
+                onclick="fecharCardComponentes('card-componentes')">&times;</span>
 
-            <div class="contato-input">
-                <label for="contato_nome">Nome do Administrador</label>
-                <input type="text" id="contato_nome" placeholder="Digite seu nome" />
+            <div class="component-tabs">
+                <button class="tab-btn active-tab" onclick="mudar('cpu', null, 'grafico-cpu')" id="btn-tab-cpu">
+                    <i class="bi bi-cpu"></i> Processador (CPU)
+                </button>
+                <button class="tab-btn" onclick="mudar('ram', null, 'grafico-uso')" id="btn-tab-ram">
+                    <i class="bi bi-memory"></i> Memória RAM
+                </button>
+                <button class="tab-btn" onclick="mudar('disco', null, 'grafico-uso')" id="btn-tab-disco">
+                    <i class="bi bi-hdd-rack"></i> Armazenamento (Disco)
+                </button>
             </div>
 
-            <div class="contato-input">
-                <label for="contato_senha">Chave de segurança do seu email</label>
-                <input type="text" id="contato_senha" placeholder="Digite sua senha" />
-            </div>
+            <div class="div-componentes-kpis">
+                <div class="div-grafico-grande-kpis" id="div-grafico-grande-kpis">
+                    <p>Histórico de uso CPU</p>
+                    <div class="grafico-content">
+                        <canvas id="grafico-cpu"></canvas>
+                    </div>
+                </div>
 
-            <div class="contato-input">
-                <label for="contato_nome">Email do Destinatário</label>
-                <input type="text" id="contato_email" placeholder="email@exemplo.com" />
-            </div>
+                <div class="div-grafico-mini-kpis" id="div-grafico-mini-kpis">
+                    <div class="div-grafico-mini-1">
+                        <p id="uso_nome">Histórico de uso</p>
+                        <div class="grafico-content">
+                            <canvas id="grafico-uso"></canvas>
+                        </div>
+                    </div>
+                    <div class="div-grafico-mini-2">
+                        <p id="comparacao_nome">Histórico de uso CPU</p>
+                        <div class="grafico-content">
+                            <canvas id="grafico-comparacao"></canvas>
+                        </div>
+                    </div>
+                </div>
 
-            <div class="contato-input">
-                <label for="contato_nome">Mensagem</label>
-                <textarea id="contato_mensagem" placeholder="Digite sua mensagem" rows="4"></textarea>
+                <div class="div-kpis-kpis" id="div-kpis-kpis">
+                    <div>
+                        <p>KPIS</p>
+                    </div>
+                    <div class="content-kpis-metricas" id="content-kpis-metricas">
+                        <div class="content-metrica atual-estavel">
+                            <div>
+                                <span>Atual</span>
+                                <span class="text-kpi">100GB</span>
+                            </div>
+                            <h2>10%</h2>
+                        </div>
+                        <div class="content-metrica">
+                        </div>
+                        <div class="content-metrica">
+                        </div>
+                        <div class="content-metrica">
+                        </div>
+                    </div>
+                </div>
             </div>
-
-            <button class="btn-enviar-contato" id="btn-enviar-contato" onclick="email()">
-                Enviar mensagem
-            </button>
         </div>
     </div>
 
@@ -424,6 +392,10 @@
                 <div class="inputComTxt">
                     <span class="txtInput">Modelo <span class="txtDestaque">*</span></span>
                     <input id="ipt_modelo">
+                </div>
+                <div class="inputComTxt">
+                    <span class="txtInput">Região do Brasil <span class="txtDestaque">*</span></span>
+                    <input type="text" id="ipt_regiao_create" placeholder="São-Paulo">
                 </div>
                 <div class="inputComTxt">
                     <span class="txtInput">Situação <span class="txtDestaque">*</span></span>
@@ -473,6 +445,10 @@
                     <select id="ipt_SO_create"></select>
                 </div>
 
+                <div class="inputComTxt">
+                    <span class="txtInput">Região do Brasil <span class="txtDestaque">*</span></span>
+                    <input id="ipt_regiao" placeholder="São-Paulo">
+                </div>
 
                 <div class="inputComTxt" style="margin-top: 10px;">
                     <span class="txtInput">Métricas Monitoradas <span class="txtDestaque">*</span></span>
@@ -551,6 +527,31 @@
                                 <input type="number" id="ipt_critico_pacote" value="5">
                             </div>
                         </div>
+
+                        <div class="escalabilidade-item">
+                            <label>Variação de atraso (ms)</label>
+                            <div class="escalabilidade-labels-top">
+                                <span class="lbl-atencao">Atenção</span>
+                                <span class="lbl-critico">Crítico</span>
+                            </div>
+                            <div class="escalabilidade-inputs">
+                                <input type="number" id="ipt_atencao_atraso" value="2">
+                                <input type="number" id="ipt_critico_atraso" value="5">
+                            </div>
+                        </div>
+
+
+                        <div class="escalabilidade-item">
+                            <label>Latência (ms)</label>
+                            <div class="escalabilidade-labels-top">
+                                <span class="lbl-atencao">Atenção</span>
+                                <span class="lbl-critico">Crítico</span>
+                            </div>
+                            <div class="escalabilidade-inputs">
+                                <input type="number" id="ipt_atencao_latencia" value="2">
+                                <input type="number" id="ipt_critico_latencia" value="5">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -561,6 +562,35 @@
             </div>
         </div>
     </div>
+
+    <div id="mobile-navbar">
+        <nav class="mobile-navbar">
+            <ul class="sidebar_list_mobile">
+                <a href="">
+                    <li class="sidebar_items_mobile selected_items"><i class="bi bi-columns-gap"></i></li>
+                </a>
+                <a href="servidores.html">
+                    <li class="sidebar_items_mobile"><i class="bi bi-database"></i></li>
+                </a>
+                <a href="">
+                    <li class="sidebar_items_mobile"><i class="bi bi-exclamation-triangle-fill"></i>
+                    </li>
+                </a>
+                <a href="equipe.html">
+                    <li class="sidebar_items_mobile"><i class="bi bi-people-fill"></i>
+                    </li>
+                </a>
+                <a href="">
+                    <li class="sidebar_items_mobile"><i class="bi bi-headset"></i>
+                    </li>
+                </a>
+                <a href="../index.html">
+                    <li class="sidebar_items_mobile"><i class="bi bi-box-arrow-in-right"></i>
+                    </li>
+                </a>
+            </ul>
+        </nav>
+    </div>
 </body>
 
 </html>
@@ -568,10 +598,13 @@
 <script src="../js/sessao.js"></script>
 <script src="../js/global-functions.js"></script>
 <script>
-    document.getElementById("date_now").innerHTML = diaAtual()
+    idServidorAtual = 0;
 
-    function abrirCardCreateComponentes(card) {
+    function abrirCardCreateComponentes(card, idServidor) {
+        idServidorAtual = idServidor;
+        mudar("cpu", idServidor, "grafico-cpu");
         document.getElementById(card).style.display = "flex";
+        console.log(idServidor)
     }
 
     function fecharCardComponentes(card) {
@@ -584,7 +617,6 @@
     let sigla = sessionStorage.NOME_USUARIO ? sessionStorage.NOME_USUARIO.split(" ") : ["G", "S"];
     sigla = sigla[0][0] + (sigla[1] ? sigla[1][0] : "S");
     document.getElementById("siglas_usuario").innerText = sigla || "";
-    
     function move_aside() {
         let move = document.getElementById("btn_move_aside");
         let data = move.dataset.hidden;
@@ -844,27 +876,567 @@
                                     mac: srv.mac,
                                     data_criacao: srv.data_criacao || srv.dtCriacao || srv.dataCriacao,
                                     limites: srv.limites,
-                                    variacoes: srv.variacoes,
-                                    historico: srv.historico
+                                    variacoes: srv.variacoes
                                 };
                             });
 
                             console.log(servidoresData);
+                            let vetorId = [];
+                            for (let i = 0; i < servidoresData.length; i++) {
+                                vetorId[i] = servidoresData[i]["idServidor"];
+                            }
+                            console.log(vetorId);
+                            buscarS3(vetorId);
+                            // atualizarContadoresEExibir();
                         } else {
                             servidoresData = servidoresMockMVP;
                         }
-                        atualizarContadoresEExibir();
                     });
                 } else {
                     servidoresData = servidoresMockMVP;
-                    atualizarContadoresEExibir();
                 }
             })
             .catch(function (erro) {
                 console.warn("API offline, carregando fallback do MVP.");
                 servidoresData = servidoresMockMVP;
-                atualizarContadoresEExibir();
             });
+    }
+
+    function mudar(componente, idServidor, idDiv) {
+        if (idServidor == null) {
+            idServidor = idServidorAtual;
+        }
+        const cpu = document.getElementById("btn-tab-cpu")
+        const ram = document.getElementById("btn-tab-ram")
+        const disco = document.getElementById("btn-tab-disco")
+        cpu.classList.remove("active-tab")
+        ram.classList.remove("active-tab")
+        disco.classList.remove("active-tab")
+
+        if (componente == "ram") {
+            ram.classList.add("active-tab")
+            fazerGraficoUso(componente, idServidor, idDiv);
+            document.getElementById("div-grafico-grande-kpis").style.display = "none";
+            document.getElementById("div-grafico-mini-kpis").style.display = "flex";
+            fazerGraficoComparacao(componente, idServidor)
+
+        } else if (componente == "disco") {
+            disco.classList.add("active-tab")
+            fazerGraficoUso(componente, idServidor, idDiv);
+            document.getElementById("div-grafico-grande-kpis").style.display = "none";
+            document.getElementById("div-grafico-mini-kpis").style.display = "flex";
+            fazerGraficoComparacao(componente, idServidor)
+
+        } else {
+            cpu.classList.add("active-tab")
+            fazerGraficoUso(componente, idServidor, idDiv);
+            document.getElementById("div-grafico-grande-kpis").style.display = "flex";
+            document.getElementById("div-grafico-mini-kpis").style.display = "none";
+        }
+
+        escreverKpis(componente, idServidor)
+    }
+
+    function escreverKpis(componente, idServidor) {
+        const div = document.getElementById('content-kpis-metricas');
+
+        let posicaoServidor = 0;
+        for (let i = 0; i < servidoresData.length; i++) {
+            if (servidoresData[i]["idServidor"] == idServidor) {
+                posicaoServidor = i;
+            }
+        }
+
+        if (componente == "ram") {
+            var memory_total_gb = servidoresData[posicaoServidor]["historico"]["memory_total_gb"]
+            [servidoresData[posicaoServidor]["historico"]["memory_total_gb"].length - 1];
+            var atual_percent = servidoresData[posicaoServidor]["historico"][componente]
+            [servidoresData[posicaoServidor]["historico"][componente].length - 1];
+            var atual = atual_percent / 100 * memory_total_gb;
+            var total_percent = 100 - atual_percent;
+            var disponivel_percent = memory_total_gb - atual;
+            var swap_total = (servidoresData[posicaoServidor]["historico"]["swap_total"]
+            [servidoresData[posicaoServidor]["historico"]["swap_total"].length - 1]) / (1024 ** 3);
+            var swap_percent = servidoresData[posicaoServidor]["historico"]["swap_percent"]
+            [servidoresData[posicaoServidor]["historico"]["swap_percent"].length - 1];
+            var swap = swap_percent / 100 * swap_total;
+            var total_percent_swap = 100 - swap_percent;
+            var swap_disponivel = swap_total - swap;
+            var situacao = servidoresData[posicaoServidor]["historico"]["situacaoRam"];
+
+        } else if (componente == "disco") {
+            var disk_read_time = servidoresData[posicaoServidor]["historico"]["disk_read_time"]
+            [servidoresData[posicaoServidor]["historico"]["disk_read_time"].length - 1];
+            var disk_total = (servidoresData[posicaoServidor]["historico"]["disk_total"]
+            [servidoresData[posicaoServidor]["historico"]["disk_total"].length - 1]) / (1024 ** 3);
+            var atual_percent = servidoresData[posicaoServidor]["historico"][componente]
+            [servidoresData[posicaoServidor]["historico"][componente].length - 1];
+            var disk_write_time = servidoresData[posicaoServidor]["historico"]["disk_write_time"]
+            [servidoresData[posicaoServidor]["historico"]["disk_write_time"].length - 1];
+            var atual = atual_percent / 100 * disk_total;
+            var total_percent = 100 - atual_percent;
+            var disponivel_percent = disk_total - atual;
+            var situacao = servidoresData[posicaoServidor]["historico"]["situacaoDisco"];
+            console.log(situacao)
+
+        } else {
+            var atual_percent = servidoresData[posicaoServidor]["historico"][componente]
+            [servidoresData[posicaoServidor]["historico"][componente].length - 1];
+            var cpu_cores = servidoresData[posicaoServidor]["historico"]["cpu_cores"]
+            [servidoresData[posicaoServidor]["historico"]["cpu_cores"].length - 1];
+            var cpu_threads = servidoresData[posicaoServidor]["historico"]["cpu_threads"]
+            [servidoresData[posicaoServidor]["historico"]["cpu_threads"].length - 1];
+            var gpu_percent = servidoresData[posicaoServidor]["historico"]["gpu_percent"]
+            [servidoresData[posicaoServidor]["historico"]["gpu_percent"].length - 1];
+            var situacao = servidoresData[posicaoServidor]["historico"]["situacaoCpu"];
+        }
+
+        if (componente == "ram") {
+            let situacaoClass = (situacao == "critico" ? "atual-critico" : situacao == "atencao" ? "atual-atencao" : "atual-estavel");
+
+            div.innerHTML = `
+        <div class="content-metrica ${situacaoClass}" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Atual</span>
+                <span class="text-kpi">${atual.toFixed(2)}GB</span>
+            </div>
+            <h2>${atual_percent.toFixed(2)}%</h2>
+        </div>
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Total</span>
+            </div>
+            <h2>${memory_total_gb.toFixed(2)}GB</h2>
+        </div>
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Disponível</span>
+                <span class="text-kpi">${total_percent.toFixed(2)}GB</span>
+            </div>
+            <h2>${disponivel_percent.toFixed(2)}%</h2>
+        </div>
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Swap usada</span>
+                <span class="text-kpi">${swap.toFixed(2)}GB</span>
+            </div>
+            <h2>${swap_percent.toFixed(2)}%</h2>
+        </div>
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Swap total</span>
+            </div>
+            <h2>${swap_total.toFixed(2)}GB</h2>
+        </div>
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Swap disponível</span>
+                <span class="text-kpi">${swap_disponivel.toFixed(2)}GB</span>
+            </div>
+            <h2>${total_percent_swap.toFixed(2)}%</h2>
+        </div>
+    `;
+        } else if (componente == "disco") {
+            let situacaoClass = (situacao == "critico" ? "atual-critico" : situacao == "atencao" ? "atual-atencao" : "atual-estavel");
+
+            div.innerHTML = `
+        <div class="content-metrica ${situacaoClass}" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Espaço utilizado</span>
+                <span class="text-kpi">${atual.toFixed(2)}GB</span>
+            </div>
+            <h2>${atual_percent.toFixed(2)}%</h2>
+        </div>
+
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Espaço total</span>
+            </div>
+            <h2>${disk_total.toFixed(2)}GB</h2>
+        </div>
+
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Espaço disponível</span>
+                <span class="text-kpi">${disponivel_percent.toFixed(2)}GB</span>
+            </div>
+            <h2>${total_percent.toFixed(2)}%</h2>
+        </div>
+
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Tempo de leitura</span>
+            </div>
+            <h2>${disk_read_time.toFixed(2)} milissegundos</h2>
+        </div>
+
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Tempo de escrita</span>
+            </div>
+            <h2>${disk_write_time.toFixed(2)} milissegundos</h2>
+        </div>
+    `;
+        } else {
+            let situacaoClass = (situacao == "critico" ? "atual-critico" : situacao == "atencao" ? "atual-atencao" : "atual-estavel");
+
+            div.innerHTML = `
+        <div class="content-metrica ${situacaoClass}" style="height: 150px; padding: 40px;">
+            <div>
+                <span>Uso da CPU</span>
+            </div>
+            <h2>${atual_percent.toFixed(2)}%</h2>
+        </div>
+
+        <div class="content-metrica" style="height: 150px; padding: 40px;">
+            <div>
+                <span>Núcleos físicos</span>
+            </div>
+            <h2>${cpu_cores.toFixed(2)}</h2>
+        </div>
+
+        <div class="content-metrica" style="height: 150px; padding: 40px;">
+            <div>
+                <span>Threads</span>
+            </div>
+            <h2>${cpu_threads.toFixed(2)}</h2>
+        </div>
+
+        <div class="content-metrica" style="height: 150px; padding: 40px;">
+            <div>
+                <span>Uso da GPU</span>
+            </div>
+            <h2>${gpu_percent.toFixed(2)}%</h2>
+        </div>
+    `;
+        }
+
+    }
+
+    function fazerGraficoUso(componente, idServidor, idDiv) {
+        const graficoExistente1 = Chart.getChart('grafico-cpu');
+        const graficoExistente2 = Chart.getChart('grafico-uso');
+
+        if (graficoExistente1) {
+            graficoExistente1.destroy();
+        }
+
+        if (graficoExistente2) {
+            graficoExistente2.destroy();
+        }
+
+        uso_nome.innerHTML = `Histórico de uso ` + componente.toUpperCase();
+
+        let leituras = [];
+        let horarios = [];
+        let critico = 0;
+        let atencao = 0;
+
+        for (let i = 0; i < servidoresData.length; i++) {
+            console.log(servidoresData[i]["idServidor"])
+            if (servidoresData[i]["idServidor"] == idServidor) {
+                for (let j = 0; j < servidoresData[i]["historico"][componente].length; j++) {
+                    leituras[j] = servidoresData[i]["historico"][componente][j];
+                    horarios[j] = servidoresData[i]["historico"]["horarios"][j];
+                    console.log(servidoresData[i]["historico"][componente][j])
+                }
+                console.log(servidoresData[i]["limites"]["critico"][componente])
+                critico = servidoresData[i]["limites"]["critico"][componente];
+                atencao = servidoresData[i]["limites"]["atencao"][componente];
+            }
+        }
+
+        const ctx = document.getElementById(idDiv).getContext('2d');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: horarios,
+                datasets: [
+                    {
+                        label: `Uso ${componente.toUpperCase()} (%)`,
+                        data: leituras,
+                        borderColor: '#2F81F7',
+                        backgroundColor: 'rgba(47, 129, 247, 0.1)',
+                        tension: 0.4
+                    },
+                    {
+                        label: `Limite de alerta atenção (${atencao}%)`,
+                        data: Array(10).fill(atencao),
+                        borderColor: '#F59E0B',
+                        borderDash: [6, 5],
+                        pointRadius: 0,
+                        borderWidth: 2
+                    },
+                    {
+                        label: `Limite de alerta crítico (${critico}%)`,
+                        data: Array(10).fill(critico),
+                        borderColor: '#EF4444',
+                        borderDash: [6, 5],
+                        pointRadius: 0,
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 18
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 13
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function fazerGraficoComparacao(componente, idServidor) {
+        const graficoExistente1 = Chart.getChart('grafico-comparacao');
+
+        if (graficoExistente1) {
+            graficoExistente1.destroy();
+        }
+
+        let leiturasDisco = [];
+        let leiturasSwap = [];
+        let tempoLeituras = [];
+        let tempoEscritas = [];
+        let horarios = [];
+        let critico = 0;
+        let atencao = 0;
+
+        for (let i = 0; i < servidoresData.length; i++) {
+            if (servidoresData[i]["idServidor"] == idServidor) {
+                if (componente == "ram") {
+                    comparacao_nome.innerHTML = ` Uso de RAM vs SWAP`;
+                    for (let j = 0; j < servidoresData[i]["historico"]["ram"].length; j++) {
+                        leiturasDisco[j] = servidoresData[i]["historico"]["ram"][j];
+                        horarios[j] = servidoresData[i]["historico"]["horarios"][j];
+                    }
+                    for (let j = 0; j < servidoresData[i]["historico"]["swap_percent"].length; j++) {
+                        leiturasSwap[j] = servidoresData[i]["historico"]["swap_percent"][j];
+                    }
+                }
+
+                if (componente == "disco") {
+                    comparacao_nome.innerHTML = `Tempo de leitura vs Tempo de escrita`;
+                    for (let j = 0; j < servidoresData[i]["historico"]["disk_read_time"].length; j++) {
+                        tempoLeituras[j] = servidoresData[i]["historico"]["disk_read_time"][j];
+                        horarios[j] = servidoresData[i]["historico"]["horarios"][j];
+                    }
+                    for (let j = 0; j < servidoresData[i]["historico"]["disk_write_time"].length; j++) {
+                        tempoEscritas[j] = servidoresData[i]["historico"]["disk_write_time"][j];
+                    }
+                }
+            }
+        }
+
+        const ctx = document.getElementById("grafico-comparacao").getContext('2d');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: horarios,
+                datasets: componente == "ram" ? [
+                    {
+                        label: 'Uso da RAM (%)',
+                        data: leiturasDisco,
+                        backgroundColor: 'rgba(47, 129, 247, 0.7)',
+                        borderColor: '#2F81F7',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Uso da Swap (%)',
+                        data: leiturasSwap,
+                        backgroundColor: '#c11c84',
+                        borderColor: '#c11c84',
+                        borderWidth: 1
+                    }
+                ] : [
+                    {
+                        label: 'Tempo de leitura',
+                        data: tempoLeituras,
+                        backgroundColor: 'rgba(47, 129, 247, 0.7)',
+                        borderColor: '#2F81F7',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Tempo de escrita',
+                        data: tempoEscritas,
+                        backgroundColor: '#c11c84',
+                        borderColor: '#c11c84',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 18
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ...(componente == "ram" ? { max: 100 } : {}),
+                        ticks: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 13
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function organizandoSituacoes() {
+        let metricas = [];
+        let situacoes = [];
+        let componentes = [];
+        let servidor = [];
+
+        for (let i = 0; i < servidoresData.length; i++) {
+            if (servidoresData[i]["historico"]["situacaoCpu"] == "critico"
+                || servidoresData[i]["historico"]["situacaoCpu"] == "atencao") {
+                metricas.push(servidoresData[i]["historico"]["cpu"].at(-1));
+                situacoes.push(servidoresData[i]["historico"]["situacaoCpu"] == "critico" ? "CRÍTICO" : "ATENÇÃO")
+                componentes.push("cpu");
+                servidor.push(i);
+            }
+            if (servidoresData[i]["historico"]["situacaoDisco"] == "critico"
+                || servidoresData[i]["historico"]["situacaoDisco"] == "atencao") {
+                metricas.push(servidoresData[i]["historico"]["disco"].at(-1));
+                situacoes.push(servidoresData[i]["historico"]["situacaoDisco"] == "critico" ? "CRÍTICO" : "ATENÇÃO")
+                componentes.push("disco");
+                servidor.push(i);
+            }
+            if (servidoresData[i]["historico"]["situacaoRam"] == "critico"
+                || servidoresData[i]["historico"]["situacaoRam"] == "atencao") {
+                metricas.push(servidoresData[i]["historico"]["ram"].at(-1));
+                situacoes.push(servidoresData[i]["historico"]["situacaoRam"] == "critico" ? "CRÍTICO" : "ATENÇÃO")
+                componentes.push("ram");
+                servidor.push(i);
+            }
+        }
+
+        for (let i = 0; i < metricas.length; i++) {
+            for (let j = i + 1; j < metricas.length; j++) {
+                if (metricas[i] < metricas[j]) {
+                    let guardar = metricas[i];
+                    metricas[i] = metricas[j];
+                    metricas[j] = guardar;
+
+                    guardar = situacoes[i];
+                    situacoes[i] = situacoes[j];
+                    situacoes[j] = guardar;
+
+                    guardar = componentes[i];
+                    componentes[i] = componentes[j];
+                    componentes[j] = guardar;
+
+                    guardar = servidor[i];
+                    servidor[i] = servidor[j];
+                    servidor[j] = guardar;
+                }
+            }
+        }
+
+        console.log("aqqqq", situacoes)
+
+        return { metricas, situacoes, componentes, servidor };
+
+        // tabelaAlertas(metricas, situacoes, componentes, servidor)
+    }
+
+    function tabelaAlertas() {
+        const { metricas, situacoes, componentes, servidor } = organizandoSituacoes();
+
+        const tabela = document.getElementById("table-alertas");
+        const alertas = [];
+
+        tabela.innerHTML = `
+        <tr>
+                                    <th>Servidor</th>
+                                    <th>Componente</th>
+                                    <th>Métrica</th>
+                                    <th>Gravidade</th>
+                                    <th></th>
+                                </tr>
+        `;
+
+
+        for (let i = 0; i < situacoes.length; i++) {
+            const servidorAlerta = servidoresData[servidor[i]];
+            const historico = servidorAlerta.historico;
+            const horarios = historico.horarios || [];
+            let qualClass = situacoes[i] == "CRÍTICO" ? "tipo_critico" : "tipo_atencao";
+
+            alertas.push({
+                titulo: `${servidorAlerta.hostname} - ${componentes[i].toUpperCase()}`,
+                gravidade: situacoes[i],
+                quando: horarios[horarios.length - 1] || "Horário não disponível"
+            });
+
+            tabela.innerHTML += `
+            <tr>
+                                    <td class="table-titulo">${servidoresData[servidor[i]]["hostname"]}</td>
+                                    <td>${componentes[i].toUpperCase()}</td>
+                                    <td>${metricas[i]}%</td>
+                                    <td class="${qualClass}">${situacoes[i]}</td>
+                                    <td><button type="button" class="btn-alerta-detalhes" data-alert-index="${i}">Detalhes</button></td>
+                                </tr>
+            `;
+        }
+
+        tabela.querySelectorAll(".btn-alerta-detalhes").forEach((botao) => {
+            botao.addEventListener("click", () => {
+                const alerta = alertas[Number(botao.dataset.alertIndex)];
+                sessionStorage.setItem("ALERTA_SELECIONADO", JSON.stringify(alerta));
+                window.location.href = "alerta-detalhe-layout.html";
+            });
+        });
     }
 
     function calcularCondicaoComponente(server) {
@@ -957,6 +1529,71 @@
                 mac;
         });
 
+        filtrados.sort((a, b) => {
+            let criticoA = 0;
+            let atencaoA = 0;
+            let estavelA = 0;
+            let criticoB = 0;
+            let atencaoB = 0;
+            let estavelB = 0;
+
+            if (a.historico.situacaoCpu === "critico") criticoA++;
+            else if (a.historico.situacaoCpu === "atencao") atencaoA++;
+            else if (a.historico.situacaoCpu === "estavel") estavelA++;
+
+            if (a.historico.situacaoRam === "critico") criticoA++;
+            else if (a.historico.situacaoRam === "atencao") atencaoA++;
+            else if (a.historico.situacaoRam === "estavel") estavelA++;
+
+            if (a.historico.situacaoDisco === "critico") criticoA++;
+            else if (a.historico.situacaoDisco === "atencao") atencaoA++;
+            else if (a.historico.situacaoDisco === "estavel") estavelA++;
+
+
+            if (b.historico.situacaoCpu === "critico") criticoB++;
+            else if (b.historico.situacaoCpu === "atencao") atencaoB++;
+            else if (b.historico.situacaoCpu === "estavel") estavelB++;
+
+            if (b.historico.situacaoRam === "critico") criticoB++;
+            else if (b.historico.situacaoRam === "atencao") atencaoB++;
+            else if (b.historico.situacaoRam === "estavel") estavelB++;
+
+            if (b.historico.situacaoDisco === "critico") criticoB++;
+            else if (b.historico.situacaoDisco === "atencao") atencaoB++;
+            else if (b.historico.situacaoDisco === "estavel") estavelB++;
+
+            if (criticoA >= 2) a.prioridadeAtuacao = "IMEDIATA";
+            else if (criticoA === 1 || atencaoA === 3) a.prioridadeAtuacao = "ALTA";
+            else if (atencaoA > 0) a.prioridadeAtuacao = "ATENÇÃO";
+            else a.prioridadeAtuacao = "BAIXA";
+
+            if (criticoB >= 2) b.prioridadeAtuacao = "IMEDIATA";
+            else if (criticoB === 1 || atencaoB === 3) b.prioridadeAtuacao = "ALTA";
+            else if (atencaoB > 0) b.prioridadeAtuacao = "ATENÇÃO";
+            else b.prioridadeAtuacao = "BAIXA";
+
+            if (a.status == 0 && b.status != 0) {
+                a.prioridadeAtuacao = "-";
+                return 1;
+            }
+
+            if (b.status == 0 && a.status != 0) {
+                b.prioridadeAtuacao = "-";
+                return -1;
+            }
+
+            if (a.status == 0 && b.status == 0) {
+                a.prioridadeAtuacao = "-";
+                b.prioridadeAtuacao = "-";
+                return 0;
+            }
+
+            if (criticoA !== criticoB) return criticoB - criticoA;
+            if (atencaoA !== atencaoB) return atencaoB - atencaoA;
+            return estavelB - estavelA;
+        });
+
+        console.log("filtrados: ", filtrados)
         listarServidores(filtrados);
     }
 
@@ -987,6 +1624,42 @@
         }
     }
 
+    function obterHeadersAuth() {
+        const headers = {
+            "Content-Type": "application/json"
+        };
+        if (sessionStorage.TOKEN) {
+            headers.Authorization = `Bearer ${sessionStorage.TOKEN}`;
+        }
+        return headers;
+    }
+
+    function buscarS3(vetorId) {
+        console.log("tttt" + vetorId)
+
+        fetch(`/servidores/bucarS3/${vetorId}`, {
+            method: "GET",
+            headers: obterHeadersAuth()
+        })
+            .then(res => res.json())
+            .then(data => {
+
+                if (data && data.length > 0) {
+                    servidoresData = servidoresData.map((servidor, index) => ({
+                        ...servidor,
+                        historico: data[index] || servidor.historico
+                    }));
+                }
+
+                console.log("Servidores atualizados:", servidoresData);
+                atualizarContadoresEExibir();
+                // organizandoSituacoes()
+                tabelaAlertas()
+            })
+            .catch(error => console.error("Erro ao carregar dados do S3:", error));
+    }
+
+
     function listarServidores(servidores) {
         const totalServidores = document.getElementById("totalServidores");
         if (totalServidores) {
@@ -997,6 +1670,8 @@
         if (!serverList) return;
         serverList.innerHTML = `
         `;
+
+        console.log("ee", servidores)
 
         if (servidores.length === 0) {
             serverList.innerHTML = `<p style="text-align: center; color: #94a3b8; padding: 20px;">Nenhum servidor encontrado com este filtro.</p>`;
@@ -1056,15 +1731,18 @@
         </div>
 
         <div class="server-card-actions">
-            <div class="status-dots">
-                ${statusBolinhas}
+            <div title="Prioridade atuação" class="${server.prioridadeAtuacao == 'IMEDIATA' ? 'tipo_critico'
+                    : server.prioridadeAtuacao == 'ALTA' ? 'tipo_alta'
+                        : server.prioridadeAtuacao == 'ATENÇÃO' ? 'tipo_atencao'
+                            : 'tipo_estavel'}">
+                ${server.prioridadeAtuacao == 'IMEDIATA' ? 'IMEDIATA'
+                    : server.prioridadeAtuacao == 'ALTA' ? 'ALTA'
+                        : server.prioridadeAtuacao == 'ATENÇÃO' ? 'ATENÇÃO'
+                            : server.prioridadeAtuacao == 'BAIXA' ? 'BAIXA'
+                                : '-'}
             </div>
 
-            <button class="btn-action" title="Excluir" onclick="abrirCardDelete(${server.idServidor})">
-                <i class="bi bi-trash"></i>
-            </button>
-
-            <button class="btn-action" title="Editar" onclick="abrirCardEdit(${server.idServidor}, '${server.hostname}', '${server.modelo}', '${server.apelido}', ${server.status})">
+            <button class="btn-action" title="Editar" onclick="abrirCardEdit(${server.idServidor}, '${server.hostname}', '${server.modelo}', '${server.apelido}', ${server.status}, '${server.regiao}')">
                 <i class="bi bi-pencil-square"></i>
             </button>
 
@@ -1080,33 +1758,42 @@
     </div>
 
     <div class="server-metrics-container" id="metrics-${server.idServidor}" style="display: none;">
-        <button onclick="abrirCardCreateComponentes('card-componentes')" class="button-componentes">Detalhe</button>
         <div class="metrics-content">
-            
+            <div class="metrics-botao">
+                <button onclick="abrirCardCreateComponentes('card-componentes', ${server.idServidor})" class="button-componentes">Expandir visão</button>
+            </div>
             <div class="metrics-right-panel metrics-right-panel-4">
                 <div class="gauge-wrapper">
-                    <span>CPU</span>
+                    <div class="gauge-titulo">
+                        <span>CPU</span>
+                    </div>
                     <div class="gauge-canvas-container">
                         <canvas id="gauge-cpu-${server.idServidor}"></canvas>
                         <div class="gauge-text">${cpuAtual}%</div>
                     </div>
                 </div>
                 <div class="gauge-wrapper">
-                    <span>RAM</span>
+                    <div class="gauge-titulo">
+                        <span>RAM</span>
+                    </div>
                     <div class="gauge-canvas-container">
                         <canvas id="gauge-ram-${server.idServidor}"></canvas>
                         <div class="gauge-text">${ramAtual}%</div>
                     </div>
                 </div>
                 <div class="gauge-wrapper">
-                    <span>DISCO</span>
+                    <div class="gauge-titulo">
+                        <span>DISCO</span>
+                    </div>
                     <div class="gauge-canvas-container">
                         <canvas id="gauge-disco-${server.idServidor}"></canvas>
                         <div class="gauge-text">${discoAtual}%</div>
                     </div>
                 </div>
-                <div class="gauge-wrapper">
-                    <span>PACOTES</span>
+                <div class="gauge-wrapper esconder">
+                    <div class="gauge-titulo">
+                        <span>PACOTES</span>
+                    </div>
                     <div class="gauge-canvas-container">
                         <canvas id="gauge-pacote-${server.idServidor}"></canvas>
                         <div class="gauge-text">${pacoteAtual}</div>
@@ -1146,43 +1833,6 @@
         const h = server.historico;
         const lims = server.limites;
 
-        const lineCanvas = document.getElementById(`line-chart-${id}`);
-        if (!lineCanvas) return;
-
-        const dadosPacoteLinha = h.perdaPacoteLinha || [0, 0, 0, 0, h.perdaPacoteVal || 0];
-
-        const ctxLine = lineCanvas.getContext('2d');
-        new Chart(ctxLine, {
-            type: 'line',
-            data: {
-                labels: h.horarios,
-                datasets: [
-
-                    { label: 'CPU (%)', data: h.cpu, borderColor: '#00F0FF', borderWidth: 2, fill: false, tension: 0.1 },
-                    { label: 'RAM (%)', data: h.ram, borderColor: '#D946EF', borderWidth: 2, fill: false, tension: 0.1 },
-                    { label: 'Disco (%)', data: h.disco, borderColor: '#10B981', borderWidth: 2, fill: false, tension: 0.1 },
-                    { label: 'Perda Pacote (%)', data: dadosPacoteLinha, borderColor: '#F97316', borderWidth: 2, fill: false, tension: 0.1 }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: true, labels: { color: '#fff' } },
-                    title: {
-                        display: true,
-                        text: 'Variação das Métricas',
-                        color: '#fff',
-                        font: { size: 15, family: 'Geist Mono, monospace', weight: 'bold' }
-                    }
-                },
-                scales: {
-                    x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
-                    y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
-                }
-            }
-        });
-
         function createGauge(canvasId, value, limComponente) {
             const canvas = document.getElementById(canvasId);
             if (!canvas) return;
@@ -1199,7 +1849,7 @@
                 },
                 options: {
                     rotation: -90,
-                    circumference: 180,
+                    circumference: 360,
                     cutout: '75%',
                     responsive: true,
                     maintainAspectRatio: false,
@@ -1240,6 +1890,7 @@
         var apelidoVar = document.getElementById("ipt_apelido").value;
         var modeloVar = document.getElementById("ipt_modelo").value;
         var situacaoVar = document.getElementById("ipt_situacao").value;
+        var regiaoVar = document.getElementById("ipt_regiao_create").value;
 
         if (!hostNameVar || !apelidoVar || !modeloVar) {
             alert("Preencha todos os campos obrigatórios!");
@@ -1247,16 +1898,14 @@
         }
 
         fetch(`/servidores/editar/${idServidorEditando}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${sessionStorage.ETOKEN || sessionStorage.TOKEN}`
-            },
+            method: "POST",
+            headers: obterHeadersAuth(),
             body: JSON.stringify({
                 hostName: hostNameVar,
                 apelido: apelidoVar,
                 modeloId: modeloVar,
-                situacao: situacaoVar
+                situacao: situacaoVar,
+                regiao: regiaoVar
             })
         }).then(function (resposta) {
             if (resposta.ok) {
@@ -1271,13 +1920,14 @@
         });
     }
 
-    function abrirCardEdit(idServer, hostName, modelo, apelido, status) {
+    function abrirCardEdit(idServer, hostName, modelo, apelido, status, regiao) {
         idServidorEditando = idServer;
         document.getElementById("cardEditSection").style.display = "flex";
         document.getElementById("ipt_hostName").value = hostName;
         document.getElementById("ipt_modelo").value = modelo;
         document.getElementById("ipt_apelido").value = apelido;
         document.getElementById("ipt_situacao").value = status;
+        document.getElementById("ipt_regiao_create").value = regiao;
     }
 
     function fecharCard(card) {
@@ -1304,14 +1954,79 @@
         document.getElementById("cardCreateSection").style.display = "flex";
     }
 
-    function adicionarServidor() {
-        const hostname = document.getElementById("ipt_hostName_create").value;
-        const mac = document.getElementById("ipt_mac_create").value;
 
-        if (!hostname || !mac) {
-            alert("Preencha os campos obrigatórios (HostName e MAC Address)!");
+    function adicionarServidor() {
+        var hostNameVar = document.getElementById("ipt_hostName_create").value;
+        var apelidoVar = document.getElementById("ipt_apelido_create").value;
+        var modeloVar = document.getElementById("ipt_modelo_create").value;
+        var macVar = document.getElementById("ipt_mac_create").value;
+        var sistemaOperacionalVar = document.getElementById("ipt_SO_create").value;
+        var regiaoVar = document.getElementById("ipt_regiao").value;
+        var cpuVar = document.getElementById("chk_cpu").checked;
+        var ramVar = document.getElementById("chk_ram").checked;
+        var discoVar = document.getElementById("chk_disco").checked;
+        var redeVar = document.getElementById("chk_rede").checked;
+        var atencaoCpuVar = document.getElementById("ipt_atencao_cpu").value;
+        var atencaoRamVar = document.getElementById("ipt_atencao_ram").value;
+        var atencaoDiscoVar = document.getElementById("ipt_atencao_disco").value;
+        var atencaoPacoteVar = document.getElementById("ipt_atencao_pacote").value;
+        var atencaoAtrasoVar = document.getElementById("ipt_atencao_atraso").value;
+        var atencaoLatenciaVar = document.getElementById("ipt_atencao_latencia").value;
+        var criticoCpuVar = document.getElementById("ipt_critico_cpu").value;
+        var criticoRamVar = document.getElementById("ipt_critico_ram").value;
+        var criticoDiscoVar = document.getElementById("ipt_critico_disco").value;
+        var criticoPacoteVar = document.getElementById("ipt_critico_pacote").value;
+        var criticoAtrasoVar = document.getElementById("ipt_critico_atraso").value;
+        var criticoLatenciaVar = document.getElementById("ipt_critico_latencia").value;
+
+        if (!hostNameVar || !apelidoVar || !modeloVar || !macVar || !sistemaOperacionalVar || !regiaoVar) {
+            alert("Preencha todos os campos obrigatórios!");
             return;
         }
+
+        if (!cpuVar && !ramVar && !discoVar && !redeVar) {
+            alert("Selecione pelo menos uma métrica para monitorar!");
+            return;
+        }
+
+        fetch("/servidores/adicionar", {
+            method: "POST",
+            headers: obterHeadersAuth(),
+            body: JSON.stringify({
+                hostName: hostNameVar,
+                apelido: apelidoVar,
+                modeloId: modeloVar,
+                macAddress: macVar,
+                sistemaOperacional: sistemaOperacionalVar,
+                regiao: regiaoVar,
+                cpu: cpuVar,
+                ram: ramVar,
+                disco: discoVar,
+                rede: redeVar,
+                atencaoCpu: Number(atencaoCpuVar),
+                atencaoRam: Number(atencaoRamVar),
+                atencaoDisco: Number(atencaoDiscoVar),
+                atencaoPacote: Number(atencaoPacoteVar),
+                atencaoAtraso: Number(atencaoAtrasoVar),
+                atencaoLatencia: Number(atencaoLatenciaVar),
+                criticoCpu: Number(criticoCpuVar),
+                criticoRam: Number(criticoRamVar),
+                criticoDisco: Number(criticoDiscoVar),
+                criticoPacote: Number(criticoPacoteVar),
+                criticoAtraso: Number(criticoAtrasoVar),
+                criticoLatencia: Number(criticoLatenciaVar)
+            })
+        }).then(function (resposta) {
+            if (resposta.ok) {
+                alert("Servidor adicionado com sucesso!");
+                fecharCard("cardCreateSection");
+                listar();
+            } else {
+                alert("Houve um erro ao tentar adicionar o servidor (Não autorizado).");
+            }
+        }).catch(function (erro) {
+            console.error(`Erro na requisição de cadastro: ${erro}`);
+        });
 
         alert(`Script gerado com sucesso para ${hostname} (MAC: ${mac})!`);
         fecharCard('cardCreateSection');
