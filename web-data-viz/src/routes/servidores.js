@@ -33,5 +33,16 @@ router.get("/bucarS3/:vetorId",validarJWT,function (req, res) {
     servidorController.buscarS3(req, res);
 });
 
+router.get("/predicao/:idEmpresa/:idServidor", function (req, res) {
+    servidorController.buscarPredicaoBucket(req, res);
+});
+
+
+
+router.get('/:idServidor/alertas', servidorController.buscarAlertasK);
+
+router.get('/:idServidor/alertas-componentes', function (req, res) {
+    servidorController.buscarAlertasPorComponente(req, res);
+});
 
 module.exports = router;

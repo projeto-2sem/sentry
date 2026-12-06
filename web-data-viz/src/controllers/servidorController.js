@@ -223,11 +223,121 @@ async function buscarS3(req, res) {
     }
 }
 
+
+async function buscarAlertasK(req, res) {
+    try {
+        const idServidor = req.params.idServidor;
+        const periodo = req.query.periodo;
+
+        // Chama a função que busca no banco
+        const resultado = await servidorModel.buscarAlertasK(idServidor, periodo); // ou o nome da sua função atual
+        
+        res.json(resultado);
+    } catch (erro) {
+        // ISSO VAI FORÇAR O ERRO A APARECER NO SEU TERMINAL:
+        console.error("ERRO DETALHADO NO BACK-END:", erro);
+        
+        res.status(500).json({ erro: erro.message });
+    }
+}
+
+function listarServidoresEmpresa(req, res) {
+
+    var idEmpresa = req.params.idEmpresa;
+
+    servidorModel.listarServidoresEmpresa(idEmpresa)
+        .then(function (resultado) {
+            res.status(200).json(resultado);
+        })
+        .catch(function (erro) {
+            console.log(erro);
+            res.status(500).json(erro.sqlMessage || erro);
+        });
+
+}
+
+function buscarAlertasPorComponente(req, res) {
+    // Pega o período da query (ex: ?periodo=7+DAY ou 30+DAY), se não vier, assume '7 DAY'
+    const periodo = req.query.periodo || '7 DAY';
+
+    servidorModel.listarAlertasPorComponenteEPeriodo(periodo)
+        .then(function (resultado) {
+            if (resultado.length > 0) {
+                res.status(200).json(resultado);
+            } else {
+                res.status(204).send("Nenhum resultado encontrado!");
+            }
+        }).catch(function (erro) {
+            console.log(erro);
+            res.status(500).json(erro.sqlMessage);
+        });
+}
+
+const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
+
+const credentialsConfig = {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+};
+
+if (process.env.AWS_SESSION_TOKEN && process.env.AWS_SESSION_TOKEN.trim() !== "") {
+    credentialsConfig.sessionToken = process.env.AWS_SESSION_TOKEN.trim();
+}
+
+const s3Client = new S3Client({
+    region: process.env.BUCKET_REGION || "us-east-1",
+    credentials: credentialsConfig
+});
+
+async function streamParaTexto(stream) {
+    const chunks = [];
+    for await (const chunk of stream) {
+        chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+    }
+    return Buffer.concat(chunks).toString("utf-8");
+}
+
+async function buscarPredicaoBucket(req, res) {
+    try {
+        const { idEmpresa, idServidor } = req.params;
+        const key = `ouro/${idEmpresa}/${idServidor}/dados.json`;
+
+        const comando = new GetObjectCommand({
+            Bucket: process.env.BUCKET_NAME,
+            Key: key
+        });
+
+        const respostaS3 = await s3Client.send(comando);
+        const conteudoTexto = await streamParaTexto(respostaS3.Body);
+        const dadosJson = JSON.parse(conteudoTexto);
+
+        const basePredicao = dadosJson.dashboard_predicao || dadosJson;
+        const payload = basePredicao[idServidor] || basePredicao;
+
+        return res.status(200).json(payload);
+    } catch (erro) {
+        console.error("Erro ao buscar predição no bucket:", erro);
+        return res.status(500).json({
+            mensagem: "Erro ao consultar dados no bucket",
+            detalhe: erro.message
+        });
+    }
+}
+
+
+
+
+
+
 module.exports = {
     listar,
     deletar,
     editar,
     listarSO,
     adicionar,
-    buscarS3
+    buscarS3,
+    buscarAlertasK,
+    listarServidoresEmpresa,
+    buscarAlertasPorComponente,
+    buscarPredicaoBucket
 }

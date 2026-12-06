@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTRY | Painel Preditivo</title>
+
+    <link rel="icon" href="../assets/imgs/logo_oficial.png">
+    <link rel="stylesheet" href="../css/dashboards.css">
+    <link rel="stylesheet" href="../css/dashboardRicardo.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body onload="escreverNavbar()">
+    <div class="container">
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar_top_wrapper">
+                <div class="sidebar_logo">
+                    <img src="../assets/imgs/sentry_logo_grid-removebg-preview.png" alt="">
+                    <span class="text-sidebar">SENTRY</span>
+                </div>
+                <button class="sidebar_close" type="button" onclick="move_aside()" data-hidden="0"
+                    id="btn_move_aside"><i class="bi bi-chevron-left" id="move_aside"></i></button>
+            </div>
+            <div class="sidebar_mid_wrapper">
+                <ul class="sidebar_list">
+                    <a href="servidores.html" id="navbar_servidores">
+                        <li class="sidebar_items selected_items"><i class="bi bi-database"></i><span class="text-sidebar">Servidores</span>
+                        </li>
+                    </a>
+                    <a href="incidentes.html" id="navbar_incidentes">
+                        <li class="sidebar_items"><i class="bi bi-exclamation-triangle-fill"></i><span
+                                class="text-sidebar">Incidentes</span></li>
+                    </a>
+                    <a href="observabilidade-rede.html" id="navbar_rede">
+                        <li class="sidebar_items"><i class="bi bi-broadcast"></i><span
+                                class="text-sidebar">Observabilidade de Rede</span></li>
+                    </a>
+                    <a href="equipe.html" id="navbar_equipe">
+                        <li class="sidebar_items"><i class="bi bi-people-fill"></i><span class="text-sidebar">Equipe</span>
+                        </li>
+                    </a>
+                    <a href="ajuda.html" id="navbar_ajuda">
+                        <li class="sidebar_items"><i class="bi bi-headset"></i><span class="text-sidebar">Ajuda</span>
+                        </li>
+                    </a>
+                </ul>
+            </div>
+            <div class="sidebar_bot_wrapper">
+                <div class="sidebar_account_wrapper" id="sidebar_account_wrapper">
+                    <div class="sidebar_account_photo">
+                        <h3 id="siglas_usuario">GS</h3>
+                    </div>
+                    <div class="sidebar_account_infos">
+                        <p class="text-sidebar" id="nome_usuario">Usuário</p>
+                        <p class="text-sidebar" id="cargo_usuario">Analista</p>
+                    </div>
+                </div>
+                <a class="sidebar_bot_leave" href="../index.html">
+                    <div class="card_logout"><i class="bi bi-box-arrow-in-right"></i><span
+                            class="text-sidebar">Sair</span></div>
+                </a>
+            </div>
+        </aside>
+
+        <main class="no-scroll-main">
+
+            <header class="server-header">
+                <div class="title-header">
+                    <h1 id="servidor-titulo" class="titulo-servidor-preditivo">
+                        SRV-APP-01 <span class="subtitulo-servidor-preditivo">(Análise Preditiva e Diagnóstico)</span>
+                    </h1>
+                    <time id="date_now" class="data-header-preditivo">30/09/2026</time>
+                </div>
+                <div class="health-score-badge" id="health-badge">
+                    <div class="health-score-meta">
+                        <span class="health-score-label">HEALTH SCORE</span>
+                        <span class="health-score-status" id="health-status">Estável</span>
+                    </div>
+                    <div class="health-score-value" id="health-score">92%</div>
+                </div>
+            </header>
+
+            <div class="component-tabs">
+                <button class="tab-btn active-tab" onclick="mudarComponente('cpu')" id="btn-tab-cpu">
+                    <i class="bi bi-cpu"></i> Processador (CPU)
+                </button>
+                <button class="tab-btn" onclick="mudarComponente('ram')" id="btn-tab-ram">
+                    <i class="bi bi-memory"></i> Memória RAM
+                </button>
+                <button class="tab-btn" onclick="mudarComponente('disco')" id="btn-tab-disco">
+                    <i class="bi bi-hdd-rack"></i> Armazenamento (Disco)
+                </button>
+            </div>
+
+            <section class="kpi-grid-componente" aria-label="Indicadores-chave preditivos">
+                <div class="kpi-retangulo-comp" id="kpi-card-1">
+                    <div class="kpi-conteudo">
+                        <span class="kpi-rotulo">
+                            <span class="kpi-dot" id="kpi-dot-1"></span>Uso Atual
+                        </span>
+                        <h3 class="kpi-valor" id="kpi-val-1">90.8%</h3>
+                        <span class="kpi-referencia" id="kpi-ref-1">Limite crítico: 80.0%</span>
+                    </div>
+                    <i class="bi bi-speedometer2 kpi-icone" id="kpi-icon-1"></i>
+                </div>
+
+                <div class="kpi-retangulo-comp" id="kpi-card-2">
+                    <div class="kpi-conteudo">
+                        <span class="kpi-rotulo">
+                            <span class="kpi-dot" id="kpi-dot-2"></span>Taxa de Crescimento
+                        </span>
+                        <div class="kpi-valor-linha">
+                            <h3 class="kpi-valor" id="kpi-val-2">+2.4% /h</h3>
+                            <span class="kpi-delta-badge kpi-delta-piora" id="kpi-delta-2">▲ Subiu vs. +1.8% /h</span>
+                        </div>
+                        <span class="kpi-referencia" id="kpi-ref-2">Anterior: +1.8% /h (+0.6 p.p./h)</span>
+                    </div>
+                    <i class="bi bi-graph-up-arrow kpi-icone" id="kpi-icon-2"></i>
+                </div>
+
+                <div class="kpi-retangulo-comp" id="kpi-card-3">
+                    <div class="kpi-conteudo">
+                        <span class="kpi-rotulo">
+                            <span class="kpi-dot" id="kpi-dot-3"></span>Ruptura Estimada
+                        </span>
+                        <h3 class="kpi-valor" id="kpi-val-3">8 Dias</h3>
+                        <span class="kpi-referencia" id="kpi-ref-3">Tempo até saturação crítica</span>
+                    </div>
+                    <i class="bi bi-exclamation-triangle kpi-icone" id="kpi-icon-3"></i>
+                </div>
+            </section>
+
+            <div class="dashboard-grid-aws">
+
+                <div class="pilha-graficos">
+                    <div class="card-grafico-box">
+                        <div class="grafico-card-header">
+                            <div class="grafico-titulo-grupo">
+                                <h2 class="grafico-titulo">
+                                    <i class="bi bi-calculator icone-azul"></i> 1. Regressão Linear & Projeção
+                                </h2>
+                                <span class="grafico-contexto" id="contexto-regressao-txt">Histórico (T-14 a Atual) vs. Projeção • Linha tracejada vermelha = Limite de referência</span>
+                            </div>
+                            <span class="equacao-reta-badge" id="equacao-reta-txt">y = 2.4x + 43.6</span>
+                        </div>
+                        <div class="chart-container-local">
+                            <canvas id="graficoRegressao"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card-grafico-box">
+                        <div class="grafico-card-header">
+                            <div class="grafico-titulo-grupo">
+                                <h2 class="grafico-titulo">
+                                    <i class="bi bi-shield-shaded icone-vermelho"></i> 2. Probabilidade de Falha Acumulada (%)
+                                </h2>
+                                <span class="grafico-contexto" id="contexto-risco-txt">Risco operacional acumulado (0–100%) • Alerta crítico a partir de 75%</span>
+                            </div>
+                            <span class="grafico-meta-tag" id="meta-risco-txt">Limiar crítico: 75%</span>
+                        </div>
+                        <div class="chart-container-local">
+                            <canvas id="graficoDegradacaoRisco"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-direto-acao" id="card-direto-container">
+                    <div class="card-direto-header">
+                        <h3 class="card-direto-titulo">
+                            <i class="bi bi-cpu-fill icone-azul"></i> Diagnóstico & Ação Preventiva
+                        </h3>
+                        <span class="badge-risco-direto" id="direto-badge">
+                            CRÍTICO
+                        </span>
+                    </div>
+
+                    <div class="blocos-diagnostico-wrapper">
+    <div class="bloco-info-direta">
+        <span class="titulo-bloco"><i class="bi bi-search icone-azul"></i> Diagnóstico da Tendência</span>
+        <p id="direto-diagnostico">
+            <span class="texto-destaque-bloco">Alta de +2.4%/h ultrapassou o limite crítico de 80% no histórico recente.</span>
+            <span class="texto-detalhe-bloco">A projeção linear aponta continuidade da elevação nos próximos marcos (+1h e +2h), puxada pelo processo <strong>svchost.exe (45.5%)</strong>.</span>
+            <span class="evidencia-tag evidencia-tag-alerta">Risco acumulado: 92% no marco Atual</span>
+        </p>
+    </div>
+
+    <div class="bloco-info-direta">
+        <span class="titulo-bloco"><i class="bi bi-exclamation-diamond icone-amarelo"></i> Impacto na Operação</span>
+        <p id="direto-impacto">
+            <span class="texto-destaque-bloco">Gargalo iminente em requisições SCADA e elevação de latência.</span>
+            <span class="texto-detalhe-bloco">Se o ritmo atual se mantiver, pode haver lentidão ou travamentos na linha de produção ainda antes do encerramento do turno.</span>
+            <span class="evidencia-tag evidencia-tag-alerta">Urgência: Curto prazo (turno atual)</span>
+        </p>
+    </div>
+
+    <div class="bloco-info-direta bloco-recomendacao-destaque">
+        <span class="titulo-bloco"><i class="bi bi-calendar-check icone-verde"></i> Janela Recomendada</span>
+        <p id="direto-recomendacao">Reiniciar serviço de aplicação ou realocar carga na janela de baixa operação: <strong>Amanhã, das 02:00 às 03:30</strong>.</p>
+    </div>
+</div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>
+
+<script src="../js/sessao.js"></script>
+<script src="../js/global-functions.js"></script>
+<script>
+    escrevernavbar(sessionStorage.CARGO)
+
+    document.getElementById("nome_usuario").innerText = sessionStorage.NOME_USUARIO || "Usuário";
+    document.getElementById("cargo_usuario").innerText = sessionStorage.CARGO == "gestor" ? "Gestor" : "Analista";
+    document.getElementById("date_now").innerHTML = diaAtual()
+
+    function move_aside() {
+        let move = document.getElementById("btn_move_aside");
+        let data = move.dataset.hidden;
+        let class_side_bar = document.querySelector(".sidebar");
+        let i_move_side = document.getElementById("move_aside");
+        let mainEl = document.querySelector("main");
+
+        if (data == 0) {
+            class_side_bar.classList.add("closed");
+            move.dataset.hidden = 1;
+            i_move_side.classList.replace("bi-chevron-left", "bi-chevron-right");
+            document.getElementById("sidebar_account_wrapper").style.display = "none";
+            mainEl.style.marginLeft = "7rem";
+            mainEl.style.width = "calc(100% - 7rem)";
+        } else {
+            class_side_bar.classList.remove("closed");
+            move.dataset.hidden = 0;
+            i_move_side.classList.replace("bi-chevron-right", "bi-chevron-left");
+            document.getElementById("sidebar_account_wrapper").style.display = "flex";
+            mainEl.style.marginLeft = "17.5rem";
+            mainEl.style.width = "calc(100% - 17.5rem)";
+        }
+    }
+
+    let chartRegressaoInstance = null;
+    let chartDegradacaoInstance = null;
+
+    // Plugin de âncora horizontal (ex.: limite crítico / meta / limiar de risco)
+    const ancoraLinhaPlugin = {
+        id: "ancoraLinhaPlugin",
+        afterDatasetsDraw(chart, _args, pluginOpts) {
+            if (!pluginOpts || pluginOpts.valor === undefined || pluginOpts.valor === null) return;
+            const { ctx, chartArea, scales } = chart;
+            if (!chartArea || !scales?.y) return;
+
+            const yPos = scales.y.getPixelForValue(pluginOpts.valor);
+            if (yPos < chartArea.top || yPos > chartArea.bottom) return;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash(pluginOpts.dash || [6, 5]);
+            ctx.lineWidth = pluginOpts.espessura || 1.5;
+            ctx.strokeStyle = pluginOpts.cor || "#ef4444";
+            ctx.moveTo(chartArea.left, yPos);
+            ctx.lineTo(chartArea.right, yPos);
+            ctx.stroke();
+
+            if (pluginOpts.rotulo) {
+                ctx.font = "600 9px 'Geist Mono', monospace";
+                ctx.fillStyle = pluginOpts.cor || "#ef4444";
+                ctx.textAlign = "right";
+                ctx.textBaseline = "bottom";
+                ctx.fillText(pluginOpts.rotulo, chartArea.right - 4, yPos - 3);
+            }
+            ctx.restore();
+        }
+    };
+
+    const dadosAvancados = {
+        cpu: {
+            unidadeEixoY: "% (CPU)",
+            limiteAncora: 80,
+            rotuloAncora: "Limite Crítico (80%)",
+            limiarRisco: 75,
+            rotuloRisco: "Alerta Crítico (75%)",
+            contextoRegressao: "10 medições • Hora da medição no X × Valor atual no Y",
+            contextoRisco: "Probabilidade acumulada em 10 medições • Âncora em 75% indica risco elevado",
+            labels: ["15:40", "15:41", "15:42", "15:43", "15:44", "15:45", "15:46", "15:47", "15:48", "15:49"],
+            real: [60, 66, 70, 72, 78, 85, 88, 89.2, 90.0, 90.8],
+            tendencia: [63.5, 66.8, 70.1, 73.4, 76.7, 80.0, 83.3, 86.6, 89.9, 93.2],
+            risco: [24, 30, 40, 45, 60, 75, 85, 88, 90, 92],
+            equacao: "y = 3.30x + 63.5",
+            kpi1: "90.8%", ref1: "Acima do limite crítico (80%)", cor1: "#ef4444",
+            kpi2: "+0.8% /h", taxaAtualNum: 0.8, taxaAnteriorNum: 1.2, unidadeTaxa: "% /h",
+            ref2: "Anterior: +1.2% /h", cor2: "#facc15",
+            kpi3: "8 Dias", ref3: "Janela até saturação crítica", cor3: "#ef4444",
+            badgeTexto: "CRÍTICO", badgeCor: "#ef4444",
+            diagnostico: `
+                <span class="texto-destaque-bloco">Uso atual de 90.8% ultrapassou o limite crítico de 80% nas medições recentes.</span>
+                <span class="texto-detalhe-bloco">A evolução ao longo das 10 medições mantém patamar elevado, com destaque para <strong>svchost.exe (45.5%)</strong>.</span>
+                <span class="evidencia-tag evidencia-tag-alerta">Risco acumulado: 92% na última medição</span>
+            `,
+            impacto: `
+                <span class="texto-destaque-bloco">Gargalo iminente em requisições SCADA e elevação de latência.</span>
+                <span class="texto-detalhe-bloco">Com CPU acima do limite crítico, há risco de lentidão ou travamentos na linha de produção antes do fim do turno.</span>
+                <span class="evidencia-tag evidencia-tag-alerta">Urgência: Curto prazo (turno atual)</span>
+            `,
+            recomendacao: "Reiniciar serviço de aplicação ou realocar carga na janela de baixa operação: <strong>Amanhã, das 02:00 às 03:30</strong>."
+        },
+        ram: {
+            unidadeEixoY: "% (RAM)",
+            limiteAncora: 80,
+            rotuloAncora: "Limite Crítico (80%)",
+            limiarRisco: 75,
+            rotuloRisco: "Alerta Crítico (75%)",
+            contextoRegressao: "10 medições • Hora da medição no X × Valor atual no Y",
+            contextoRisco: "Probabilidade acumulada em 10 medições • Baixo risco no horizonte",
+            labels: ["15:40", "15:41", "15:42", "15:43", "15:44", "15:45", "15:46", "15:47", "15:48", "15:49"],
+            real: [41, 41.5, 42, 42, 42.2, 42.4, 42.5, 42.6, 42.7, 42.7],
+            tendencia: [41.3, 41.5, 41.7, 41.9, 42.1, 42.3, 42.5, 42.6, 42.8, 42.9],
+            risco: [9, 10, 10, 11, 11, 11, 12, 12, 12, 12],
+            equacao: "y = 0.18x + 41.3",
+            kpi1: "42.7%", ref1: "Folga de 37.3 p.p. até limite (80%)", cor1: "#22c55e",
+            kpi2: "+0.0% /h", taxaAtualNum: 0.0, taxaAnteriorNum: 0.1, unidadeTaxa: "% /h",
+            ref2: "Anterior: +0.1% /h", cor2: "#22c55e",
+            kpi3: "Estável (>30d)", ref3: "Sem ruptura prevista no ciclo", cor3: "#22c55e",
+            badgeTexto: "ESTÁVEL", badgeCor: "#22c55e",
+            diagnostico: `
+                <span class="texto-destaque-bloco">Curva estável em 42.7% nas 10 medições registradas.</span>
+                <span class="texto-detalhe-bloco">O consumo permanece bem abaixo do limite de 80%, sem indícios de vazamento de memória (<em>memory leak</em>).</span>
+                <span class="evidencia-tag evidencia-tag-ok">Risco acumulado: 12% (Faixa segura)</span>
+            `,
+            impacto: `
+                <span class="texto-destaque-bloco">Sem degradação operacional prevista para o turno ou banco.</span>
+                <span class="texto-detalhe-bloco">A margem de folga atual absorve picos normais de processamento sem comprometer serviços críticos.</span>
+                <span class="evidencia-tag evidencia-tag-ok">Urgência: Baixa (Monitoramento normal)</span>
+            `,
+            recomendacao: "Nenhuma intervenção imediata necessária. Manter monitoramento padrão de rotina."
+        },
+        disco: {
+            unidadeEixoY: "% (Disco)",
+            limiteAncora: 80,
+            rotuloAncora: "Limite Crítico (80%)",
+            limiarRisco: 75,
+            rotuloRisco: "Alerta Crítico (75%)",
+            contextoRegressao: "10 medições • Hora da medição no X × Valor atual no Y",
+            contextoRisco: "Risco de saturação em 10 medições • Âncora em 75% indica alerta",
+            labels: ["15:40", "15:41", "15:42", "15:43", "15:44", "15:45", "15:46", "15:47", "15:48", "15:49"],
+            real: [55.0, 55.4, 55.8, 56.1, 56.4, 56.8, 57.1, 57.4, 57.6, 57.7],
+            tendencia: [55.1, 55.4, 55.7, 56.0, 56.3, 56.6, 56.9, 57.2, 57.5, 57.8],
+            risco: [35, 38, 42, 45, 48, 52, 55, 58, 60, 62],
+            equacao: "y = 0.30x + 55.1",
+            kpi1: "57.7%", ref1: "22.3 p.p. abaixo do limite crítico (80%)", cor1: "#facc15",
+            kpi2: "+0.1% /h", taxaAtualNum: 0.1, taxaAnteriorNum: 0.2, unidadeTaxa: "% /h",
+            ref2: "Anterior: +0.2% /h", cor2: "#facc15",
+            kpi3: "31 Dias", ref3: "Estimativa até saturação da partição", cor3: "#facc15",
+            badgeTexto: "ATENÇÃO", badgeCor: "#facc15",
+            diagnostico: `
+                <span class="texto-destaque-bloco">Ocupação em 57.7% com avanço gradual nas 10 medições.</span>
+                <span class="texto-detalhe-bloco">O crescimento acompanha o acúmulo de logs e arquivos operacionais; vale monitorar a política de retenção.</span>
+                <span class="evidencia-tag">Risco acumulado: 62% (Moderado / Atenção)</span>
+            `,
+            impacto: `
+                <span class="texto-destaque-bloco">Sem bloqueio imediato, mas exige planejamento de espaço.</span>
+                <span class="texto-detalhe-bloco">A saturação completa do volume afetaria gravações de logs e telemetria caso o ritmo suba.</span>
+                <span class="evidencia-tag">Urgência: Médio prazo (Planejamento preventivo)</span>
+            `,
+            recomendacao: "Ativar compressão ou rotação de logs antigos e acompanhar a ocupação nas próximas coletas."
+        }
+    };
+
+    function corPorStatus(statusOuRisco) {
+        const val = String(statusOuRisco || "").toUpperCase();
+        if (val.includes("CRIT") || val.includes("CRÍT")) return "#ef4444";
+        if (val.includes("ATEN") || val.includes("MOD")) return "#facc15";
+        if (val.includes("EST") || val.includes("OK") || val.includes("NORM")) return "#22c55e";
+        return null;
+    }
+
+    function extrairHoraCurta(ts, idx) {
+        if (!ts) return `M${idx + 1}`;
+        const match = String(ts).match(/(\d{2}:\d{2})/);
+        if (match) return match[1];
+        const dt = new Date(ts);
+        return Number.isNaN(dt.getTime())
+            ? String(ts)
+            : dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function calcularRegressaoLinear(valores) {
+        const n = valores.length;
+        if (n < 2) {
+            return {
+                linhaTendencia: valores.slice(),
+                inclinacao: 0,
+                intercepto: valores[0] ?? 0
+            };
+        }
+
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+        for (let i = 0; i < n; i++) {
+            const x = i;
+            const y = Number(valores[i]);
+            sumX += x;
+            sumY += y;
+            sumXY += x * y;
+            sumXX += x * x;
+        }
+
+        const denom = (n * sumXX) - (sumX * sumX);
+        const inclinacao = denom === 0 ? 0 : ((n * sumXY) - (sumX * sumY)) / denom;
+        const intercepto = (sumY - inclinacao * sumX) / n;
+
+        const linhaTendencia = [];
+        for (let i = 0; i < n; i++) {
+            linhaTendencia.push(Number((intercepto + inclinacao * i).toFixed(2)));
+        }
+
+        return {
+            linhaTendencia,
+            inclinacao: Number(inclinacao.toFixed(2)),
+            intercepto: Number(intercepto.toFixed(2))
+        };
+    }
+
+    function formatarComparativoTaxa(comp) {
+        const atual = Number(comp.taxaAtualNum);
+        const anterior = Number(comp.taxaAnteriorNum);
+        const unidade = comp.unidadeTaxa || (comp.unidadeEixoY?.includes("GB") ? " GB/d" : "% /h");
+
+        if (Number.isNaN(atual) || Number.isNaN(anterior)) {
+            return {
+                badgeTexto: comp.deltaTexto || "vs. anterior",
+                badgeClasse: "kpi-delta-atencao",
+                refTexto: comp.ref2
+            };
+        }
+
+        const diff = atual - anterior;
+        const sinalAtual = atual >= 0 ? "+" : "";
+        const sinalAnt = anterior >= 0 ? "+" : "";
+        const sinalDiff = diff >= 0 ? "+" : "";
+        const antFmt = `${sinalAnt}${anterior.toFixed(1)}${unidade}`;
+        const diffFmt = `${sinalDiff}${diff.toFixed(1)}${unidade}`;
+
+        if (Math.abs(diff) < 0.05) {
+            return {
+                badgeTexto: `• Manteve (${antFmt})`,
+                badgeClasse: "kpi-delta-melhora",
+                refTexto: `Anterior: ${antFmt} (sem variação vs. medida anterior)`
+            };
+        }
+
+        if (diff > 0) {
+            const severidade = comp.cor2 === "#ef4444" || atual >= 1.5 || (unidade.includes("GB") && diff >= 1.0)
+                ? "kpi-delta-piora"
+                : "kpi-delta-atencao";
+            return {
+                badgeTexto: `▲ Aumentou (${diffFmt})`,
+                badgeClasse: severidade,
+                refTexto: `Anterior: ${antFmt} (${sinalAnt}${anterior.toFixed(1)} → ${sinalAtual}${atual.toFixed(1)}${unidade})`
+            };
+        }
+
+        return {
+            badgeTexto: `▼ Caiu (${diffFmt})`,
+            badgeClasse: "kpi-delta-melhora",
+            refTexto: `Anterior: ${antFmt} (redução de ${Math.abs(diff).toFixed(1)}${unidade})`
+        };
+    }
+
+    function normalizarComponente(base, apiComp, tipo) {
+        if (!apiComp || typeof apiComp !== "object") return base;
+
+        const sufixoUnidade = tipo === "disco" && String(base.unidadeEixoY || "").includes("GB") ? " GB" : "%";
+        const unidadeTaxa = tipo === "disco" && String(base.unidadeEixoY || "").includes("GB") ? " GB/d" : "% /h";
+        const kpisObj = apiComp.kpis || {};
+
+        const rawKpi1 = apiComp.kpi1 ?? kpisObj.uso_atual ?? kpisObj.atual ?? apiComp.uso_atual ?? apiComp.valor_atual;
+        const rawKpi2 = apiComp.kpi2 ?? kpisObj.taxa_crescimento ?? kpisObj.crescimento ?? apiComp.taxa_crescimento ?? apiComp.crescimento;
+        const rawKpi3 = apiComp.kpi3 ?? kpisObj.ruptura_estimada ?? kpisObj.ruptura ?? apiComp.ruptura_estimada ?? apiComp.ruptura;
+
+        const kpi1Formatado = rawKpi1 !== undefined && rawKpi1 !== null
+            ? (typeof rawKpi1 === "number" ? `${rawKpi1.toFixed(1)}${sufixoUnidade}` : String(rawKpi1))
+            : base.kpi1;
+
+        const kpi2Formatado = rawKpi2 !== undefined && rawKpi2 !== null
+            ? (typeof rawKpi2 === "number"
+                ? `${rawKpi2 >= 0 ? "+" : ""}${rawKpi2.toFixed(1)}${unidadeTaxa}`
+                : String(rawKpi2))
+            : base.kpi2;
+
+        const kpi3Formatado = rawKpi3 !== undefined && rawKpi3 !== null
+            ? (typeof rawKpi3 === "number" ? `${rawKpi3} Dias` : String(rawKpi3))
+            : base.kpi3;
+
+        const badgeTexto = apiComp.badgeTexto ?? apiComp.status ?? apiComp.nivel_risco ?? base.badgeTexto;
+        const badgeCor = apiComp.badgeCor ?? corPorStatus(badgeTexto) ?? base.badgeCor;
+
+        const cor1 = apiComp.cor1 ?? kpisObj.cor1 ?? badgeCor ?? base.cor1;
+        const cor2 = apiComp.cor2 ?? kpisObj.cor2 ?? base.cor2;
+        const cor3 = apiComp.cor3 ?? kpisObj.cor3 ?? badgeCor ?? base.cor3;
+
+        const taxaAtualNum = typeof rawKpi2 === "number"
+            ? rawKpi2
+            : (apiComp.taxaAtualNum ?? base.taxaAtualNum);
+        const taxaAnteriorNum = apiComp.taxaAnteriorNum ?? apiComp.taxa_anterior ?? kpisObj.taxa_anterior ?? base.taxaAnteriorNum;
+
+        const labelsRecebidos = Array.isArray(apiComp.labels) ? apiComp.labels.slice(-10) : base.labels;
+        const realRecebido = Array.isArray(apiComp.real ?? apiComp.historico)
+            ? (apiComp.real ?? apiComp.historico).slice(-10)
+            : base.real;
+
+        const valoresNumericos = realRecebido
+            .map((v) => Number(v))
+            .filter((v) => !Number.isNaN(v));
+
+        const regressaoCalculada = valoresNumericos.length >= 2
+            ? calcularRegressaoLinear(valoresNumericos)
+            : null;
+
+        const tendenciaRecebida = Array.isArray(apiComp.tendencia ?? apiComp.projecao)
+            ? (apiComp.tendencia ?? apiComp.projecao).slice(0, labelsRecebidos.length)
+            : (regressaoCalculada ? regressaoCalculada.linhaTendencia : base.tendencia);
+
+        const riscoRecebido = Array.isArray(apiComp.risco ?? apiComp.probabilidade_falha)
+            ? (apiComp.risco ?? apiComp.probabilidade_falha).slice(0, labelsRecebidos.length)
+            : base.risco;
+
+        const equacaoFinal = apiComp.equacao ?? apiComp.equacao_reta ?? (
+            regressaoCalculada
+                ? `y = ${regressaoCalculada.inclinacao >= 0 ? "+" : ""}${regressaoCalculada.inclinacao.toFixed(2)}x + ${regressaoCalculada.intercepto.toFixed(2)}`
+                : base.equacao
+        );
+
+        return {
+            ...base,
+            ...apiComp,
+            kpi1: kpi1Formatado,
+            kpi2: kpi2Formatado,
+            kpi3: kpi3Formatado,
+            ref1: apiComp.ref1 ?? kpisObj.ref1 ?? base.ref1,
+            ref2: apiComp.ref2 ?? kpisObj.ref2 ?? base.ref2,
+            ref3: apiComp.ref3 ?? kpisObj.ref3 ?? base.ref3,
+            taxaAtualNum,
+            taxaAnteriorNum,
+            unidadeTaxa,
+            cor1,
+            cor2,
+            cor3,
+            badgeTexto,
+            badgeCor,
+            diagnostico: apiComp.diagnostico ?? base.diagnostico,
+            impacto: apiComp.impacto ?? base.impacto,
+            recomendacao: apiComp.recomendacao ?? base.recomendacao,
+            equacao: equacaoFinal,
+            labels: labelsRecebidos,
+            real: realRecebido,
+            tendencia: tendenciaRecebida,
+            risco: riscoRecebido
+        };
+    }
+
+    function aplicarRegistrosOuro(registros, fontePredicao) {
+        if (!Array.isArray(registros) || registros.length === 0) return;
+
+        const ultimos10 = registros.slice(-10);
+        const horas = ultimos10.map((r, i) => extrairHoraCurta(r.timestamp, i));
+
+        const mapaCampos = {
+            cpu: "cpu_percent",
+            ram: "memory_percent",
+            disco: "disk_usage"
+        };
+
+        Object.entries(mapaCampos).forEach(([tipo, campo]) => {
+            const valores = ultimos10.map((r) => Number(r[campo]));
+            if (valores.some((v) => Number.isNaN(v))) return;
+
+            const compApi = fontePredicao?.[tipo] || {};
+            const labelsJaSaoHoras = Array.isArray(compApi.labels) &&
+                compApi.labels.length === ultimos10.length &&
+                compApi.labels.some((l) => /\d{2}:\d{2}/.test(String(l)));
+
+            const labelsFinais = labelsJaSaoHoras ? compApi.labels.slice(-10) : horas;
+            const realFinais = (labelsJaSaoHoras && Array.isArray(compApi.real))
+                ? compApi.real.slice(-10)
+                : valores;
+
+            const sufixo = tipo === "disco" && String(dadosAvancados[tipo].unidadeEixoY || "").includes("GB") ? " GB" : "%";
+            const unidadeTaxa = tipo === "disco" && String(dadosAvancados[tipo].unidadeEixoY || "").includes("GB") ? " GB/d" : "% /h";
+
+            const ultimo = Number(realFinais[realFinais.length - 1]);
+            const penultimo = realFinais.length >= 2 ? Number(realFinais[realFinais.length - 2]) : ultimo;
+            const antepenultimo = realFinais.length >= 3 ? Number(realFinais[realFinais.length - 3]) : penultimo;
+
+            const taxaAtual = compApi.taxaAtualNum ?? Number((ultimo - penultimo).toFixed(2));
+            const taxaAnterior = compApi.taxaAnteriorNum ?? Number((penultimo - antepenultimo).toFixed(2));
+
+            dadosAvancados[tipo] = normalizarComponente(dadosAvancados[tipo], {
+                ...compApi,
+                labels: labelsFinais,
+                real: realFinais,
+                kpi1: `${ultimo.toFixed(1)}${sufixo}`,
+                kpi2: `${taxaAtual >= 0 ? "+" : ""}${taxaAtual.toFixed(1)}${unidadeTaxa}`,
+                taxaAtualNum: taxaAtual,
+                taxaAnteriorNum: taxaAnterior,
+                unidadeTaxa,
+                contextoRegressao: `10 medições (${labelsFinais[0]} às ${labelsFinais[labelsFinais.length - 1]}) • Hora no X × Valor atual no Y`
+            }, tipo);
+        });
+    }
+
+    let componenteAtual = 'cpu';
+
+    function mudarComponente(tipo) {
+        componenteAtual = tipo;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active-tab'));
+        const abaAtiva = document.getElementById(`btn-tab-${tipo}`);
+        if (abaAtiva) abaAtiva.classList.add('active-tab');
+
+        const comp = dadosAvancados[tipo];
+        if (!comp) return;
+
+        document.getElementById("equacao-reta-txt").innerText = comp.equacao;
+        document.getElementById("contexto-regressao-txt").innerText = comp.contextoRegressao;
+        document.getElementById("contexto-risco-txt").innerText = comp.contextoRisco;
+        document.getElementById("meta-risco-txt").innerText = `Limiar crítico: ${comp.limiarRisco}%`;
+
+        document.getElementById("kpi-val-1").innerText = comp.kpi1;
+        document.getElementById("kpi-ref-1").innerText = comp.ref1;
+        document.getElementById("kpi-card-1").style.borderLeftColor = comp.cor1;
+        document.getElementById("kpi-dot-1").style.backgroundColor = comp.cor1;
+        document.getElementById("kpi-icon-1").style.color = comp.cor1;
+
+        document.getElementById("kpi-val-2").innerText = comp.kpi2;
+        const compTaxa = formatarComparativoTaxa(comp);
+        const deltaEl = document.getElementById("kpi-delta-2");
+        if (deltaEl) {
+            deltaEl.innerText = compTaxa.badgeTexto;
+            deltaEl.className = `kpi-delta-badge ${compTaxa.badgeClasse}`;
+        }
+        document.getElementById("kpi-ref-2").innerText = compTaxa.refTexto;
+        document.getElementById("kpi-card-2").style.borderLeftColor = comp.cor2;
+        document.getElementById("kpi-dot-2").style.backgroundColor = comp.cor2;
+        document.getElementById("kpi-icon-2").style.color = comp.cor2;
+
+        document.getElementById("kpi-val-3").innerText = comp.kpi3;
+        document.getElementById("kpi-ref-3").innerText = comp.ref3;
+        document.getElementById("kpi-card-3").style.borderLeftColor = comp.cor3;
+        document.getElementById("kpi-dot-3").style.backgroundColor = comp.cor3;
+        document.getElementById("kpi-icon-3").style.color = comp.cor3;
+
+        const badge = document.getElementById("direto-badge");
+        badge.innerText = comp.badgeTexto;
+        badge.style.color = comp.badgeCor;
+        badge.style.borderColor = comp.badgeCor;
+        badge.style.backgroundColor = `${comp.badgeCor}22`;
+
+        document.getElementById("direto-diagnostico").innerHTML = comp.diagnostico;
+        document.getElementById("direto-impacto").innerHTML = comp.impacto;
+        document.getElementById("direto-recomendacao").innerHTML = comp.recomendacao;
+
+        renderizarGraficos(comp);
+    }
+
+    function renderizarGraficos(comp) {
+        const labels10 = (comp.labels || []).slice(-10);
+        const real10 = (comp.real || []).slice(-10);
+        const tendencia10 = (comp.tendencia || []).slice(-10);
+        const risco10 = (comp.risco || []).slice(-10);
+
+        const ultimoIdx = labels10.length - 1;
+        const raiosReal = labels10.map((_, idx) => (idx === ultimoIdx ? 4.5 : 2.5));
+
+        const ctxReg = document.getElementById('graficoRegressao').getContext('2d');
+        if (chartRegressaoInstance) chartRegressaoInstance.destroy();
+
+        chartRegressaoInstance = new Chart(ctxReg, {
+            type: 'line',
+            data: {
+                labels: labels10,
+                datasets: [
+                    {
+                        label: 'Valor Atual (Medição)',
+                        data: real10,
+                        borderColor: '#2f81f7',
+                        backgroundColor: '#2f81f7',
+                        borderWidth: 2,
+                        tension: 0.2,
+                        pointRadius: raiosReal,
+                        pointHoverRadius: 5
+                    },
+                    {
+                        label: 'Tendência Linear',
+                        data: tendencia10,
+                        borderColor: '#facc15',
+                        borderWidth: 2,
+                        borderDash: [4, 4],
+                        tension: 0,
+                        pointRadius: 0
+                    }
+                ]
+            },
+            plugins: [ancoraLinhaPlugin],
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                plugins: {
+                    legend: { labels: { color: '#fff', font: { size: 9 } } },
+                    ancoraLinhaPlugin: {
+                        valor: comp.limiteAncora,
+                        rotulo: comp.rotuloAncora,
+                        cor: "#ef4444",
+                        dash: [5, 4],
+                        espessura: 1.5
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title(items) {
+                                return items.length ? `Hora da medição: ${items[0].label}` : "";
+                            },
+                            label(context) {
+                                const val = context.parsed.y;
+                                if (val === null || val === undefined) return null;
+                                const unidade = String(comp.unidadeEixoY || "").includes("GB") ? " GB" : "%";
+                                return `${context.dataset.label}: ${val}${unidade}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#94a3b8', font: { size: 9 }, maxTicksLimit: 10 },
+                        grid: { color: '#1e293b' },
+                        title: {
+                            display: true,
+                            text: "Hora da Medição (10 leituras)",
+                            color: "#94a3b8",
+                            font: { size: 9 }
+                        }
+                    },
+                    y: {
+                        ticks: { color: '#94a3b8', font: { size: 9 } },
+                        grid: { color: '#1e293b' },
+                        title: {
+                            display: true,
+                            text: comp.unidadeEixoY || "Valor Atual",
+                            color: "#94a3b8",
+                            font: { size: 9 }
+                        }
+                    }
+                }
+            }
+        });
+
+        const ctxDeg = document.getElementById('graficoDegradacaoRisco').getContext('2d');
+        if (chartDegradacaoInstance) chartDegradacaoInstance.destroy();
+
+        chartDegradacaoInstance = new Chart(ctxDeg, {
+            type: 'line',
+            data: {
+                labels: labels10,
+                datasets: [{
+                    label: 'Risco Acumulado (%)',
+                    data: risco10,
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.14)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: raiosReal,
+                    pointHoverRadius: 5
+                }]
+            },
+            plugins: [ancoraLinhaPlugin],
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                plugins: {
+                    legend: { labels: { color: '#fff', font: { size: 9 } } },
+                    ancoraLinhaPlugin: {
+                        valor: comp.limiarRisco,
+                        rotulo: comp.rotuloRisco,
+                        cor: "#facc15",
+                        dash: [5, 4],
+                        espessura: 1.5
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title(items) {
+                                return items.length ? `Hora da medição: ${items[0].label}` : "";
+                            },
+                            label(context) {
+                                const val = context.parsed.y;
+                                if (val === null || val === undefined) return null;
+                                const faixa = val >= 75 ? "Crítico" : val >= 40 ? "Moderado" : "Baixo";
+                                return `${context.dataset.label}: ${val}% (${faixa})`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#94a3b8', font: { size: 9 }, maxTicksLimit: 10 },
+                        grid: { color: '#1e293b' },
+                        title: {
+                            display: true,
+                            text: "Hora da Medição (10 leituras)",
+                            color: "#94a3b8",
+                            font: { size: 9 }
+                        }
+                    },
+                    y: {
+                        min: 0,
+                        max: 100,
+                        ticks: { color: '#94a3b8', font: { size: 9 } },
+                        grid: { color: '#1e293b' },
+                        title: {
+                            display: true,
+                            text: "Probabilidade (%)",
+                            color: "#94a3b8",
+                            font: { size: 9 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    async function carregarDadosController(idEmpresa = "1", idServidor = "1") {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const empresaId = params.get("idEmpresa") || sessionStorage.ID_EMPRESA || idEmpresa;
+            const servidorId = params.get("idServidor") || idServidor;
+
+            const resposta = await fetch(`/servidores/predicao/${encodeURIComponent(empresaId)}/${encodeURIComponent(servidorId)}`);
+
+            if (!resposta.ok) {
+                throw new Error(`HTTP ${resposta.status}`);
+            }
+
+            const dadosApi = await resposta.json();
+            const fonte = dadosApi.dashboard_predicao || dadosApi;
+
+            if (fonte.hostname || fonte.servidor) {
+                const nomeSrv = fonte.hostname || fonte.servidor;
+                document.getElementById("servidor-titulo").innerHTML =
+                    `${nomeSrv} <span class="subtitulo-servidor-preditivo">(Análise Preditiva e Diagnóstico)</span>`;
+            }
+
+            if (fonte.health_score !== undefined || fonte.healthScore !== undefined) {
+                const hs = fonte.health_score ?? fonte.healthScore;
+                document.getElementById("health-score").innerText = typeof hs === "number" ? `${hs}%` : String(hs);
+            }
+
+            if (fonte.health_status || fonte.healthStatus) {
+                document.getElementById("health-status").innerText = fonte.health_status || fonte.healthStatus;
+            }
+
+            if (fonte.cpu) dadosAvancados.cpu = normalizarComponente(dadosAvancados.cpu, fonte.cpu, "cpu");
+            if (fonte.ram) dadosAvancados.ram = normalizarComponente(dadosAvancados.ram, fonte.ram, "ram");
+            if (fonte.disco) dadosAvancados.disco = normalizarComponente(dadosAvancados.disco, fonte.disco, "disco");
+
+            if (Array.isArray(dadosApi.registros)) {
+                aplicarRegistrosOuro(dadosApi.registros, fonte);
+            }
+        } catch (erro) {
+            console.warn("Não foi possível carregar dados do controller, mantendo dados locais:", erro);
+        } finally {
+            mudarComponente(componenteAtual);
+        }
+    }
+
+    window.onload = function () {
+        if (typeof escreverNavbar === "function") {
+            escreverNavbar();
+        }
+        carregarDadosController("1", "1");
+    };
+</script>

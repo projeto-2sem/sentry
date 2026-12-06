@@ -48,6 +48,7 @@
                         <li class="sidebar_items"><i class="bi bi-headset"></i><span class="text-sidebar">Ajuda</span>
                         </li>
                     </a>
+
                 </ul>
             </div>
             <div class="sidebar_bot_wrapper">
@@ -141,8 +142,8 @@
                     </div>
 
                     <div class="div-servidores">
-                        <div>
-                            <span class="span">Servidores</span>
+                        <div class="section-title-header">
+                            <h2 class="section-title">Servidores</h2>
                         </div>
                         <div class="scrollbar">
                             <div class="search-bar">
@@ -595,6 +596,7 @@
 </html>
 
 <script src="../js/sessao.js"></script>
+<script src="../js/global-functions.js"></script>
 <script>
     idServidorAtual = 0;
 
@@ -615,7 +617,6 @@
     let sigla = sessionStorage.NOME_USUARIO ? sessionStorage.NOME_USUARIO.split(" ") : ["G", "S"];
     sigla = sigla[0][0] + (sigla[1] ? sigla[1][0] : "S");
     document.getElementById("siglas_usuario").innerText = sigla || "";
-
     function move_aside() {
         let move = document.getElementById("btn_move_aside");
         let data = move.dataset.hidden;
@@ -1753,7 +1754,7 @@
 
     <div class="div-name">
         <p class="server-name">${server.apelido} (${server.hostname})</p>
-         <button>Previsão</button>
+         <button onclick= telaPredicao(${server.idServidor})>Previsão</button>
     </div>
 
     <div class="server-metrics-container" id="metrics-${server.idServidor}" style="display: none;">
@@ -2070,6 +2071,11 @@
             document.getElementById("siglas_usuario").innerText = sigla || "";
         }
     }
+
+    function telaPredicao(idServidor){
+        window.location.href = `./dashboardRicardo.html?=${idServidor}`
+    }
+
 </script>
 
 </html>
