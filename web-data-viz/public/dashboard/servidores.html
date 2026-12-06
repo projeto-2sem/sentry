@@ -73,7 +73,6 @@
             <header class="server-header">
                 <div class="title-header">
                     <h1>Server</h1>
-                    <time id="date_now">30/09/2026</time>
                 </div>
             </header>
             <section class="server-content">
@@ -221,7 +220,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="gauge-wrapper">
+                                                <div class="gauge-wrapper esconder">
                                                     <span>PACOTES</span>
                                                     <div class="gauge-canvas-container">
                                                         <canvas id="gauge-pacote-3"></canvas>
@@ -276,7 +275,7 @@
                         title="Adicionar Servidor e Escalabilidade">
                         <i class="bi bi-plus-lg"></i>
                     </button> -->
-    </div> -->
+    </div>
 
     <!-- <div class="search-bar">
                     <input id="input_busca" type="text" placeholder="Pesquisar servidor (Hostname, Apelido, Modelo)..."
@@ -539,6 +538,35 @@
             </div>
         </div>
     </div>
+
+    <div id="mobile-navbar">
+        <nav class="mobile-navbar">
+            <ul class="sidebar_list_mobile">
+                <a href="">
+                    <li class="sidebar_items_mobile selected_items"><i class="bi bi-columns-gap"></i></li>
+                </a>
+                <a href="servidores.html">
+                    <li class="sidebar_items_mobile"><i class="bi bi-database"></i></li>
+                </a>
+                <a href="">
+                    <li class="sidebar_items_mobile"><i class="bi bi-exclamation-triangle-fill"></i>
+                    </li>
+                </a>
+                <a href="equipe.html">
+                    <li class="sidebar_items_mobile"><i class="bi bi-people-fill"></i>
+                    </li>
+                </a>
+                <a href="">
+                    <li class="sidebar_items_mobile"><i class="bi bi-headset"></i>
+                    </li>
+                </a>
+                <a href="../index.html">
+                    <li class="sidebar_items_mobile"><i class="bi bi-box-arrow-in-right"></i>
+                    </li>
+                </a>
+            </ul>
+        </nav>
+    </div>
 </body>
 
 </html>
@@ -564,7 +592,6 @@
     let sigla = sessionStorage.NOME_USUARIO ? sessionStorage.NOME_USUARIO.split(" ") : ["G", "S"];
     sigla = sigla[0][0] + (sigla[1] ? sigla[1][0] : "S");
     document.getElementById("siglas_usuario").innerText = sigla || "";
-    document.getElementById("date_now").innerHTML = "30/09/26";
 
     function move_aside() {
         let move = document.getElementById("btn_move_aside");
@@ -944,40 +971,40 @@
             let situacaoClass = (situacao == "critico" ? "atual-critico" : situacao == "atencao" ? "atual-atencao" : "atual-estavel");
 
             div.innerHTML = `
-        <div class="content-metrica ${situacaoClass}" style="height: 100px; padding: 5px;">
+        <div class="content-metrica ${situacaoClass}" style="height: 100px; padding: 15px;">
             <div>
                 <span>Atual</span>
                 <span class="text-kpi">${atual.toFixed(2)}GB</span>
             </div>
             <h2>${atual_percent.toFixed(2)}%</h2>
         </div>
-        <div class="content-metrica" style="height: 100px; padding: 5px;">
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
                 <span>Total</span>
             </div>
             <h2>${memory_total_gb.toFixed(2)}GB</h2>
         </div>
-        <div class="content-metrica" style="height: 100px; padding: 5px;">
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
                 <span>Disponível</span>
                 <span class="text-kpi">${total_percent.toFixed(2)}GB</span>
             </div>
             <h2>${disponivel_percent.toFixed(2)}%</h2>
         </div>
-        <div class="content-metrica" style="height: 100px; padding: 5px;">
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
                 <span>Swap usada</span>
                 <span class="text-kpi">${swap.toFixed(2)}GB</span>
             </div>
             <h2>${swap_percent.toFixed(2)}%</h2>
         </div>
-        <div class="content-metrica" style="height: 100px; padding: 5px;">
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
                 <span>Swap total</span>
             </div>
             <h2>${swap_total.toFixed(2)}GB</h2>
         </div>
-        <div class="content-metrica" style="height: 100px; padding: 5px;">
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
                 <span>Swap disponível</span>
                 <span class="text-kpi">${swap_disponivel.toFixed(2)}GB</span>
@@ -989,7 +1016,7 @@
             let situacaoClass = (situacao == "critico" ? "atual-critico" : situacao == "atencao" ? "atual-atencao" : "atual-estavel");
 
             div.innerHTML = `
-        <div class="content-metrica ${situacaoClass}" style="height: 100px; padding: 5px;">
+        <div class="content-metrica ${situacaoClass}" style="height: 100px; padding: 15px;">
             <div>
                 <span>Espaço utilizado</span>
                 <span class="text-kpi">${atual.toFixed(2)}GB</span>
@@ -997,14 +1024,14 @@
             <h2>${atual_percent.toFixed(2)}%</h2>
         </div>
 
-        <div class="content-metrica" style="height: 100px; padding: 5px;">
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
                 <span>Espaço total</span>
             </div>
             <h2>${disk_total.toFixed(2)}GB</h2>
         </div>
 
-        <div class="content-metrica" style="height: 100px; padding: 5px;">
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
                 <span>Espaço disponível</span>
                 <span class="text-kpi">${disponivel_percent.toFixed(2)}GB</span>
@@ -1012,14 +1039,14 @@
             <h2>${total_percent.toFixed(2)}%</h2>
         </div>
 
-        <div class="content-metrica" style="height: 100px; padding: 5px;">
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
                 <span>Tempo de leitura</span>
             </div>
             <h2>${disk_read_time.toFixed(2)} milissegundos</h2>
         </div>
 
-        <div class="content-metrica" style="height: 100px; padding: 5px;">
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
                 <span>Tempo de escrita</span>
             </div>
@@ -1030,28 +1057,28 @@
             let situacaoClass = (situacao == "critico" ? "atual-critico" : situacao == "atencao" ? "atual-atencao" : "atual-estavel");
 
             div.innerHTML = `
-        <div class="content-metrica ${situacaoClass}" style="height: 150px; padding: 25px;">
+        <div class="content-metrica ${situacaoClass}" style="height: 150px; padding: 40px;">
             <div>
                 <span>Uso da CPU</span>
             </div>
             <h2>${atual_percent.toFixed(2)}%</h2>
         </div>
 
-        <div class="content-metrica" style="height: 150px; padding: 25px;">
+        <div class="content-metrica" style="height: 150px; padding: 40px;">
             <div>
                 <span>Núcleos físicos</span>
             </div>
             <h2>${cpu_cores.toFixed(2)}</h2>
         </div>
 
-        <div class="content-metrica" style="height: 150px; padding: 25px;">
+        <div class="content-metrica" style="height: 150px; padding: 40px;">
             <div>
                 <span>Threads</span>
             </div>
             <h2>${cpu_threads.toFixed(2)}</h2>
         </div>
 
-        <div class="content-metrica" style="height: 150px; padding: 25px;">
+        <div class="content-metrica" style="height: 150px; padding: 40px;">
             <div>
                 <span>Uso da GPU</span>
             </div>
@@ -1103,7 +1130,7 @@
                 labels: horarios,
                 datasets: [
                     {
-                        label: 'Uso da CPU (%)',
+                        label: `Uso ${componente.toUpperCase()} (%)`,
                         data: leituras,
                         borderColor: '#2F81F7',
                         backgroundColor: 'rgba(47, 129, 247, 0.1)',
@@ -1130,10 +1157,34 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 18
+                            }
+                        }
+                    }
+                },
                 scales: {
+                    x: {
+                        ticks: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
                     y: {
                         beginAtZero: true,
-                        max: 100
+                        max: 100,
+                        ticks: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 13
+                            }
+                        }
                     }
                 }
             }
@@ -1222,10 +1273,35 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 18
+                            }
+                        }
+                    }
+                },
                 scales: {
+                    x: {
+                        ticks: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
                     y: {
                         beginAtZero: true,
-                        ...(componente == "ram" ? { max: 100 } : {})
+                        ...(componente == "ram" ? { max: 100 } : {}),
+                        max: 100,
+                        ticks: {
+                            color: '#FFFFFF',
+                            font: {
+                                size: 13
+                            }
+                        }
                     }
                 }
             }
@@ -1465,13 +1541,29 @@
 
             if (criticoA >= 2) a.prioridadeAtuacao = "IMEDIATA";
             else if (criticoA === 1 || atencaoA === 3) a.prioridadeAtuacao = "ALTA";
-            else if (atencaoA > 0) a.prioridadeAtuacao = "ATENÃO";
+            else if (atencaoA > 0) a.prioridadeAtuacao = "ATENÇÃO";
             else a.prioridadeAtuacao = "BAIXA";
 
             if (criticoB >= 2) b.prioridadeAtuacao = "IMEDIATA";
             else if (criticoB === 1 || atencaoB === 3) b.prioridadeAtuacao = "ALTA";
             else if (atencaoB > 0) b.prioridadeAtuacao = "ATENÇÃO";
             else b.prioridadeAtuacao = "BAIXA";
+
+            if (a.status == 0 && b.status != 0) {
+                a.prioridadeAtuacao = "-";
+                return 1;
+            }
+
+            if (b.status == 0 && a.status != 0) {
+                b.prioridadeAtuacao = "-";
+                return -1;
+            }
+
+            if (a.status == 0 && b.status == 0) {
+                a.prioridadeAtuacao = "-";
+                b.prioridadeAtuacao = "-";
+                return 0;
+            }
 
             if (criticoA !== criticoB) return criticoB - criticoA;
             if (atencaoA !== atencaoB) return atencaoB - atencaoA;
@@ -1623,10 +1715,6 @@
                             : 'BAIXA'}
             </div>
 
-            <button class="btn-action" title="Excluir" onclick="abrirCardDelete(${server.idServidor})">
-                <i class="bi bi-trash"></i>
-            </button>
-
             <button class="btn-action" title="Editar" onclick="abrirCardEdit(${server.idServidor}, '${server.hostname}', '${server.modelo}', '${server.apelido}', ${server.status})">
                 <i class="bi bi-pencil-square"></i>
             </button>
@@ -1675,7 +1763,7 @@
                         <div class="gauge-text">${discoAtual}%</div>
                     </div>
                 </div>
-                <div class="gauge-wrapper">
+                <div class="gauge-wrapper esconder">
                     <div class="gauge-titulo">
                         <span>PACOTES</span>
                     </div>

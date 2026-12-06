@@ -306,6 +306,10 @@ main {
   overflow-y: auto;
   border-radius: 20px;
   height: auto;
+
+  p {
+    font-size: 18px;
+  }
 }
 
 .server-list::-webkit-scrollbar {
@@ -2127,6 +2131,7 @@ select {
     gap: 12px;
     min-width: 0;
     align-items: center;
+    justify-content: center;
 }
 
 .processes-panel {
