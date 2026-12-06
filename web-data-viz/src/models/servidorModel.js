@@ -68,17 +68,39 @@ function deletar(idServer) {
         });
 }
 
-function editar(idServer, hostName, modeloId, situacao, apelido) {
+function editar(idServer, hostName, modeloId, situacao, apelido, regiao) {
     var instrucaoSql = `
         UPDATE servidor
-        SET hostname = '${hostName}', modelo = '${modeloId}', apelido = '${apelido}', status = ${situacao}
+        SET hostname = '${hostName}', modelo = '${modeloId}', apelido = '${apelido}', status = ${situacao}, regiao = '${regiao}'
         WHERE idServidor = ${idServer};
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql);
 }
 
-function adicionar(idEmpresa, hostName, modelo, situacao, apelido, so) {
+function adicionar(empresaId,
+        hostName,
+        apelido,
+        modelo,
+        macAddress,
+        so,
+        regiao,
+        cpu,
+        ram,
+        disco,
+        rede,
+        atencaoCpu,
+        atencaoRam,
+        atencaoDisco,
+        atencaoPacote,
+        atencaoAtraso,
+        atencaoLatencia,
+        criticoCpu,
+        criticoRam,
+        criticoDisco,
+        criticoPacote,
+        criticoAtraso,
+        criticoLatencia) {
     var instrucaoSql = `
         INSERT INTO servidor (hostname, mac, empresaId, modelo, sistemaOperacionalId, apelido, status) 
         VALUES ("${hostName}", "A1:B2:C3:D4:E5:F6", ${idEmpresa}, '${modelo}', '${so}', '${apelido}', ${situacao});

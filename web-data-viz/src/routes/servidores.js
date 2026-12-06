@@ -25,7 +25,7 @@ router.post("/editar/:idServer",validarJWT, function (req, res) {
     servidorController.editar(req, res);
 });
 
-router.post("/adicionar/:idEmpresa",auth, function(req, res){
+router.post("/adicionar",validarJWT, function(req, res){
     servidorController.adicionar(req, res);
 });
 

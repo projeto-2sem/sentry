@@ -393,6 +393,10 @@
                     <input id="ipt_modelo">
                 </div>
                 <div class="inputComTxt">
+                    <span class="txtInput">Região do Brasil <span class="txtDestaque">*</span></span>
+                    <input type="text" id="ipt_regiao_create" placeholder="São-Paulo">
+                </div>
+                <div class="inputComTxt">
                     <span class="txtInput">Situação <span class="txtDestaque">*</span></span>
                     <select id="ipt_situacao">
                         <option value="1">Ativo</option>
@@ -441,15 +445,9 @@
                 </div>
 
                 <div class="inputComTxt">
-                    <span class="txtInput">Região <span class="txtDestaque">*</span></span>
-                    <input id="ipt_regiao">
+                    <span class="txtInput">Região do Brasil <span class="txtDestaque">*</span></span>
+                    <input id="ipt_regiao" placeholder="São-Paulo">
                 </div>
-
-                <div class="inputComTxt">
-                    <span class="txtInput">Região <span class="txtDestaque">*</span></span>
-                    <input type="text" id="ipt_regiao_create" placeholder="São-Paulo">
-                </div>
-
 
                 <div class="inputComTxt" style="margin-top: 10px;">
                     <span class="txtInput">Métricas Monitoradas <span class="txtDestaque">*</span></span>
@@ -526,6 +524,31 @@
                             <div class="escalabilidade-inputs">
                                 <input type="number" id="ipt_atencao_pacote" value="2">
                                 <input type="number" id="ipt_critico_pacote" value="5">
+                            </div>
+                        </div>
+
+                        <div class="escalabilidade-item">
+                            <label>Variação de atraso (ms)</label>
+                            <div class="escalabilidade-labels-top">
+                                <span class="lbl-atencao">Atenção</span>
+                                <span class="lbl-critico">Crítico</span>
+                            </div>
+                            <div class="escalabilidade-inputs">
+                                <input type="number" id="ipt_atencao_atraso" value="2">
+                                <input type="number" id="ipt_critico_atraso" value="5">
+                            </div>
+                        </div>
+
+
+                        <div class="escalabilidade-item">
+                            <label>Latência (ms)</label>
+                            <div class="escalabilidade-labels-top">
+                                <span class="lbl-atencao">Atenção</span>
+                                <span class="lbl-critico">Crítico</span>
+                            </div>
+                            <div class="escalabilidade-inputs">
+                                <input type="number" id="ipt_atencao_latencia" value="2">
+                                <input type="number" id="ipt_critico_latencia" value="5">
                             </div>
                         </div>
                     </div>
@@ -1570,6 +1593,7 @@
             return estavelB - estavelA;
         });
 
+        console.log("filtrados: ", filtrados)
         listarServidores(filtrados);
     }
 
@@ -1714,10 +1738,11 @@
                 ${server.prioridadeAtuacao == 'IMEDIATA' ? 'IMEDIATA'
                     : server.prioridadeAtuacao == 'ALTA' ? 'ALTA'
                         : server.prioridadeAtuacao == 'ATENÇÃO' ? 'ATENÇÃO'
-                            : 'BAIXA'}
+                            : server.prioridadeAtuacao == 'BAIXA' ? 'BAIXA'
+                                : '-'}
             </div>
 
-            <button class="btn-action" title="Editar" onclick="abrirCardEdit(${server.idServidor}, '${server.hostname}', '${server.modelo}', '${server.apelido}', ${server.status})">
+            <button class="btn-action" title="Editar" onclick="abrirCardEdit(${server.idServidor}, '${server.hostname}', '${server.modelo}', '${server.apelido}', ${server.status}, '${server.regiao}')">
                 <i class="bi bi-pencil-square"></i>
             </button>
 
@@ -1865,6 +1890,7 @@
         var apelidoVar = document.getElementById("ipt_apelido").value;
         var modeloVar = document.getElementById("ipt_modelo").value;
         var situacaoVar = document.getElementById("ipt_situacao").value;
+        var regiaoVar = document.getElementById("ipt_regiao_create").value;
 
         if (!hostNameVar || !apelidoVar || !modeloVar) {
             alert("Preencha todos os campos obrigatórios!");
@@ -1878,7 +1904,8 @@
                 hostName: hostNameVar,
                 apelido: apelidoVar,
                 modeloId: modeloVar,
-                situacao: situacaoVar
+                situacao: situacaoVar,
+                regiao: regiaoVar
             })
         }).then(function (resposta) {
             if (resposta.ok) {
@@ -1893,13 +1920,14 @@
         });
     }
 
-    function abrirCardEdit(idServer, hostName, modelo, apelido, status) {
+    function abrirCardEdit(idServer, hostName, modelo, apelido, status, regiao) {
         idServidorEditando = idServer;
         document.getElementById("cardEditSection").style.display = "flex";
         document.getElementById("ipt_hostName").value = hostName;
         document.getElementById("ipt_modelo").value = modelo;
         document.getElementById("ipt_apelido").value = apelido;
         document.getElementById("ipt_situacao").value = status;
+        document.getElementById("ipt_regiao_create").value = regiao;
     }
 
     function fecharCard(card) {
@@ -1926,14 +1954,79 @@
         document.getElementById("cardCreateSection").style.display = "flex";
     }
 
-    function adicionarServidor() {
-        const hostname = document.getElementById("ipt_hostName_create").value;
-        const mac = document.getElementById("ipt_mac_create").value;
 
-        if (!hostname || !mac) {
-            alert("Preencha os campos obrigatórios (HostName e MAC Address)!");
+    function adicionarServidor() {
+        var hostNameVar = document.getElementById("ipt_hostName_create").value;
+        var apelidoVar = document.getElementById("ipt_apelido_create").value;
+        var modeloVar = document.getElementById("ipt_modelo_create").value;
+        var macVar = document.getElementById("ipt_mac_create").value;
+        var sistemaOperacionalVar = document.getElementById("ipt_SO_create").value;
+        var regiaoVar = document.getElementById("ipt_regiao").value;
+        var cpuVar = document.getElementById("chk_cpu").checked;
+        var ramVar = document.getElementById("chk_ram").checked;
+        var discoVar = document.getElementById("chk_disco").checked;
+        var redeVar = document.getElementById("chk_rede").checked;
+        var atencaoCpuVar = document.getElementById("ipt_atencao_cpu").value;
+        var atencaoRamVar = document.getElementById("ipt_atencao_ram").value;
+        var atencaoDiscoVar = document.getElementById("ipt_atencao_disco").value;
+        var atencaoPacoteVar = document.getElementById("ipt_atencao_pacote").value;
+        var atencaoAtrasoVar = document.getElementById("ipt_atencao_atraso").value;
+        var atencaoLatenciaVar = document.getElementById("ipt_atencao_latencia").value;
+        var criticoCpuVar = document.getElementById("ipt_critico_cpu").value;
+        var criticoRamVar = document.getElementById("ipt_critico_ram").value;
+        var criticoDiscoVar = document.getElementById("ipt_critico_disco").value;
+        var criticoPacoteVar = document.getElementById("ipt_critico_pacote").value;
+        var criticoAtrasoVar = document.getElementById("ipt_critico_atraso").value;
+        var criticoLatenciaVar = document.getElementById("ipt_critico_latencia").value;
+
+        if (!hostNameVar || !apelidoVar || !modeloVar || !macVar || !sistemaOperacionalVar || !regiaoVar) {
+            alert("Preencha todos os campos obrigatórios!");
             return;
         }
+
+        if (!cpuVar && !ramVar && !discoVar && !redeVar) {
+            alert("Selecione pelo menos uma métrica para monitorar!");
+            return;
+        }
+
+        fetch("/servidores/adicionar", {
+            method: "POST",
+            headers: obterHeadersAuth(),
+            body: JSON.stringify({
+                hostName: hostNameVar,
+                apelido: apelidoVar,
+                modeloId: modeloVar,
+                macAddress: macVar,
+                sistemaOperacional: sistemaOperacionalVar,
+                regiao: regiaoVar,
+                cpu: cpuVar,
+                ram: ramVar,
+                disco: discoVar,
+                rede: redeVar,
+                atencaoCpu: Number(atencaoCpuVar),
+                atencaoRam: Number(atencaoRamVar),
+                atencaoDisco: Number(atencaoDiscoVar),
+                atencaoPacote: Number(atencaoPacoteVar),
+                atencaoAtraso: Number(atencaoAtrasoVar),
+                atencaoLatencia: Number(atencaoLatenciaVar),
+                criticoCpu: Number(criticoCpuVar),
+                criticoRam: Number(criticoRamVar),
+                criticoDisco: Number(criticoDiscoVar),
+                criticoPacote: Number(criticoPacoteVar),
+                criticoAtraso: Number(criticoAtrasoVar),
+                criticoLatencia: Number(criticoLatenciaVar)
+            })
+        }).then(function (resposta) {
+            if (resposta.ok) {
+                alert("Servidor adicionado com sucesso!");
+                fecharCard("cardCreateSection");
+                listar();
+            } else {
+                alert("Houve um erro ao tentar adicionar o servidor (Não autorizado).");
+            }
+        }).catch(function (erro) {
+            console.error(`Erro na requisição de cadastro: ${erro}`);
+        });
 
         alert(`Script gerado com sucesso para ${hostname} (MAC: ${mac})!`);
         fecharCard('cardCreateSection');

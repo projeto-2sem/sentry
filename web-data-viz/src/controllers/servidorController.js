@@ -110,8 +110,9 @@ function editar(req, res) {
     var modeloId = req.body.modeloId;
     var situacao = req.body.situacao;
     var apelido = req.body.apelido;
+    var regiao = req.body.regiao;
 
-    servidorModel.editar(idServer, hostName, modeloId, situacao, apelido)
+    servidorModel.editar(idServer, hostName, modeloId, situacao, apelido, regiao)
         .then(function (resultado) {
             res.json(resultado);
         })
@@ -122,14 +123,55 @@ function editar(req, res) {
 }
 
 function adicionar(req, res) {
-    var idEmpresa = req.params.idEmpresa;
+    var empresaId = req.user.empresaId;
     var hostName = req.body.hostName;
-    var modelo = req.body.modelo;
-    var situacao = req.body.situacao;
     var apelido = req.body.apelido;
-    var so = req.body.so;
+    var modelo = req.body.modeloId;
+    var macAddress = req.body.macAddress;
+    var so = req.body.sistemaOperacional;
+    var regiao = req.body.regiao;
+    var cpu = req.body.cpu;
+    var ram = req.body.ram;
+    var disco = req.body.disco;
+    var rede = req.body.rede;
+    var atencaoCpu = req.body.atencaoCpu;
+    var atencaoRam = req.body.atencaoRam;
+    var atencaoDisco = req.body.atencaoDisco;
+    var atencaoPacote = req.body.atencaoPacote;
+    var atencaoAtraso = req.body.atencaoAtraso;
+    var atencaoLatencia = req.body.atencaoLatencia;
+    var criticoCpu = req.body.criticoCpu;
+    var criticoRam = req.body.criticoRam;
+    var criticoDisco = req.body.criticoDisco;
+    var criticoPacote = req.body.criticoPacote;
+    var criticoAtraso = req.body.criticoAtraso;
+    var criticoLatencia = req.body.criticoLatencia;
 
-    servidorModel.adicionar(idEmpresa, hostName, modelo, situacao, apelido, so)
+    servidorModel.adicionar(
+        empresaId,
+        hostName,
+        apelido,
+        modelo,
+        macAddress,
+        so,
+        regiao,
+        cpu,
+        ram,
+        disco,
+        rede,
+        atencaoCpu,
+        atencaoRam,
+        atencaoDisco,
+        atencaoPacote,
+        atencaoAtraso,
+        atencaoLatencia,
+        criticoCpu,
+        criticoRam,
+        criticoDisco,
+        criticoPacote,
+        criticoAtraso,
+        criticoLatencia
+    )
         .then(function (resultado) {
             res.json(resultado);
         })
@@ -140,7 +182,6 @@ function adicionar(req, res) {
 }
 
 async function buscarS3(req, res) {
-
     const empresaId = req.user.empresaId;
     const vetorId = req.params.vetorId.split(",").map(Number);
 
@@ -169,7 +210,7 @@ async function buscarS3(req, res) {
                 memory_total_gb: leituras.map(l => Number(l.memory_total_gb)),
                 swap_percent: leituras.map(l => Number(l.swap_percent)),
                 swap_total: leituras.map(l => Number(l.swap_total)),
-                perdaPacote: "1.5%",
+                perdaPacote: leituras.map(l => Number(l.network_packet_loss_percentage))
             };
 
         });
