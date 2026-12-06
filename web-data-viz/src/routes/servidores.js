@@ -21,7 +21,7 @@ router.delete("/deletar/:idServer",auth , function (req, res) {
     servidorController.deletar(req, res);
 });
 
-router.put("/editar/:idServer",auth, function (req, res) {
+router.post("/editar/:idServer",validarJWT, function (req, res) {
     servidorController.editar(req, res);
 });
 

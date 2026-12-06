@@ -1611,6 +1611,8 @@
     }
 
     function buscarS3(vetorId) {
+        console.log("tttt" + vetorId)
+
         fetch(`/servidores/bucarS3/${vetorId}`, {
             method: "GET",
             headers: obterHeadersAuth()
@@ -1870,11 +1872,8 @@
         }
 
         fetch(`/servidores/editar/${idServidorEditando}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${sessionStorage.ETOKEN || sessionStorage.TOKEN}`
-            },
+            method: "POST",
+            headers: obterHeadersAuth(),
             body: JSON.stringify({
                 hostName: hostNameVar,
                 apelido: apelidoVar,

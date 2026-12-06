@@ -93,12 +93,10 @@ async function buscarS3(empresaId, vetorId) {
     const bucketName = "amzn-datalake-medalion-sentry";
     let todasLeituras = [];
 
-    for (let i = 0; i < vetorId.length; i++) {        
-        console.log("aqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq" + vetorId[i])
-    }
-
     for (let i = 0; i < vetorId.length; i++) {
+
         const prefixo = `ouro/${empresaId}/${vetorId[i]}/`;
+
         try {
             const listCommand = new ListObjectsV2Command({
                 Bucket: bucketName,
@@ -107,42 +105,36 @@ async function buscarS3(empresaId, vetorId) {
 
             const listResponse = await s3ClientInstance.send(listCommand);
 
-            console.log("Resposta completa do S3:", listResponse);
-            console.log(
-                "Arquivos encontrados:",
-                listResponse.Contents?.map(arquivo => arquivo.Key)
-            );
-
             const arquivosOrdenados = (listResponse.Contents || [])
                 .filter(arquivo => arquivo.Key.endsWith(".json"))
                 .sort((a, b) => b.LastModified - a.LastModified);
 
             const ultimosArquivos = arquivosOrdenados.slice(0, 1);
 
+            // Se não encontrar arquivos, pula para a próxima pasta
             if (ultimosArquivos.length === 0) {
-                throw new Error("Nenhum arquivo JSON encontrado no S3.");
+                console.log(`Nenhum arquivo encontrado na pasta: ${prefixo}`);
+                todasLeituras.push([]);
+                continue;
             }
 
-            //busca o conteúdo de cada arquivo
-            const dados = await Promise.all(
-                ultimosArquivos.map(async (arquivo) => {
-                    const getCommand = new GetObjectCommand({
-                        Bucket: bucketName,
-                        Key: arquivo.Key
-                    });
+            const arquivo = ultimosArquivos[0];
 
-                    const response = await s3ClientInstance.send(getCommand);
-                    const conteudo = await response.Body.transformToString();
+            const getCommand = new GetObjectCommand({
+                Bucket: bucketName,
+                Key: arquivo.Key
+            });
 
-                    return JSON.parse(conteudo);
-                })
-            );
+            const response = await s3ClientInstance.send(getCommand);
+            const conteudo = await response.Body.transformToString();
 
-            todasLeituras.push(...dados);
+            const json = JSON.parse(conteudo);
+
+            todasLeituras.push(json.registros || []);
 
         } catch (error) {
-            console.error("Erro ao buscar dados do S3:", error);
-            throw error;
+            console.error(`Erro ao buscar dados da pasta ${prefixo}:`, error);
+            continue;
         }
     }
 
