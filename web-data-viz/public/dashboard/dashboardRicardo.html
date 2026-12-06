@@ -73,15 +73,8 @@
                     <h1 id="servidor-titulo" class="titulo-servidor-preditivo">
                         SRV-APP-01 <span class="subtitulo-servidor-preditivo">(Análise Preditiva e Diagnóstico)</span>
                     </h1>
-                    <time id="date_now" class="data-header-preditivo">30/09/2026</time>
                 </div>
-                <div class="health-score-badge" id="health-badge">
-                    <div class="health-score-meta">
-                        <span class="health-score-label">HEALTH SCORE</span>
-                        <span class="health-score-status" id="health-status">Estável</span>
-                    </div>
-                    <div class="health-score-value" id="health-score">92%</div>
-                </div>
+                <time id="date_now" class="data-header-preditivo">30/09/2026</time>
             </header>
 
             <div class="component-tabs">
@@ -141,7 +134,7 @@
                         <div class="grafico-card-header">
                             <div class="grafico-titulo-grupo">
                                 <h2 class="grafico-titulo">
-                                    <i class="bi bi-calculator icone-azul"></i> 1. Regressão Linear & Projeção
+                                    <i class="bi bi-calculator icone-azul"></i> Regressão Linear & Projeção
                                 </h2>
                                 <span class="grafico-contexto" id="contexto-regressao-txt">Histórico (T-14 a Atual) vs. Projeção • Linha tracejada vermelha = Limite de referência</span>
                             </div>
@@ -156,7 +149,7 @@
                         <div class="grafico-card-header">
                             <div class="grafico-titulo-grupo">
                                 <h2 class="grafico-titulo">
-                                    <i class="bi bi-shield-shaded icone-vermelho"></i> 2. Probabilidade de Falha Acumulada (%)
+                                    <i class="bi bi-shield-shaded icone-vermelho"></i> Probabilidade de Falha Acumulada (%)
                                 </h2>
                                 <span class="grafico-contexto" id="contexto-risco-txt">Risco operacional acumulado (0–100%) • Alerta crítico a partir de 75%</span>
                             </div>
@@ -195,11 +188,6 @@
             <span class="texto-detalhe-bloco">Se o ritmo atual se mantiver, pode haver lentidão ou travamentos na linha de produção ainda antes do encerramento do turno.</span>
             <span class="evidencia-tag evidencia-tag-alerta">Urgência: Curto prazo (turno atual)</span>
         </p>
-    </div>
-
-    <div class="bloco-info-direta bloco-recomendacao-destaque">
-        <span class="titulo-bloco"><i class="bi bi-calendar-check icone-verde"></i> Janela Recomendada</span>
-        <p id="direto-recomendacao">Reiniciar serviço de aplicação ou realocar carga na janela de baixa operação: <strong>Amanhã, das 02:00 às 03:30</strong>.</p>
     </div>
 </div>
                 </div>
@@ -268,7 +256,7 @@
             ctx.stroke();
 
             if (pluginOpts.rotulo) {
-                ctx.font = "600 9px 'Geist Mono', monospace";
+                ctx.font = "600 11px 'Geist Mono', monospace";
                 ctx.fillStyle = pluginOpts.cor || "#ef4444";
                 ctx.textAlign = "right";
                 ctx.textBaseline = "bottom";
@@ -279,7 +267,7 @@
     };
 
     const dadosAvancados = {
-        cpu: {
+ cpu: {
             unidadeEixoY: "% (CPU)",
             limiteAncora: 80,
             rotuloAncora: "Limite Crítico (80%)",
@@ -298,16 +286,15 @@
             kpi3: "8 Dias", ref3: "Janela até saturação crítica", cor3: "#ef4444",
             badgeTexto: "CRÍTICO", badgeCor: "#ef4444",
             diagnostico: `
-                <span class="texto-destaque-bloco">Uso atual de 90.8% ultrapassou o limite crítico de 80% nas medições recentes.</span>
-                <span class="texto-detalhe-bloco">A evolução ao longo das 10 medições mantém patamar elevado, com destaque para <strong>svchost.exe (45.5%)</strong>.</span>
-                <span class="evidencia-tag evidencia-tag-alerta">Risco acumulado: 92% na última medição</span>
+                <span class="texto-destaque-bloco">Uso em 90.8%, acima do limite de 80%.</span>
+                <span class="texto-detalhe-bloco">Alta contínua puxada por <strong>svchost.exe (45.5%)</strong>.</span>
+                <span class="evidencia-tag evidencia-tag-alerta">Risco: 92%</span>
             `,
             impacto: `
-                <span class="texto-destaque-bloco">Gargalo iminente em requisições SCADA e elevação de latência.</span>
-                <span class="texto-detalhe-bloco">Com CPU acima do limite crítico, há risco de lentidão ou travamentos na linha de produção antes do fim do turno.</span>
-                <span class="evidencia-tag evidencia-tag-alerta">Urgência: Curto prazo (turno atual)</span>
-            `,
-            recomendacao: "Reiniciar serviço de aplicação ou realocar carga na janela de baixa operação: <strong>Amanhã, das 02:00 às 03:30</strong>."
+                <span class="texto-destaque-bloco">Risco de lentidão em requisições SCADA.</span>
+                <span class="texto-detalhe-bloco">Pode gerar gargalos na linha antes do fim do turno.</span>
+                <span class="evidencia-tag evidencia-tag-alerta">Curto prazo</span>
+            `
         },
         ram: {
             unidadeEixoY: "% (RAM)",
@@ -328,16 +315,15 @@
             kpi3: "Estável (>30d)", ref3: "Sem ruptura prevista no ciclo", cor3: "#22c55e",
             badgeTexto: "ESTÁVEL", badgeCor: "#22c55e",
             diagnostico: `
-                <span class="texto-destaque-bloco">Curva estável em 42.7% nas 10 medições registradas.</span>
-                <span class="texto-detalhe-bloco">O consumo permanece bem abaixo do limite de 80%, sem indícios de vazamento de memória (<em>memory leak</em>).</span>
-                <span class="evidencia-tag evidencia-tag-ok">Risco acumulado: 12% (Faixa segura)</span>
+                <span class="texto-destaque-bloco">Estável em 42.7%, bem abaixo de 80%.</span>
+                <span class="texto-detalhe-bloco">Sem indícios de vazamento de memória.</span>
+                <span class="evidencia-tag evidencia-tag-ok">Risco: 12%</span>
             `,
             impacto: `
-                <span class="texto-destaque-bloco">Sem degradação operacional prevista para o turno ou banco.</span>
-                <span class="texto-detalhe-bloco">A margem de folga atual absorve picos normais de processamento sem comprometer serviços críticos.</span>
-                <span class="evidencia-tag evidencia-tag-ok">Urgência: Baixa (Monitoramento normal)</span>
-            `,
-            recomendacao: "Nenhuma intervenção imediata necessária. Manter monitoramento padrão de rotina."
+                <span class="texto-destaque-bloco">Sem impacto operacional no turno.</span>
+                <span class="texto-detalhe-bloco">Margem segura para absorver picos normais.</span>
+                <span class="evidencia-tag evidencia-tag-ok">Baixa urgência</span>
+            `
         },
         disco: {
             unidadeEixoY: "% (Disco)",
@@ -358,16 +344,15 @@
             kpi3: "31 Dias", ref3: "Estimativa até saturação da partição", cor3: "#facc15",
             badgeTexto: "ATENÇÃO", badgeCor: "#facc15",
             diagnostico: `
-                <span class="texto-destaque-bloco">Ocupação em 57.7% com avanço gradual nas 10 medições.</span>
-                <span class="texto-detalhe-bloco">O crescimento acompanha o acúmulo de logs e arquivos operacionais; vale monitorar a política de retenção.</span>
-                <span class="evidencia-tag">Risco acumulado: 62% (Moderado / Atenção)</span>
+                <span class="texto-destaque-bloco">Ocupação em 57.7% com alta gradual.</span>
+                <span class="texto-detalhe-bloco">Acompanha o acúmulo de logs do sistema.</span>
+                <span class="evidencia-tag">Risco: 62%</span>
             `,
             impacto: `
-                <span class="texto-destaque-bloco">Sem bloqueio imediato, mas exige planejamento de espaço.</span>
-                <span class="texto-detalhe-bloco">A saturação completa do volume afetaria gravações de logs e telemetria caso o ritmo suba.</span>
-                <span class="evidencia-tag">Urgência: Médio prazo (Planejamento preventivo)</span>
-            `,
-            recomendacao: "Ativar compressão ou rotação de logs antigos e acompanhar a ocupação nas próximas coletas."
+                <span class="texto-destaque-bloco">Sem bloqueio imediato no volume.</span>
+                <span class="texto-detalhe-bloco">Exige revisão de retenção de logs a médio prazo.</span>
+                <span class="evidencia-tag">Médio prazo</span>
+            `
         }
     };
 
