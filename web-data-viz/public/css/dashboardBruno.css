@@ -17,6 +17,195 @@ html, body {
     overflow: hidden;
 }
 
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 15.5rem;
+  background-color: var(--kpi-color);
+  height: 100vh;
+  min-height: 100vh;
+  padding: 0 20px;
+  justify-content: space-between;
+  transition: 0.5s ease;
+  position: fixed;
+  border-right: 1px solid #263248;
+  background-color: #0f172a;
+}
+
+.sidebar_logo img {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  transition: 0.5s ease-in-out;
+}
+
+.sidebar_logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar_logo span {
+  font-size: 27px;
+  font-family: "Geist Mono", monospace;
+  font-weight: bold;
+}
+
+.sidebar_account_photo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  transition: 0.5s ease-in-out;
+  background-color: #233650;
+  border-radius: 50%;
+  color: var(--second-color);
+  color: white;
+  font-size: 17px;
+  font-family: "Geist", sans-serif;
+}
+
+.sidebar_top_wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 25px 0 45px;
+  padding-left: 5px;
+}
+
+.sidebar_close {
+  display: none;
+}
+
+.sidebar_close i {
+  color: var(--text-color);
+  font-size: 1.7rem;
+}
+
+.sidebar_mid_wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar_list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+
+.sidebar_items {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  color: #FFF;
+  font-family: "Montserrat", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+
+  transition: 0.2s;
+}
+
+.sidebar_items p {
+  font-size: 16px;
+}
+
+.sidebar_items span {
+  display: flex;
+  gap: 10px;
+}
+
+.sidebar_items i {
+  width: 22px;
+  font-size: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.selected_items {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  color: #38bdf8;
+  background-color: #172c46;
+  font-family: "Montserrat", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  border: 1px solid #263248;
+  border-left: 3px solid #38bdf8;
+  transition: 0.2s;
+}
+
+.sidebar_items:hover {
+  background-color: #203b5c;
+  border-color: #38bdf8;
+  transition: 0.2s;
+}
+
+.sidebar_bot_wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+}
+
+.sidebar_account_wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #263248;
+  width: 100%;
+}
+
+.card_logout {
+  height: 2.3rem;
+  display: flex;
+  align-items: center;
+  width: 70%;
+}
+
+.card_logout span {
+  font-size: 1.3rem;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 500;
+  margin-left: 1rem;
+}
+
+.card_logout i {
+  font-size: 1.7rem;
+}
+
+
+.sidebar_account_infos {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.sidebar_account_infos p:first-child {
+  font-family: "Montserrat", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sidebar_account_infos p:last-child {
+  color: #94a3b8;
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+}
+
 .pagina {
     display: flex;
     width: 100%;
@@ -203,6 +392,7 @@ html, body {
     height: 100%;
     padding: 22px 28px;
     overflow: hidden;
+    margin-left: 13%;
 }
 
 .topo {
