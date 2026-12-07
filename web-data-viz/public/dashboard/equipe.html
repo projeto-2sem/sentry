@@ -86,24 +86,25 @@
             </div>
             <div class="sidebar_mid_wrapper">
                 <ul class="sidebar_list">
-                    <a href="analytics.html">
-                        <li class="sidebar_items"><i class="bi bi-columns-gap"></i><span
-                                class="text-sidebar">Analytics</span></li>
-                    </a>
-                    <a href="servidores.html">
-                        <li class="sidebar_items"><i class="bi bi-database"></i><span class="text-sidebar">Server</span>
+                    <a href="servidores.html" id="navbar_servidores">
+                        <li class="sidebar_items selected_items"><i class="bi bi-database"></i><span
+                                class="text-sidebar">Servidores</span>
                         </li>
                     </a>
-                    <a href="alertas.html">
-                        <li class="sidebar_items"><i class="bi bi-exclamation-triangle-fill"></i><span
-                                class="text-sidebar">Alertas</span>
+                    <a href="incidentes.html" id="navbar_incidentes">
+                        <li class="sidebar_items "><i class="bi bi-exclamation-triangle-fill"></i><span
+                                class="text-sidebar">Incidentes</span></li>
+                    </a>
+                    <a href="observabilidade-rede.html" id="navbar_rede">
+                        <li class="sidebar_items "><i class="bi bi-broadcast"></i><span
+                                class="text-sidebar">Observabilidade de Rede</span></li>
+                    </a>
+                    <a href="equipe.html" id="navbar_equipe">
+                        <li class="sidebar_items"><i class="bi bi-people-fill"></i><span
+                                class="text-sidebar">Equipe</span>
                         </li>
                     </a>
-                    <a href="">
-                        <li class="sidebar_items selected_items"><i class="bi bi-people-fill"></i><span
-                                class="text-sidebar">Equipe</span></li>
-                    </a>
-                    <a href="ajuda.html">
+                    <a href="ajuda.html" id="navbar_ajuda">
                         <li class="sidebar_items"><i class="bi bi-headset"></i><span class="text-sidebar">Ajuda</span>
                         </li>
                     </a>
@@ -120,12 +121,12 @@
                     </div>
                 </div>
                 <a class="sidebar_bot_leave" href="../index.html">
-                    <div class="card_logout">
-                        <i class="bi bi-box-arrow-in-right"></i><span class="text-sidebar">Sair</span>
-                    </div>
+                    <div class="card_logout"><i class="bi bi-box-arrow-in-right"></i><span
+                            class="text-sidebar">Sair</span></div>
                 </a>
             </div>
         </aside>
+
         <main>
             <header class="server-header">
                 <div class="title-header">
@@ -216,6 +217,7 @@
 </html>
 <script src="../js/global-functions.js"></script>
 <script>
+    escreverNavbar(sessionStorage.CARGO)
     empresaId = sessionStorage.ID_EMPRESA;
     idUsuarioEditar = null;
     document.getElementById("date_now").innerHTML = diaAtual()

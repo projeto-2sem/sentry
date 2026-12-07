@@ -68,7 +68,7 @@
 
             <header class="page_header">
                 <div>
-                    <h1>Análise de alertas por servidor</h1>
+                    <h1 id="server-name-insert">Análise de alertas por servidor</h1>
                 </div>
                 <span id="date_now"></span>
             </header>
@@ -182,7 +182,7 @@
 <script src="../js/global-functions.js"></script>
 <script>
 
-    escreverNavbar("gestor")
+    escreverNavbar(sessionStorage.CARGO)
 
     document.getElementById("date_now").innerHTML = diaAtual()
 
@@ -190,6 +190,8 @@
 
     var idServidor = parametros.get("idServidor");
     var nomeServidor = parametros.get("nomeServidor");
+
+    document.getElementById("server-name-insert").innerHTML(nomeServidor)
 
     function move_aside() {
         let move = document.getElementById("btn_move_aside");
