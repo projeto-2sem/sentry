@@ -977,11 +977,75 @@
     });
 
 
-    // GERAR RELATORIO
+var URL_RELATORIO_JAVA = "http://localhost:8080"; 
 
-    document.getElementById("botaoRelatorio").addEventListener("click", function () {
-        window.print();
-    });
+
+function formatarAlertaParaRelatorio(alerta) {
+    var tipo = alerta.tipo_alerta ? String(alerta.tipo_alerta).toUpperCase() : "ALERTA";
+    var componente = alerta.componente ? String(alerta.componente) : "RECURSO";
+    var servidor = buscarNomeServidor(alerta);
+    var valorTexto = alerta.valor != null ? " em " + alerta.valor + "%" : "";
+    var macTexto = alerta.mac ? " (MAC: " + alerta.mac + ")" : "";
+
+    return "[" + tipo + "] " + componente + valorTexto + " no servidor " + servidor + macTexto;
+}
+
+document.getElementById("botaoRelatorio").addEventListener("click", function (evento) {
+    evento.preventDefault();
+
+    var botao = this;
+    var listaFiltrada = filtrarAlertas();
+    var alertasFormatados = listaFiltrada.map(formatarAlertaParaRelatorio);
+
+    var payload = {
+        periodo: document.getElementById("selectPeriodo").value,
+        ano: document.getElementById("selectAno").value || "Atual",
+        totalServidores: Number(document.getElementById("totalServidores").innerText) || 0,
+        metricaPredominante: document.getElementById("metricaPredominante").innerText || "-",
+        quantidadeMetrica: Number(document.getElementById("quantidadeMetrica").innerText) || 0,
+        alertas: alertasFormatados
+    };
+
+    botao.disabled = true;
+    mostrarStatus("Gerando relatório PDF...", false);
+
+    fetch("http://localhost:8080/dashboardBruno/relatorio", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    })
+        .then(function (resposta) {
+            if (!resposta.ok) {
+                throw new Error("Erro ao gerar relatório PDF");
+            }
+            return resposta.blob();
+        })
+        .then(function (blob) {
+            var urlBlob = window.URL.createObjectURL(blob);
+            var linkDownload = document.createElement("a");
+
+            linkDownload.href = urlBlob;
+            linkDownload.download = "relatorio-sentry.pdf";
+            document.body.appendChild(linkDownload);
+            linkDownload.click();
+            linkDownload.remove();
+
+            setTimeout(function () {
+                window.URL.revokeObjectURL(urlBlob);
+            }, 1000);
+
+            mostrarStatus("Relatório PDF gerado", false);
+        })
+        .catch(function (erro) {
+            console.log(erro);
+            mostrarStatus("Erro ao gerar relatório PDF", true);
+        })
+        .finally(function () {
+            botao.disabled = false;
+        });
+});
 
 
     // BUSCAR OS DADOS AO ABRIR A PAGINA

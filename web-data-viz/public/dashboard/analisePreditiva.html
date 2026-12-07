@@ -202,72 +202,83 @@
 <script src="../js/sessao.js"></script>
 <script src="../js/global-functions.js"></script>
 <script>
-    escrevernavbar(sessionStorage.CARGO)
+    const usarMock = false;
 
-    document.getElementById("nome_usuario").innerText = sessionStorage.NOME_USUARIO || "Usuário";
-    document.getElementById("cargo_usuario").innerText = sessionStorage.CARGO == "gestor" ? "Gestor" : "Analista";
-    document.getElementById("date_now").innerHTML = diaAtual()
+    if (typeof escrevernavbar === "function") {
+        escrevernavbar(sessionStorage.CARGO);
+    }
+
+    const elNomeUsuario = document.getElementById("nome_usuario");
+    const elCargoUsuario = document.getElementById("cargo_usuario");
+    const elDataAtual = document.getElementById("date_now");
+
+    if (elNomeUsuario) elNomeUsuario.innerText = sessionStorage.NOME_USUARIO || "Ricardo";
+    if (elCargoUsuario) elCargoUsuario.innerText = sessionStorage.CARGO == "gestor" ? "Gestor" : "Analista";
+    if (elDataAtual) {
+        elDataAtual.innerHTML = typeof diaAtual === "function"
+            ? diaAtual()
+            : new Date().toLocaleDateString("pt-BR");
+    }
 
     function move_aside() {
-        let move = document.getElementById("btn_move_aside");
-        let data = move.dataset.hidden;
-        let class_side_bar = document.querySelector(".sidebar");
-        let i_move_side = document.getElementById("move_aside");
-        let mainEl = document.querySelector("main");
+        let botao = document.getElementById("btn_move_aside");
+        let oculto = botao.dataset.hidden;
+        let barraLateral = document.querySelector(".sidebar");
+        let iconeSeta = document.getElementById("move_aside");
+        let areaPrincipal = document.querySelector("main");
 
-        if (data == 0) {
-            class_side_bar.classList.add("closed");
-            move.dataset.hidden = 1;
-            i_move_side.classList.replace("bi-chevron-left", "bi-chevron-right");
+        if (oculto == 0) {
+            barraLateral.classList.add("closed");
+            botao.dataset.hidden = 1;
+            iconeSeta.classList.replace("bi-chevron-left", "bi-chevron-right");
             document.getElementById("sidebar_account_wrapper").style.display = "none";
-            mainEl.style.marginLeft = "7rem";
-            mainEl.style.width = "calc(100% - 7rem)";
+            areaPrincipal.style.marginLeft = "7rem";
+            areaPrincipal.style.width = "calc(100% - 7rem)";
         } else {
-            class_side_bar.classList.remove("closed");
-            move.dataset.hidden = 0;
-            i_move_side.classList.replace("bi-chevron-right", "bi-chevron-left");
+            barraLateral.classList.remove("closed");
+            botao.dataset.hidden = 0;
+            iconeSeta.classList.replace("bi-chevron-right", "bi-chevron-left");
             document.getElementById("sidebar_account_wrapper").style.display = "flex";
-            mainEl.style.marginLeft = "17.5rem";
-            mainEl.style.width = "calc(100% - 17.5rem)";
+            areaPrincipal.style.marginLeft = "17.5rem";
+            areaPrincipal.style.width = "calc(100% - 17.5rem)";
         }
     }
 
-    let chartRegressaoInstance = null;
-    let chartDegradacaoInstance = null;
+    let grafRegressao = null;
+    let grafRisco = null;
 
-    // Plugin de âncora horizontal (ex.: limite crítico / meta / limiar de risco)
-    const ancoraLinhaPlugin = {
-        id: "ancoraLinhaPlugin",
-        afterDatasetsDraw(chart, _args, pluginOpts) {
-            if (!pluginOpts || pluginOpts.valor === undefined || pluginOpts.valor === null) return;
-            const { ctx, chartArea, scales } = chart;
+    const pluginAncora = {
+        id: "pluginAncora",
+        afterDatasetsDraw(grafico, _args, opcoesPlugin) {
+            if (!opcoesPlugin || opcoesPlugin.valor === undefined || opcoesPlugin.valor === null) return;
+            const { ctx, chartArea, scales } = grafico;
             if (!chartArea || !scales?.y) return;
 
-            const yPos = scales.y.getPixelForValue(pluginOpts.valor);
-            if (yPos < chartArea.top || yPos > chartArea.bottom) return;
+            const posY = scales.y.getPixelForValue(opcoesPlugin.valor);
+            if (posY < chartArea.top || posY > chartArea.bottom) return;
 
             ctx.save();
             ctx.beginPath();
-            ctx.setLineDash(pluginOpts.dash || [6, 5]);
-            ctx.lineWidth = pluginOpts.espessura || 1.5;
-            ctx.strokeStyle = pluginOpts.cor || "#ef4444";
-            ctx.moveTo(chartArea.left, yPos);
-            ctx.lineTo(chartArea.right, yPos);
+            ctx.setLineDash(opcoesPlugin.tracejado || [6, 5]);
+            ctx.lineWidth = opcoesPlugin.espessura || 1.5;
+            ctx.strokeStyle = opcoesPlugin.cor || "#ef4444";
+            ctx.moveTo(chartArea.left, posY);
+            ctx.lineTo(chartArea.right, posY);
             ctx.stroke();
 
-            if (pluginOpts.rotulo) {
+            if (opcoesPlugin.rotulo) {
                 ctx.font = "600 11px 'Geist Mono', monospace";
-                ctx.fillStyle = pluginOpts.cor || "#ef4444";
+                ctx.fillStyle = opcoesPlugin.cor || "#ef4444";
                 ctx.textAlign = "right";
                 ctx.textBaseline = "bottom";
-                ctx.fillText(pluginOpts.rotulo, chartArea.right - 4, yPos - 3);
+                ctx.fillText(opcoesPlugin.rotulo, chartArea.right - 4, posY - 3);
             }
             ctx.restore();
         }
     };
 
-    const dadosAvancados = {
- cpu: {
+    const dadosComp = {
+        cpu: {
             unidadeEixoY: "% (CPU)",
             limiteAncora: 80,
             rotuloAncora: "Limite Crítico (80%)",
@@ -356,81 +367,27 @@
         }
     };
 
-    function corPorStatus(statusOuRisco) {
-        const val = String(statusOuRisco || "").toUpperCase();
-        if (val.includes("CRIT") || val.includes("CRÍT")) return "#ef4444";
-        if (val.includes("ATEN") || val.includes("MOD")) return "#facc15";
-        if (val.includes("EST") || val.includes("OK") || val.includes("NORM")) return "#22c55e";
-        return null;
-    }
-
-    function extrairHoraCurta(ts, idx) {
-        if (!ts) return `M${idx + 1}`;
-        const match = String(ts).match(/(\d{2}:\d{2})/);
-        if (match) return match[1];
-        const dt = new Date(ts);
-        return Number.isNaN(dt.getTime())
-            ? String(ts)
-            : dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function calcularRegressaoLinear(valores) {
-        const n = valores.length;
-        if (n < 2) {
-            return {
-                linhaTendencia: valores.slice(),
-                inclinacao: 0,
-                intercepto: valores[0] ?? 0
-            };
-        }
-
-        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
-        for (let i = 0; i < n; i++) {
-            const x = i;
-            const y = Number(valores[i]);
-            sumX += x;
-            sumY += y;
-            sumXY += x * y;
-            sumXX += x * x;
-        }
-
-        const denom = (n * sumXX) - (sumX * sumX);
-        const inclinacao = denom === 0 ? 0 : ((n * sumXY) - (sumX * sumY)) / denom;
-        const intercepto = (sumY - inclinacao * sumX) / n;
-
-        const linhaTendencia = [];
-        for (let i = 0; i < n; i++) {
-            linhaTendencia.push(Number((intercepto + inclinacao * i).toFixed(2)));
-        }
-
-        return {
-            linhaTendencia,
-            inclinacao: Number(inclinacao.toFixed(2)),
-            intercepto: Number(intercepto.toFixed(2))
-        };
-    }
-
-    function formatarComparativoTaxa(comp) {
-        const atual = Number(comp.taxaAtualNum);
-        const anterior = Number(comp.taxaAnteriorNum);
-        const unidade = comp.unidadeTaxa || (comp.unidadeEixoY?.includes("GB") ? " GB/d" : "% /h");
+    function formatarComparativoTaxa(item) {
+        const atual = Number(item.taxaAtualNum);
+        const anterior = Number(item.taxaAnteriorNum);
+        const unidade = item.unidadeTaxa || "% /h";
 
         if (Number.isNaN(atual) || Number.isNaN(anterior)) {
             return {
-                badgeTexto: comp.deltaTexto || "vs. anterior",
+                badgeTexto: item.deltaTexto || "vs. anterior",
                 badgeClasse: "kpi-delta-atencao",
-                refTexto: comp.ref2
+                refTexto: item.ref2
             };
         }
 
-        const diff = atual - anterior;
+        const diferenca = atual - anterior;
         const sinalAtual = atual >= 0 ? "+" : "";
         const sinalAnt = anterior >= 0 ? "+" : "";
-        const sinalDiff = diff >= 0 ? "+" : "";
+        const sinalDif = diferenca >= 0 ? "+" : "";
         const antFmt = `${sinalAnt}${anterior.toFixed(1)}${unidade}`;
-        const diffFmt = `${sinalDiff}${diff.toFixed(1)}${unidade}`;
+        const difFmt = `${sinalDif}${diferenca.toFixed(1)}${unidade}`;
 
-        if (Math.abs(diff) < 0.05) {
+        if (Math.abs(diferenca) < 0.05) {
             return {
                 badgeTexto: `• Manteve (${antFmt})`,
                 badgeClasse: "kpi-delta-melhora",
@@ -438,251 +395,167 @@
             };
         }
 
-        if (diff > 0) {
-            const severidade = comp.cor2 === "#ef4444" || atual >= 1.5 || (unidade.includes("GB") && diff >= 1.0)
+        if (diferenca > 0) {
+            const severidade = item.cor2 === "#ef4444" || atual >= 1.5
                 ? "kpi-delta-piora"
                 : "kpi-delta-atencao";
             return {
-                badgeTexto: `▲ Aumentou (${diffFmt})`,
+                badgeTexto: `▲ Aumentou (${difFmt})`,
                 badgeClasse: severidade,
                 refTexto: `Anterior: ${antFmt} (${sinalAnt}${anterior.toFixed(1)} → ${sinalAtual}${atual.toFixed(1)}${unidade})`
             };
         }
 
         return {
-            badgeTexto: `▼ Caiu (${diffFmt})`,
+            badgeTexto: `▼ Caiu (${difFmt})`,
             badgeClasse: "kpi-delta-melhora",
-            refTexto: `Anterior: ${antFmt} (redução de ${Math.abs(diff).toFixed(1)}${unidade})`
+            refTexto: `Anterior: ${antFmt} (redução de ${Math.abs(diferenca).toFixed(1)}${unidade})`
         };
     }
 
-    function normalizarComponente(base, apiComp, tipo) {
-        if (!apiComp || typeof apiComp !== "object") return base;
-
-        const sufixoUnidade = tipo === "disco" && String(base.unidadeEixoY || "").includes("GB") ? " GB" : "%";
-        const unidadeTaxa = tipo === "disco" && String(base.unidadeEixoY || "").includes("GB") ? " GB/d" : "% /h";
-        const kpisObj = apiComp.kpis || {};
-
-        const rawKpi1 = apiComp.kpi1 ?? kpisObj.uso_atual ?? kpisObj.atual ?? apiComp.uso_atual ?? apiComp.valor_atual;
-        const rawKpi2 = apiComp.kpi2 ?? kpisObj.taxa_crescimento ?? kpisObj.crescimento ?? apiComp.taxa_crescimento ?? apiComp.crescimento;
-        const rawKpi3 = apiComp.kpi3 ?? kpisObj.ruptura_estimada ?? kpisObj.ruptura ?? apiComp.ruptura_estimada ?? apiComp.ruptura;
-
-        const kpi1Formatado = rawKpi1 !== undefined && rawKpi1 !== null
-            ? (typeof rawKpi1 === "number" ? `${rawKpi1.toFixed(1)}${sufixoUnidade}` : String(rawKpi1))
-            : base.kpi1;
-
-        const kpi2Formatado = rawKpi2 !== undefined && rawKpi2 !== null
-            ? (typeof rawKpi2 === "number"
-                ? `${rawKpi2 >= 0 ? "+" : ""}${rawKpi2.toFixed(1)}${unidadeTaxa}`
-                : String(rawKpi2))
-            : base.kpi2;
-
-        const kpi3Formatado = rawKpi3 !== undefined && rawKpi3 !== null
-            ? (typeof rawKpi3 === "number" ? `${rawKpi3} Dias` : String(rawKpi3))
-            : base.kpi3;
-
-        const badgeTexto = apiComp.badgeTexto ?? apiComp.status ?? apiComp.nivel_risco ?? base.badgeTexto;
-        const badgeCor = apiComp.badgeCor ?? corPorStatus(badgeTexto) ?? base.badgeCor;
-
-        const cor1 = apiComp.cor1 ?? kpisObj.cor1 ?? badgeCor ?? base.cor1;
-        const cor2 = apiComp.cor2 ?? kpisObj.cor2 ?? base.cor2;
-        const cor3 = apiComp.cor3 ?? kpisObj.cor3 ?? badgeCor ?? base.cor3;
-
-        const taxaAtualNum = typeof rawKpi2 === "number"
-            ? rawKpi2
-            : (apiComp.taxaAtualNum ?? base.taxaAtualNum);
-        const taxaAnteriorNum = apiComp.taxaAnteriorNum ?? apiComp.taxa_anterior ?? kpisObj.taxa_anterior ?? base.taxaAnteriorNum;
-
-        const labelsRecebidos = Array.isArray(apiComp.labels) ? apiComp.labels.slice(-10) : base.labels;
-        const realRecebido = Array.isArray(apiComp.real ?? apiComp.historico)
-            ? (apiComp.real ?? apiComp.historico).slice(-10)
-            : base.real;
-
-        const valoresNumericos = realRecebido
-            .map((v) => Number(v))
-            .filter((v) => !Number.isNaN(v));
-
-        const regressaoCalculada = valoresNumericos.length >= 2
-            ? calcularRegressaoLinear(valoresNumericos)
-            : null;
-
-        const tendenciaRecebida = Array.isArray(apiComp.tendencia ?? apiComp.projecao)
-            ? (apiComp.tendencia ?? apiComp.projecao).slice(0, labelsRecebidos.length)
-            : (regressaoCalculada ? regressaoCalculada.linhaTendencia : base.tendencia);
-
-        const riscoRecebido = Array.isArray(apiComp.risco ?? apiComp.probabilidade_falha)
-            ? (apiComp.risco ?? apiComp.probabilidade_falha).slice(0, labelsRecebidos.length)
-            : base.risco;
-
-        const equacaoFinal = apiComp.equacao ?? apiComp.equacao_reta ?? (
-            regressaoCalculada
-                ? `y = ${regressaoCalculada.inclinacao >= 0 ? "+" : ""}${regressaoCalculada.inclinacao.toFixed(2)}x + ${regressaoCalculada.intercepto.toFixed(2)}`
-                : base.equacao
-        );
-
-        return {
-            ...base,
-            ...apiComp,
-            kpi1: kpi1Formatado,
-            kpi2: kpi2Formatado,
-            kpi3: kpi3Formatado,
-            ref1: apiComp.ref1 ?? kpisObj.ref1 ?? base.ref1,
-            ref2: apiComp.ref2 ?? kpisObj.ref2 ?? base.ref2,
-            ref3: apiComp.ref3 ?? kpisObj.ref3 ?? base.ref3,
-            taxaAtualNum,
-            taxaAnteriorNum,
-            unidadeTaxa,
-            cor1,
-            cor2,
-            cor3,
-            badgeTexto,
-            badgeCor,
-            diagnostico: apiComp.diagnostico ?? base.diagnostico,
-            impacto: apiComp.impacto ?? base.impacto,
-            recomendacao: apiComp.recomendacao ?? base.recomendacao,
-            equacao: equacaoFinal,
-            labels: labelsRecebidos,
-            real: realRecebido,
-            tendencia: tendenciaRecebida,
-            risco: riscoRecebido
-        };
-    }
-
-    function aplicarRegistrosOuro(registros, fontePredicao) {
-        if (!Array.isArray(registros) || registros.length === 0) return;
-
-        const ultimos10 = registros.slice(-10);
-        const horas = ultimos10.map((r, i) => extrairHoraCurta(r.timestamp, i));
-
-        const mapaCampos = {
-            cpu: "cpu_percent",
-            ram: "memory_percent",
-            disco: "disk_usage"
-        };
-
-        Object.entries(mapaCampos).forEach(([tipo, campo]) => {
-            const valores = ultimos10.map((r) => Number(r[campo]));
-            if (valores.some((v) => Number.isNaN(v))) return;
-
-            const compApi = fontePredicao?.[tipo] || {};
-            const labelsJaSaoHoras = Array.isArray(compApi.labels) &&
-                compApi.labels.length === ultimos10.length &&
-                compApi.labels.some((l) => /\d{2}:\d{2}/.test(String(l)));
-
-            const labelsFinais = labelsJaSaoHoras ? compApi.labels.slice(-10) : horas;
-            const realFinais = (labelsJaSaoHoras && Array.isArray(compApi.real))
-                ? compApi.real.slice(-10)
-                : valores;
-
-            const sufixo = tipo === "disco" && String(dadosAvancados[tipo].unidadeEixoY || "").includes("GB") ? " GB" : "%";
-            const unidadeTaxa = tipo === "disco" && String(dadosAvancados[tipo].unidadeEixoY || "").includes("GB") ? " GB/d" : "% /h";
-
-            const ultimo = Number(realFinais[realFinais.length - 1]);
-            const penultimo = realFinais.length >= 2 ? Number(realFinais[realFinais.length - 2]) : ultimo;
-            const antepenultimo = realFinais.length >= 3 ? Number(realFinais[realFinais.length - 3]) : penultimo;
-
-            const taxaAtual = compApi.taxaAtualNum ?? Number((ultimo - penultimo).toFixed(2));
-            const taxaAnterior = compApi.taxaAnteriorNum ?? Number((penultimo - antepenultimo).toFixed(2));
-
-            dadosAvancados[tipo] = normalizarComponente(dadosAvancados[tipo], {
-                ...compApi,
-                labels: labelsFinais,
-                real: realFinais,
-                kpi1: `${ultimo.toFixed(1)}${sufixo}`,
-                kpi2: `${taxaAtual >= 0 ? "+" : ""}${taxaAtual.toFixed(1)}${unidadeTaxa}`,
-                taxaAtualNum: taxaAtual,
-                taxaAnteriorNum: taxaAnterior,
-                unidadeTaxa,
-                contextoRegressao: `10 medições (${labelsFinais[0]} às ${labelsFinais[labelsFinais.length - 1]}) • Hora no X × Valor atual no Y`
-            }, tipo);
+    function extrairHorarios(registros) {
+        if (!Array.isArray(registros) || registros.length === 0) return null;
+        return registros.slice(-10).map((reg) => {
+            if (!reg || !reg.timestamp) return "";
+            const parteHora = String(reg.timestamp).split(" ")[1] || String(reg.timestamp);
+            return parteHora.slice(0, 5);
         });
     }
 
-    let componenteAtual = 'cpu';
-
-    function mudarComponente(tipo) {
-        componenteAtual = tipo;
-
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active-tab'));
-        const abaAtiva = document.getElementById(`btn-tab-${tipo}`);
-        if (abaAtiva) abaAtiva.classList.add('active-tab');
-
-        const comp = dadosAvancados[tipo];
-        if (!comp) return;
-
-        document.getElementById("equacao-reta-txt").innerText = comp.equacao;
-        document.getElementById("contexto-regressao-txt").innerText = comp.contextoRegressao;
-        document.getElementById("contexto-risco-txt").innerText = comp.contextoRisco;
-        document.getElementById("meta-risco-txt").innerText = `Limiar crítico: ${comp.limiarRisco}%`;
-
-        document.getElementById("kpi-val-1").innerText = comp.kpi1;
-        document.getElementById("kpi-ref-1").innerText = comp.ref1;
-        document.getElementById("kpi-card-1").style.borderLeftColor = comp.cor1;
-        document.getElementById("kpi-dot-1").style.backgroundColor = comp.cor1;
-        document.getElementById("kpi-icon-1").style.color = comp.cor1;
-
-        document.getElementById("kpi-val-2").innerText = comp.kpi2;
-        const compTaxa = formatarComparativoTaxa(comp);
-        const deltaEl = document.getElementById("kpi-delta-2");
-        if (deltaEl) {
-            deltaEl.innerText = compTaxa.badgeTexto;
-            deltaEl.className = `kpi-delta-badge ${compTaxa.badgeClasse}`;
-        }
-        document.getElementById("kpi-ref-2").innerText = compTaxa.refTexto;
-        document.getElementById("kpi-card-2").style.borderLeftColor = comp.cor2;
-        document.getElementById("kpi-dot-2").style.backgroundColor = comp.cor2;
-        document.getElementById("kpi-icon-2").style.color = comp.cor2;
-
-        document.getElementById("kpi-val-3").innerText = comp.kpi3;
-        document.getElementById("kpi-ref-3").innerText = comp.ref3;
-        document.getElementById("kpi-card-3").style.borderLeftColor = comp.cor3;
-        document.getElementById("kpi-dot-3").style.backgroundColor = comp.cor3;
-        document.getElementById("kpi-icon-3").style.color = comp.cor3;
-
-        const badge = document.getElementById("direto-badge");
-        badge.innerText = comp.badgeTexto;
-        badge.style.color = comp.badgeCor;
-        badge.style.borderColor = comp.badgeCor;
-        badge.style.backgroundColor = `${comp.badgeCor}22`;
-
-        document.getElementById("direto-diagnostico").innerHTML = comp.diagnostico;
-        document.getElementById("direto-impacto").innerHTML = comp.impacto;
-        document.getElementById("direto-recomendacao").innerHTML = comp.recomendacao;
-
-        renderizarGraficos(comp);
+    function extrairNumTaxa(kpiTexto) {
+        if (typeof kpiTexto === "number") return kpiTexto;
+        if (!kpiTexto) return 0;
+        const match = String(kpiTexto).replace(",", ".").match(/[+-]?\d+(\.\d+)?/);
+        return match ? parseFloat(match[0]) : 0;
     }
 
-    function renderizarGraficos(comp) {
-        const labels10 = (comp.labels || []).slice(-10);
-        const real10 = (comp.real || []).slice(-10);
-        const tendencia10 = (comp.tendencia || []).slice(-10);
-        const risco10 = (comp.risco || []).slice(-10);
+    function aplicarDadosJson(base, itemApi, horarios) {
+        if (!itemApi || typeof itemApi !== "object") return base;
+
+        const labelsJson = Array.isArray(itemApi.labels) ? itemApi.labels.slice(-10) : base.labels;
+        const labelsFinais = Array.isArray(horarios) && horarios.length === labelsJson.length
+            ? horarios
+            : labelsJson;
+
+        const taxaNum = extrairNumTaxa(itemApi.kpi2);
+        const taxaAntNum = typeof base.taxaAnteriorNum === "number" ? base.taxaAnteriorNum : taxaNum;
+
+        const usoNum = extrairNumTaxa(itemApi.kpi1);
+        const limiteCrit = typeof base.limiteAncora === "number" ? base.limiteAncora : 80;
+        const ref1Din = !Number.isNaN(usoNum)
+            ? (usoNum >= limiteCrit
+                ? `Acima do limite crítico (${limiteCrit}%)`
+                : `${(limiteCrit - usoNum).toFixed(1)} p.p. abaixo do limite crítico (${limiteCrit}%)`)
+            : base.ref1;
+
+        return {
+            ...base,
+            labels: labelsFinais,
+            real: Array.isArray(itemApi.real) ? itemApi.real.slice(-10) : base.real,
+            tendencia: Array.isArray(itemApi.tendencia) ? itemApi.tendencia.slice(-10) : base.tendencia,
+            risco: Array.isArray(itemApi.risco) ? itemApi.risco.slice(-10) : base.risco,
+            equacao: itemApi.equacao || base.equacao,
+            kpi1: itemApi.kpi1 || base.kpi1,
+            ref1: ref1Din,
+            cor1: itemApi.cor1 || base.cor1,
+            kpi2: itemApi.kpi2 || base.kpi2,
+            taxaAtualNum: taxaNum,
+            taxaAnteriorNum: taxaAntNum,
+            unidadeTaxa: "% /ciclo",
+            cor2: itemApi.cor2 || base.cor2,
+            kpi3: itemApi.kpi3 || base.kpi3,
+            cor3: itemApi.cor3 || base.cor3,
+            badgeTexto: itemApi.badgeTexto || base.badgeTexto,
+            badgeCor: itemApi.badgeCor || base.badgeCor,
+            diagnostico: itemApi.diagnostico || base.diagnostico,
+            impacto: itemApi.impacto || base.impacto
+        };
+    }
+
+    let compAtual = "cpu";
+
+    function mudarComponente(tipo) {
+        compAtual = tipo;
+
+        document.querySelectorAll(".tab-btn").forEach((botao) => botao.classList.remove("active-tab"));
+        const abaAtiva = document.getElementById(`btn-tab-${tipo}`);
+        if (abaAtiva) abaAtiva.classList.add("active-tab");
+
+        const item = dadosComp[tipo];
+        if (!item) return;
+
+        document.getElementById("equacao-reta-txt").innerText = item.equacao;
+        document.getElementById("contexto-regressao-txt").innerText = item.contextoRegressao;
+        document.getElementById("contexto-risco-txt").innerText = item.contextoRisco;
+        document.getElementById("meta-risco-txt").innerText = `Limiar crítico: ${item.limiarRisco}%`;
+
+        document.getElementById("kpi-val-1").innerText = item.kpi1;
+        document.getElementById("kpi-ref-1").innerText = item.ref1;
+        document.getElementById("kpi-card-1").style.borderLeftColor = item.cor1;
+        document.getElementById("kpi-dot-1").style.backgroundColor = item.cor1;
+        document.getElementById("kpi-icon-1").style.color = item.cor1;
+
+        document.getElementById("kpi-val-2").innerText = item.kpi2;
+        const compTaxa = formatarComparativoTaxa(item);
+        const elDelta = document.getElementById("kpi-delta-2");
+        if (elDelta) {
+            elDelta.innerText = compTaxa.badgeTexto;
+            elDelta.className = `kpi-delta-badge ${compTaxa.badgeClasse}`;
+        }
+        document.getElementById("kpi-ref-2").innerText = compTaxa.refTexto;
+        document.getElementById("kpi-card-2").style.borderLeftColor = item.cor2;
+        document.getElementById("kpi-dot-2").style.backgroundColor = item.cor2;
+        document.getElementById("kpi-icon-2").style.color = item.cor2;
+
+        document.getElementById("kpi-val-3").innerText = item.kpi3;
+        document.getElementById("kpi-ref-3").innerText = item.ref3;
+        document.getElementById("kpi-card-3").style.borderLeftColor = item.cor3;
+        document.getElementById("kpi-dot-3").style.backgroundColor = item.cor3;
+        document.getElementById("kpi-icon-3").style.color = item.cor3;
+
+        const badge = document.getElementById("direto-badge");
+        badge.innerText = item.badgeTexto;
+        badge.style.color = item.badgeCor;
+        badge.style.borderColor = item.badgeCor;
+        badge.style.backgroundColor = `${item.badgeCor}22`;
+
+        document.getElementById("direto-diagnostico").innerHTML = item.diagnostico;
+        document.getElementById("direto-impacto").innerHTML = item.impacto;
+
+        renderizarGraficos(item);
+    }
+
+    function renderizarGraficos(item) {
+        const labels10 = (item.labels || []).slice(-10);
+        const real10 = (item.real || []).slice(-10);
+        const tendencia10 = (item.tendencia || []).slice(-10);
+        const risco10 = (item.risco || []).slice(-10);
 
         const ultimoIdx = labels10.length - 1;
-        const raiosReal = labels10.map((_, idx) => (idx === ultimoIdx ? 4.5 : 2.5));
+        const raiosReal = labels10.map((_, idx) => (idx === ultimoIdx ? 5 : 3));
 
-        const ctxReg = document.getElementById('graficoRegressao').getContext('2d');
-        if (chartRegressaoInstance) chartRegressaoInstance.destroy();
+        const ctxReg = document.getElementById("graficoRegressao").getContext("2d");
+        if (grafRegressao) grafRegressao.destroy();
 
-        chartRegressaoInstance = new Chart(ctxReg, {
-            type: 'line',
+        grafRegressao = new Chart(ctxReg, {
+            type: "line",
             data: {
                 labels: labels10,
                 datasets: [
                     {
-                        label: 'Valor Atual (Medição)',
+                        label: "Valor Atual (Medição)",
                         data: real10,
-                        borderColor: '#2f81f7',
-                        backgroundColor: '#2f81f7',
-                        borderWidth: 2,
+                        borderColor: "#2f81f7",
+                        backgroundColor: "#2f81f7",
+                        borderWidth: 2.5,
                         tension: 0.2,
                         pointRadius: raiosReal,
-                        pointHoverRadius: 5
+                        pointHoverRadius: 6
                     },
                     {
-                        label: 'Tendência Linear',
+                        label: "Tendência Linear",
                         data: tendencia10,
-                        borderColor: '#facc15',
+                        borderColor: "#facc15",
                         borderWidth: 2,
                         borderDash: [4, 4],
                         tension: 0,
@@ -690,127 +563,126 @@
                     }
                 ]
             },
-            plugins: [ancoraLinhaPlugin],
+            plugins: [pluginAncora],
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 interaction: { mode: "index", intersect: false },
                 plugins: {
-                    legend: { labels: { color: '#fff', font: { size: 9 } } },
-                    ancoraLinhaPlugin: {
-                        valor: comp.limiteAncora,
-                        rotulo: comp.rotuloAncora,
+                    legend: { labels: { color: "#fff", font: { size: 11 } } },
+                    pluginAncora: {
+                        valor: item.limiteAncora,
+                        rotulo: item.rotuloAncora,
                         cor: "#ef4444",
-                        dash: [5, 4],
+                        tracejado: [5, 4],
                         espessura: 1.5
                     },
                     tooltip: {
                         callbacks: {
-                            title(items) {
-                                return items.length ? `Hora da medição: ${items[0].label}` : "";
+                            title(itens) {
+                                return itens.length ? `Hora da medição: ${itens[0].label}` : "";
                             },
-                            label(context) {
-                                const val = context.parsed.y;
-                                if (val === null || val === undefined) return null;
-                                const unidade = String(comp.unidadeEixoY || "").includes("GB") ? " GB" : "%";
-                                return `${context.dataset.label}: ${val}${unidade}`;
+                            label(contexto) {
+                                const valor = contexto.parsed.y;
+                                if (valor === null || valor === undefined) return null;
+                                return `${contexto.dataset.label}: ${valor}%`;
                             }
                         }
                     }
                 },
                 scales: {
                     x: {
-                        ticks: { color: '#94a3b8', font: { size: 9 }, maxTicksLimit: 10 },
-                        grid: { color: '#1e293b' },
+                        ticks: { color: "#94a3b8", font: { size: 11 }, maxTicksLimit: 10 },
+                        grid: { color: "#1e293b" },
                         title: {
                             display: true,
                             text: "Hora da Medição (10 leituras)",
                             color: "#94a3b8",
-                            font: { size: 9 }
+                            font: { size: 11 }
                         }
                     },
                     y: {
-                        ticks: { color: '#94a3b8', font: { size: 9 } },
-                        grid: { color: '#1e293b' },
+                        ticks: { color: "#94a3b8", font: { size: 11 } },
+                        grid: { color: "#1e293b" },
                         title: {
                             display: true,
-                            text: comp.unidadeEixoY || "Valor Atual",
+                            text: item.unidadeEixoY || "Valor Atual",
                             color: "#94a3b8",
-                            font: { size: 9 }
+                            font: { size: 11 }
                         }
                     }
                 }
             }
         });
 
-        const ctxDeg = document.getElementById('graficoDegradacaoRisco').getContext('2d');
-        if (chartDegradacaoInstance) chartDegradacaoInstance.destroy();
+        const ctxRisco = document.getElementById("graficoDegradacaoRisco").getContext("2d");
+        if (grafRisco) grafRisco.destroy();
 
-        chartDegradacaoInstance = new Chart(ctxDeg, {
-            type: 'line',
+        grafRisco = new Chart(ctxRisco, {
+            type: "line",
             data: {
                 labels: labels10,
                 datasets: [{
-                    label: 'Risco Acumulado (%)',
+                    label: "Risco Acumulado (%)",
                     data: risco10,
-                    borderColor: '#ef4444',
-                    backgroundColor: 'rgba(239, 68, 68, 0.14)',
-                    borderWidth: 2,
+                    borderColor: "#ef4444",
+                    backgroundColor: "rgba(239, 68, 68, 0.14)",
+                    borderWidth: 2.5,
                     fill: true,
                     tension: 0.3,
                     pointRadius: raiosReal,
-                    pointHoverRadius: 5
+                    pointHoverRadius: 6
                 }]
             },
-            plugins: [ancoraLinhaPlugin],
+            plugins: [pluginAncora],
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 interaction: { mode: "index", intersect: false },
                 plugins: {
-                    legend: { labels: { color: '#fff', font: { size: 9 } } },
-                    ancoraLinhaPlugin: {
-                        valor: comp.limiarRisco,
-                        rotulo: comp.rotuloRisco,
+                    legend: { labels: { color: "#fff", font: { size: 11 } } },
+                    pluginAncora: {
+                        valor: item.limiarRisco,
+                        rotulo: item.rotuloRisco,
                         cor: "#facc15",
-                        dash: [5, 4],
+                        tracejado: [5, 4],
                         espessura: 1.5
                     },
                     tooltip: {
                         callbacks: {
-                            title(items) {
-                                return items.length ? `Hora da medição: ${items[0].label}` : "";
+                            title(itens) {
+                                return itens.length ? `Hora da medição: ${itens[0].label}` : "";
                             },
-                            label(context) {
-                                const val = context.parsed.y;
-                                if (val === null || val === undefined) return null;
-                                const faixa = val >= 75 ? "Crítico" : val >= 40 ? "Moderado" : "Baixo";
-                                return `${context.dataset.label}: ${val}% (${faixa})`;
+                            label(contexto) {
+                                const valor = contexto.parsed.y;
+                                if (valor === null || valor === undefined) return null;
+                                const faixa = valor >= 75 ? "Crítico" : valor >= 40 ? "Moderado" : "Baixo";
+                                return `${contexto.dataset.label}: ${valor}% (${faixa})`;
                             }
                         }
                     }
                 },
                 scales: {
                     x: {
-                        ticks: { color: '#94a3b8', font: { size: 9 }, maxTicksLimit: 10 },
-                        grid: { color: '#1e293b' },
+                        ticks: { color: "#94a3b8", font: { size: 11 }, maxTicksLimit: 10 },
+                        grid: { color: "#1e293b" },
                         title: {
                             display: true,
                             text: "Hora da Medição (10 leituras)",
                             color: "#94a3b8",
-                            font: { size: 9 }
+                            font: { size: 11 }
                         }
                     },
                     y: {
                         min: 0,
                         max: 100,
-                        ticks: { color: '#94a3b8', font: { size: 9 } },
-                        grid: { color: '#1e293b' },
+                        ticks: { color: "#94a3b8", font: { size: 11 } },
+                        grid: { color: "#1e293b" },
                         title: {
                             display: true,
                             text: "Probabilidade (%)",
                             color: "#94a3b8",
-                            font: { size: 9 }
+                            font: { size: 11 }
                         }
                     }
                 }
@@ -818,54 +690,42 @@
         });
     }
 
-    async function carregarDadosController(idEmpresa = "1", idServidor = "1") {
+    async function inicializarDashboard() {
+        if (usarMock) {
+            mudarComponente(compAtual);
+            return;
+        }
+
         try {
             const params = new URLSearchParams(window.location.search);
-            const empresaId = params.get("idEmpresa") || sessionStorage.ID_EMPRESA || idEmpresa;
-            const servidorId = params.get("idServidor") || idServidor;
+            const idEmpresa = params.get("idEmpresa") || sessionStorage.ID_EMPRESA || "1";
+            const idServidor = params.get("idServidor") || "1";
 
-            const resposta = await fetch(`/servidores/predicao/${encodeURIComponent(empresaId)}/${encodeURIComponent(servidorId)}`);
+            const resposta = await fetch(`/servidores/predicao/${encodeURIComponent(idEmpresa)}/${encodeURIComponent(idServidor)}`);
+            if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
 
-            if (!resposta.ok) {
-                throw new Error(`HTTP ${resposta.status}`);
-            }
+            const dadosRes = await resposta.json();
+            const fonte = dadosRes.dashboard_predicao || dadosRes;
+            const ultReg = Array.isArray(dadosRes.registros) && dadosRes.registros.length > 0
+                ? dadosRes.registros[dadosRes.registros.length - 1]
+                : null;
+            const horarios = extrairHorarios(dadosRes.registros);
 
-            const dadosApi = await resposta.json();
-            const fonte = dadosApi.dashboard_predicao || dadosApi;
-
-            if (fonte.hostname || fonte.servidor) {
-                const nomeSrv = fonte.hostname || fonte.servidor;
+            const nomeServidor = fonte.hostname || fonte.servidor || (ultReg && ultReg.hostname);
+            if (nomeServidor) {
                 document.getElementById("servidor-titulo").innerHTML =
-                    `${nomeSrv} <span class="subtitulo-servidor-preditivo">(Análise Preditiva e Diagnóstico)</span>`;
+                    `${nomeServidor} <span class="subtitulo-servidor-preditivo">(Análise Preditiva e Diagnóstico)</span>`;
             }
 
-            if (fonte.health_score !== undefined || fonte.healthScore !== undefined) {
-                const hs = fonte.health_score ?? fonte.healthScore;
-                document.getElementById("health-score").innerText = typeof hs === "number" ? `${hs}%` : String(hs);
-            }
-
-            if (fonte.health_status || fonte.healthStatus) {
-                document.getElementById("health-status").innerText = fonte.health_status || fonte.healthStatus;
-            }
-
-            if (fonte.cpu) dadosAvancados.cpu = normalizarComponente(dadosAvancados.cpu, fonte.cpu, "cpu");
-            if (fonte.ram) dadosAvancados.ram = normalizarComponente(dadosAvancados.ram, fonte.ram, "ram");
-            if (fonte.disco) dadosAvancados.disco = normalizarComponente(dadosAvancados.disco, fonte.disco, "disco");
-
-            if (Array.isArray(dadosApi.registros)) {
-                aplicarRegistrosOuro(dadosApi.registros, fonte);
-            }
+            if (fonte.cpu) dadosComp.cpu = aplicarDadosJson(dadosComp.cpu, fonte.cpu, horarios);
+            if (fonte.ram) dadosComp.ram = aplicarDadosJson(dadosComp.ram, fonte.ram, horarios);
+            if (fonte.disco) dadosComp.disco = aplicarDadosJson(dadosComp.disco, fonte.disco, horarios);
         } catch (erro) {
-            console.warn("Não foi possível carregar dados do controller, mantendo dados locais:", erro);
+            console.warn("API indisponível, usando dados mockados:", erro);
         } finally {
-            mudarComponente(componenteAtual);
+            mudarComponente(compAtual);
         }
     }
 
-    window.onload = function () {
-        if (typeof escreverNavbar === "function") {
-            escreverNavbar();
-        }
-        carregarDadosController("1", "1");
-    };
+    window.addEventListener("DOMContentLoaded", inicializarDashboard);
 </script>
