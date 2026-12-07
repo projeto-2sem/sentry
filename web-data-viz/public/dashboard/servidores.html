@@ -118,7 +118,7 @@
                 <div class="servidores-container">
                     <div class="div-problemas">
                         <div class="problemas-header">
-                            <span class="span">Problemas</span>
+                            <span class="span section-title">Problemas</span>
                         </div>
                         <div class="scrollbar-problemas">
                             <table id="table-alertas">
@@ -128,20 +128,6 @@
                                     <th>Métrica</th>
                                     <th>Gravidade</th>
                                     <th></th>
-                                </tr>
-                                <tr>
-                                    <td class="table-titulo">SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo_critico">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
-                                </tr>
-                                <tr>
-                                    <td>SRV</td>
-                                    <td>CPU</td>
-                                    <td>98%</td>
-                                    <td class="tipo">CRÍTICO</td>
-                                    <td><button>Detalhes</button></td>
                                 </tr>
                             </table>
                         </div>
@@ -159,86 +145,7 @@
                                 <button class="btn-buscar" onclick="pesquisarServidor()"><span> Buscar </span></button>
                             </div>
                             <div class="server-list" id="serverList">
-                                <article class="server-card dark-card">
-                                    <header class="server-card-header">
-                                        <div class="server-card-details">
-                                            <span class="badge-status badge-ativo">
-                                                Ativo
-                                            </span>
-
-                                            <p class="server-info-text">
-                                                Instalação: 01/10/2025
-                                                <span class="separator">|</span>
-                                                Dell PowerEdge R750
-                                                <span class="separator">|</span>
-                                                MAC: 00:50:56:a3:4c:13
-                                            </p>
-                                        </div>
-
-                                        <div class="server-card-actions">
-                                            <div title="prioridade atuação">
-                                                <span class="tipo_alta">CRÍTICO</span>
-                                            </div>
-
-                                            <button class="btn-action" title="Excluir">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-
-                                            <button class="btn-action" title="Editar">
-                                                <i class="bi bi-pencil-square"></i>
-                                            </button>
-
-                                            <button class="btn-action btn-expand" title="Expandir Métricas">
-                                                <i class="bi bi-chevron-down"></i>
-                                            </button>
-                                        </div>
-                                    </header>
-
-                                    <div>
-                                        <p class="server-name">Servidor Arquivos e Storage (SRV-FILE-01)</p>
-                                        <button>k</button>
-                                    </div>
-
-                                    <div class="server-metrics-container" style="display: none;">
-                                        <div class="metrics-content">
-                                            <button></button>
-                                            <div class="metrics-right-panel metrics-right-panel-4">
-                                                <div class="gauge-wrapper">
-                                                    <span>CPU</span>
-                                                    <div class="gauge-canvas-container">
-                                                        <canvas id="gauge-cpu-3"></canvas>
-                                                        <div class="gauge-text">5%</div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="gauge-wrapper">
-                                                    <span>RAM</span>
-                                                    <div class="gauge-canvas-container">
-                                                        <canvas id="gauge-ram-3"></canvas>
-                                                        <div class="gauge-text">5%</div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="gauge-wrapper">
-                                                    <span>DISCO</span>
-                                                    <div class="gauge-canvas-container">
-                                                        <canvas id="gauge-disco-3"></canvas>
-                                                        <div class="gauge-text">5%</div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="gauge-wrapper esconder">
-                                                    <span>PACOTES</span>
-                                                    <div class="gauge-canvas-container">
-                                                        <canvas id="gauge-pacote-3"></canvas>
-                                                        <div class="gauge-text">0.1%</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </article>
+                                
                             </div>
                         </div>
                     </div>
@@ -1016,9 +923,10 @@
         </div>
         <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
-                <span>Total</span>
+                <span>Swap atual</span>
+                <span class="text-kpi">${swap.toFixed(2)}GB</span>
             </div>
-            <h2>${memory_total_gb.toFixed(2)}GB</h2>
+            <h2>${swap_percent.toFixed(2)}%</h2>
         </div>
         <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
@@ -1029,23 +937,22 @@
         </div>
         <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
-                <span>Swap usada</span>
-                <span class="text-kpi">${swap.toFixed(2)}GB</span>
+                <span>Swap disponível</span>
+                <span class="text-kpi">${swap_disponivel.toFixed(2)}GB</span>
             </div>
-            <h2>${swap_percent.toFixed(2)}%</h2>
+            <h2>${total_percent_swap.toFixed(2)}%</h2>
+        </div>
+        <div class="content-metrica" style="height: 100px; padding: 15px;">
+            <div>
+                <span>Total</span>
+            </div>
+            <h2>${memory_total_gb.toFixed(2)}GB</h2>
         </div>
         <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
                 <span>Swap total</span>
             </div>
             <h2>${swap_total.toFixed(2)}GB</h2>
-        </div>
-        <div class="content-metrica" style="height: 100px; padding: 15px;">
-            <div>
-                <span>Swap disponível</span>
-                <span class="text-kpi">${swap_disponivel.toFixed(2)}GB</span>
-            </div>
-            <h2>${total_percent_swap.toFixed(2)}%</h2>
         </div>
     `;
         } else if (componente == "disco") {
@@ -1054,7 +961,7 @@
             div.innerHTML = `
         <div class="content-metrica ${situacaoClass}" style="height: 100px; padding: 15px;">
             <div>
-                <span>Espaço utilizado</span>
+                <span>Atual</span>
                 <span class="text-kpi">${atual.toFixed(2)}GB</span>
             </div>
             <h2>${atual_percent.toFixed(2)}%</h2>
@@ -1062,14 +969,14 @@
 
         <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
-                <span>Espaço total</span>
+                <span>Total</span>
             </div>
             <h2>${disk_total.toFixed(2)}GB</h2>
         </div>
 
         <div class="content-metrica" style="height: 100px; padding: 15px;">
             <div>
-                <span>Espaço disponível</span>
+                <span>Disponível</span>
                 <span class="text-kpi">${disponivel_percent.toFixed(2)}GB</span>
             </div>
             <h2>${total_percent.toFixed(2)}%</h2>
