@@ -654,7 +654,7 @@
             valoresCriticos: valoresCriticos
         };
     }
-
+    
     function contarAlertasNoGrafico(lista, dadosGrafico) {
 
         var periodo = document.getElementById("selectPeriodo").value;
@@ -697,10 +697,14 @@
 
                         tipo = tipo.toUpperCase();
 
-                        if (tipo == "ALERTA") {
+                        if (tipo == "ATENCAO" || tipo == "ALERTA") {
+
                             dadosGrafico.valores[j]++;
+
                         } else if (tipo == "CRITICO" || tipo == "CRÍTICO") {
+
                             dadosGrafico.valoresCriticos[j]++;
+
                         }
                     }
                 }
