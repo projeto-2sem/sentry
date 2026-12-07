@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="../css/server-alertas.css">
 </head>
 
-<body onload="listarServidoresEmpresa()">
+<body onload="">
     <div class="container">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar_top_wrapper">
@@ -153,10 +153,10 @@
                             <div class="color" style="background-color: #e59438;"></div>
                             <p>Disco</p>
                         </div>
-                        <div class="legend">
+                        <!-- <div class="legend">
                             <div class="color" style="background-color: #58c1c7;"></div>
                             <p>Rede</p>
-                        </div>
+                        </div> -->
                     </div>
                     <div class="panel_header">
                         <div>
@@ -182,7 +182,7 @@
 <script src="../js/global-functions.js"></script>
 <script>
 
-    escrevernavbar(sessionStorage.CARGO)
+    escreverNavbar("gestor")
 
     document.getElementById("date_now").innerHTML = diaAtual()
 
@@ -209,151 +209,7 @@
         }
     }
 
-
-    async function atualizarGrafico() {
-        const servidor = idServidor;
-        const periodo = document.getElementById('selectPeriodo').value;
-
-        if (!servidor || !periodo) return;
-
-        const resposta = await fetch(`/servidores/${servidor}/alertas?periodo=${periodo}`);
-        const dados = await resposta.json();
-
-        let datas = [];
-        let criticos = [];
-        let atencao = [];
-        let total = [];
-
-
-        for (let i = 0; i < dados.length; i++) {
-            let data = dados[i].data.split('T')[0];
-
-            if (!datas.includes(data)) {
-                datas.push(data);
-                criticos.push(0);
-                atencao.push(0);
-            }
-
-            let indice = datas.indexOf(data);
-
-            if (dados[i].tipo_alerta === 'critico') {
-                criticos[indice] += Number(dados[i].total);
-            } else {
-                atencao[indice] += Number(dados[i].total);
-            }
-        }
-
-
-        for (let i = 0; i < datas.length; i++) {
-            total.push(criticos[i] + atencao[i]);
-        }
-
-        let previsaoCritico = preverProximo(criticos);
-        let previsaoAtencao = preverProximo(atencao);
-        let previsaoTotal = previsaoCritico + previsaoAtencao;
-
-
-        let rotulos = [];
-        let corCritico = [];
-        let corAtencao = [];
-        let colunasCritico = [];
-        let colunasAtencao = [];
-        let linhaTotal = [];
-
-        for (let i = 0; i < datas.length; i++) {
-            rotulos.push(datas[i]);
-            corCritico.push('#ef4444');
-            corAtencao.push('#f59e0b');
-            colunasCritico.push(criticos[i]);
-            colunasAtencao.push(atencao[i]);
-            linhaTotal.push(total[i]);
-        }
-
-        rotulos.push('Previsão');
-        corCritico.push('rgba(239, 68, 68, 0.4)');
-        corAtencao.push('rgba(245, 158, 11, 0.4)');
-        colunasCritico.push(previsaoCritico);
-        colunasAtencao.push(previsaoAtencao);
-        linhaTotal.push(previsaoTotal);
-
-        grafico.data.labels = rotulos;
-
-        grafico.data.datasets[0].data = colunasCritico;
-        grafico.data.datasets[0].backgroundColor = corCritico;
-
-        grafico.data.datasets[1].data = colunasAtencao;
-        grafico.data.datasets[1].backgroundColor = corAtencao;
-
-        grafico.data.datasets[2].data = linhaTotal;
-
-        grafico.update();
-
-
-        let mediana = calcularMediana(total);
-
-        let ultimo = total[total.length - 1];
-        let tendencia = 0;
-
-        if (ultimo > 0) {
-            tendencia = Math.round(((previsaoTotal - ultimo) / ultimo) * 100);
-        }
-
-        let sinal = "";
-        if (tendencia > 0) {
-            sinal = "+";
-        }
-
-        medianaKpi.innerHTML = mediana;
-        previsaoKpi.innerHTML = "~" + previsaoTotal;
-        tendenciaKpi.innerHTML = sinal + tendencia + "%";
-    }
-
-
-
-    async function atualizarPizza() {
-        const periodo = document.getElementById('selectPeriodo').value;
-        const servidor = 1;
-
-        const resposta = await fetch(`/servidores/${servidor}/alertas-componentes?periodo=${periodo}`);
-        const dados = await resposta.json();
-
-
-        let coresPorComponente = {
-            'CPU': '#38d866',
-            'RAM': '#ae3c6f',
-            'Disco': '#e59438',
-            'Rede': '#58c1c7'
-        };
-
-        let componentes = [];
-        let totais = [];
-        let cores = [];
-        let componenteMaisFalhas = "Nenhum";
-        let maior = 0;
-
-        for (let i = 0; i < dados.length; i++) {
-            let nome = dados[i].tipoComponente;
-            let qtd = Number(dados[i].totalAlertas);
-
-            componentes.push(nome);
-            totais.push(qtd);
-            cores.push(coresPorComponente[nome]);
-
-            if (qtd > maior) {
-                maior = qtd;
-                componenteMaisFalhas = nome;
-            }
-        }
-
-        graficoComponentes.data.labels = componentes;
-        graficoComponentes.data.datasets[0].data = totais;
-        graficoComponentes.data.datasets[0].backgroundColor = cores;
-        graficoComponentes.update();
-
-        componenteKpi.innerHTML = componenteMaisFalhas;
-    }
-
-    // Gráfico de linha com barras
+    console.log("INICIO do script");
 
     const grafico = new Chart(document.getElementById('grafico_historico'), {
         type: 'bar',
@@ -424,10 +280,155 @@
         }
     });
 
-    // Atualiza tudo quando carrega a página ou quando muda o filtro no select.
+
+    async function atualizarGrafico() {
+        const servidor = idServidor;
+        const periodo = document.getElementById('selectPeriodo').value;
+
+        if (!servidor || !periodo) return;
+
+        const resposta = await fetch(`/servidores/${servidor}/alertas?periodo=${periodo}`);
+        const dados = await resposta.json();
+        console.log('1) dados:', dados);
+
+        let datas = [];
+        let criticos = [];
+        let atencao = [];
+        let total = [];
+
+
+        for (let i = 0; i < dados.length; i++) {
+            let data = dados[i].data.split('T')[0];
+
+            if (!datas.includes(data)) {
+                datas.push(data);
+                criticos.push(0);
+                atencao.push(0);
+            }
+
+            let indice = datas.indexOf(data);
+
+            if (dados[i].tipo_alerta === 'critico') {
+                criticos[indice] += Number(dados[i].total);
+            } else {
+                atencao[indice] += Number(dados[i].total);
+            }
+        }
+
+
+        for (let i = 0; i < datas.length; i++) {
+            total.push(criticos[i] + atencao[i]);
+        }
+
+        console.log('2) antes da previsao', typeof preverProximo, typeof calcularMediana);
+        let previsaoCritico = preverProximo(criticos);
+        let previsaoAtencao = preverProximo(atencao);
+        let previsaoTotal = previsaoCritico + previsaoAtencao;
+
+
+        let rotulos = [];
+        let corCritico = [];
+        let corAtencao = [];
+        let colunasCritico = [];
+        let colunasAtencao = [];
+        let linhaTotal = [];
+
+        for (let i = 0; i < datas.length; i++) {
+            rotulos.push(datas[i]);
+            corCritico.push('#ef4444');
+            corAtencao.push('#f59e0b');
+            colunasCritico.push(criticos[i]);
+            colunasAtencao.push(atencao[i]);
+            linhaTotal.push(total[i]);
+        }
+
+        rotulos.push('Previsão');
+        corCritico.push('rgba(239, 68, 68, 0.4)');
+        corAtencao.push('rgba(245, 158, 11, 0.4)');
+        colunasCritico.push(previsaoCritico);
+        colunasAtencao.push(previsaoAtencao);
+        linhaTotal.push(previsaoTotal);
+
+        grafico.data.labels = rotulos;
+
+        grafico.data.datasets[0].data = colunasCritico;
+        grafico.data.datasets[0].backgroundColor = corCritico;
+
+        grafico.data.datasets[1].data = colunasAtencao;
+        grafico.data.datasets[1].backgroundColor = corAtencao;
+
+        grafico.data.datasets[2].data = linhaTotal;
+        console.log('3) vai atualizar', rotulos, colunasCritico, colunasAtencao);
+        grafico.update();
+
+
+        let mediana = calcularMediana(total);
+
+        let ultimo = total[total.length - 1];
+        let tendencia = 0;
+
+        if (ultimo > 0) {
+            tendencia = Math.round(((previsaoTotal - ultimo) / ultimo) * 100);
+        }
+
+        let sinal = "";
+        if (tendencia > 0) {
+            sinal = "+";
+        }
+
+        medianaKpi.innerHTML = mediana;
+        previsaoKpi.innerHTML = "~" + previsaoTotal;
+        tendenciaKpi.innerHTML = sinal + tendencia + "%";
+    }
+
+
+
+    async function atualizarPizza() {
+        const periodo = document.getElementById('selectPeriodo').value;
+        const servidor = idServidor;
+
+        const resposta = await fetch(`/servidores/${servidor}/alertas-componentes?periodo=${periodo}`);
+        const dados = await resposta.json();
+
+
+        let coresPorComponente = {
+            'cpu': '#38d866',
+            'ram': '#ae3c6f',
+            'disco': '#e59438'
+        };
+
+        let componentes = [];
+        let totais = [];
+        let cores = [];
+        let componenteMaisFalhas = "Nenhum";
+        let maior = 0;
+
+        for (let i = 0; i < dados.length; i++) {
+            let nome = dados[i].tipoComponente;
+            let qtd = Number(dados[i].totalAlertas);
+
+            componentes.push(nome);
+            totais.push(qtd);
+            cores.push(coresPorComponente[nome]);
+
+            if (qtd > maior) {
+                maior = qtd;
+                componenteMaisFalhas = nome;
+            }
+        }
+
+        graficoComponentes.data.labels = componentes;
+        graficoComponentes.data.datasets[0].data = totais;
+        graficoComponentes.data.datasets[0].backgroundColor = cores;
+        graficoComponentes.update();
+
+        componenteKpi.innerHTML = componenteMaisFalhas;
+    }
+
 
     document.addEventListener("DOMContentLoaded", () => {
         const selectPeriodo = document.getElementById("selectPeriodo");
+        console.log("script carregou, readyState:", document.readyState);
 
         function atualizarTudo() {
             atualizarGrafico();

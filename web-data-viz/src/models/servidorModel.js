@@ -79,28 +79,28 @@ function editar(idServer, hostName, modeloId, situacao, apelido, regiao) {
 }
 
 function adicionar(empresaId,
-        hostName,
-        apelido,
-        modelo,
-        macAddress,
-        so,
-        regiao,
-        cpu,
-        ram,
-        disco,
-        rede,
-        atencaoCpu,
-        atencaoRam,
-        atencaoDisco,
-        atencaoPacote,
-        atencaoAtraso,
-        atencaoLatencia,
-        criticoCpu,
-        criticoRam,
-        criticoDisco,
-        criticoPacote,
-        criticoAtraso,
-        criticoLatencia) {
+    hostName,
+    apelido,
+    modelo,
+    macAddress,
+    so,
+    regiao,
+    cpu,
+    ram,
+    disco,
+    rede,
+    atencaoCpu,
+    atencaoRam,
+    atencaoDisco,
+    atencaoPacote,
+    atencaoAtraso,
+    atencaoLatencia,
+    criticoCpu,
+    criticoRam,
+    criticoDisco,
+    criticoPacote,
+    criticoAtraso,
+    criticoLatencia) {
     var instrucaoSql = `
         INSERT INTO servidor (hostname, mac, empresaId, modelo, sistemaOperacionalId, apelido, status) 
         VALUES ("${hostName}", "A1:B2:C3:D4:E5:F6", ${idEmpresa}, '${modelo}', '${so}', '${apelido}', ${situacao});
@@ -180,16 +180,16 @@ function listarServidoresEmpresa(idEmpresa) {
 }
 
 function buscarAlertasK(idServidor, periodo) {
-    let filtro = "created_at >= CURDATE() - INTERVAL 6 DAY"; // semanal: últimos 7 dias
-    let agrupar = "DATE(created_at)";                        // dia a dia
+    let filtro = "created_at >= CURDATE() - INTERVAL 6 DAY";   // semanal: últimos 7 dias
+    let agrupar = "DATE_FORMAT(created_at, '%Y-%m-%d')";       // dia a dia
 
     if (periodo == 'mensal') {
-        filtro = "MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())";
+        filtro = "created_at >= CURDATE() - INTERVAL 29 DAY";  // mensal: últimos 30 dias
     }
 
     if (periodo == 'anual') {
-        filtro = "YEAR(created_at) = YEAR(CURDATE())";
-        agrupar = "DATE_FORMAT(created_at, '%Y-%m-01')";     // mês a mês
+        filtro = "created_at >= DATE_FORMAT(CURDATE() - INTERVAL 11 MONTH, '%Y-%m-01')"; // últimos 12 meses
+        agrupar = "DATE_FORMAT(created_at, '%Y-%m-01')";       // mês a mês
     }
 
     const instrucao = `
@@ -207,15 +207,15 @@ function buscarAlertasK(idServidor, periodo) {
     return database.executar(instrucao);
 }
 
-function listarAlertasPorComponenteEPeriodo(periodo) {
-    let filtro = "created_at >= CURDATE() - INTERVAL 6 DAY";  // semanal: últimos 7 dias
+function listarAlertasPorComponenteEPeriodo(idServidor, periodo) {
+    let filtro = "created_at >= CURDATE() - INTERVAL 6 DAY";   // semanal
 
     if (periodo == 'mensal') {
-        filtro = "MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())";
+        filtro = "created_at >= CURDATE() - INTERVAL 29 DAY";  // mensal
     }
 
     if (periodo == 'anual') {
-        filtro = "YEAR(created_at) = YEAR(CURDATE())";
+        filtro = "created_at >= DATE_FORMAT(CURDATE() - INTERVAL 11 MONTH, '%Y-%m-01')"; // anual
     }
 
     const instrucao = `
@@ -223,7 +223,8 @@ function listarAlertasPorComponenteEPeriodo(periodo) {
             componente AS tipoComponente,
             COUNT(id) AS totalAlertas
         FROM alertas
-        WHERE ${filtro}
+        WHERE servidorId = ${Number(idServidor)}
+          AND ${filtro}
         GROUP BY componente
         ORDER BY componente ASC;
     `;

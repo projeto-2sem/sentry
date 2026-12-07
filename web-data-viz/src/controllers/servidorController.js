@@ -257,16 +257,12 @@ function listarServidoresEmpresa(req, res) {
 }
 
 function buscarAlertasPorComponente(req, res) {
-    // Pega o período da query (ex: ?periodo=7+DAY ou 30+DAY), se não vier, assume '7 DAY'
-    const periodo = req.query.periodo || '7 DAY';
+    const idServidor = req.params.idServidor;
+    const periodo = req.query.periodo || 'semanal';
 
-    servidorModel.listarAlertasPorComponenteEPeriodo(periodo)
+    servidorModel.listarAlertasPorComponenteEPeriodo(idServidor, periodo)
         .then(function (resultado) {
-            if (resultado.length > 0) {
-                res.status(200).json(resultado);
-            } else {
-                res.status(204).send("Nenhum resultado encontrado!");
-            }
+            res.status(200).json(resultado);
         }).catch(function (erro) {
             console.log(erro);
             res.status(500).json(erro.sqlMessage);
