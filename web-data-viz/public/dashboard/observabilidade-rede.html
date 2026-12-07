@@ -1869,80 +1869,106 @@
         return `0 / 0`;
     }
 
-    function atualizarCardPrioridade(kpis, dadosRanking = []) {
-        const card = document.getElementById("kpi-card-criticos");
-        const dot = document.getElementById("kpi-dot-criticos");
-        const icon = document.getElementById("kpi-icon-criticos");
+ function atualizarCardPrioridade(kpis, dadosRanking = []) {
+    const card = document.getElementById("kpi-card-criticos");
+    const dot = document.getElementById("kpi-dot-criticos");
+    const icon = document.getElementById("kpi-icon-criticos");
 
-        const prioridade = (kpis && kpis.cardPrioridade) || {};
-        const ordenados = ordenarServidoresRanking(dadosRanking);
-        const maisCritico = ordenados[0] || (Array.isArray(prioridade.detalhes) ? prioridade.detalhes[0] : null);
+    const prioridade = (kpis && kpis.cardPrioridade) || {};
+    const ordenados = ordenarServidoresRanking(dadosRanking);
+    const maisCritico = ordenados[0] || (Array.isArray(prioridade.detalhes) ? prioridade.detalhes[0] : null);
 
-        const estadoMaisCritico = maisCritico ? normalizarEstado(maisCritico.estadoRede) : null;
-        const tipo = estadoMaisCritico || prioridade.tipo || "OK";
-        const totalCriticos = ordenados.filter(item => normalizarEstado(item.estadoRede) === "CRITICO").length;
-        const valor = ordenados.length > 0 ? totalCriticos : Number(prioridade.valor || 0);
+    const estadoMaisCritico = maisCritico ? normalizarEstado(maisCritico.estadoRede) : null;
+    const tipo = estadoMaisCritico || prioridade.tipo || "OK";
 
-        if (card) card.style.borderLeftColor = corStatus(tipo);
-        if (dot) dot.style.backgroundColor = corStatus(tipo);
-        if (icon) icon.style.color = corStatus(tipo);
+    // Conta conforme o estado prioritário atual (Crítico ou Atenção)
+    const totalCriticos = ordenados.filter(item => normalizarEstado(item.estadoRede) === "CRITICO").length;
+    const totalAtencao = ordenados.filter(item => normalizarEstado(item.estadoRede) === "ATENCAO").length;
 
-        const tituloEl = document.getElementById("titulo-prioridade");
-        const valorEl = document.getElementById("valor-criticos");
-        const detalhesEl = document.getElementById("detalhes-prioridade");
-        const perdaEl = document.getElementById("valor-perda-pacotes");
-        const subtextoPerdaEl = document.getElementById("detalhes-perda-pacotes");
-        const atrasoEl = document.getElementById("valor-taxa-atraso");
-
-        if (tituloEl) {
-            tituloEl.innerText = prioridade.titulo || "Prioridade de Rede";
-        }
-
-        if (valorEl) {
-            valorEl.innerText = String(valor);
-        }
-
-        if (detalhesEl) {
-            if (tipo === "CRITICO" && maisCritico) {
-                const metricas =
-                    Array.isArray(maisCritico.metricasEstouradas) &&
-                        maisCritico.metricasEstouradas.length > 0
-                        ? maisCritico.metricasEstouradas.join(", ")
-                        : "crítico";
-
-                detalhesEl.innerText = `Mais crítico: ${maisCritico.servidor} (${metricas})`;
-            } else if (tipo === "ATENCAO" && maisCritico) {
-                const metricaAtencao =
-                    (Array.isArray(maisCritico.metricasEstouradas) &&
-                        maisCritico.metricasEstouradas[0]) ||
-                    maisCritico.metrica ||
-                    prioridade.metrica ||
-                    "rede";
-
-                detalhesEl.innerText = `Maior atenção: ${maisCritico.servidor} (${metricaAtencao})`;
-            } else {
-                detalhesEl.innerText =
-                    "Nenhum risco crítico identificado no intervalo.";
-            }
-        }
-
-        const taxaPerdaNum = Number((kpis && kpis.taxaPacotesPerdidosPct) || 0);
-        const taxaPerdaPct = taxaPerdaNum.toFixed(2);
-        const taxaEntreguePct = Math.max(0, 100 - taxaPerdaNum).toFixed(2);
-
-        if (perdaEl) {
-            perdaEl.innerText = `${taxaPerdaPct} / 100%`;
-        }
-
-        if (subtextoPerdaEl) {
-            subtextoPerdaEl.innerText = `${taxaEntreguePct}% dos pacotes entregues no período`;
-        }
-
-        if (atrasoEl) {
-            atrasoEl.innerText =
-                `${Number((kpis && kpis.variacaoAtrasosMs) || 0).toFixed(2)} ms`;
+    let valor = Number(prioridade.valor || 0);
+    if (ordenados.length > 0) {
+        if (tipo === "CRITICO") {
+            valor = totalCriticos;
+        } else if (tipo === "ATENCAO") {
+            valor = totalAtencao;
+        } else {
+            valor = 0;
         }
     }
+
+    if (card) card.style.borderLeftColor = corStatus(tipo);
+    if (dot) dot.style.backgroundColor = corStatus(tipo);
+    if (icon) {
+        icon.style.color = corStatus(tipo);
+        // Troca o triângulo de alerta pelo escudo no estado estável (OK)
+        icon.className = tipo === "OK"
+            ? "bi bi-shield-check kpi-icon"
+            : "bi bi-exclamation-triangle kpi-icon";
+    }
+
+    const tituloEl = document.getElementById("titulo-prioridade");
+    const valorEl = document.getElementById("valor-criticos");
+    const detalhesEl = document.getElementById("detalhes-prioridade");
+    const perdaEl = document.getElementById("valor-perda-pacotes");
+    const subtextoPerdaEl = document.getElementById("detalhes-perda-pacotes");
+    const atrasoEl = document.getElementById("valor-taxa-atraso");
+
+    // Padroniza o título de acordo com o estado para evitar contradições no verde
+    if (tituloEl) {
+        if (tipo === "CRITICO") {
+            tituloEl.innerText = "Servidores críticos na região";
+        } else if (tipo === "ATENCAO") {
+            tituloEl.innerText = "Servidores em atenção na região";
+        } else {
+            tituloEl.innerText = "Servidores em risco na região";
+        }
+    }
+
+    if (valorEl) {
+        valorEl.innerText = String(valor);
+    }
+
+    if (detalhesEl) {
+        if (tipo === "CRITICO" && maisCritico) {
+            const metricas =
+                Array.isArray(maisCritico.metricasEstouradas) &&
+                    maisCritico.metricasEstouradas.length > 0
+                    ? maisCritico.metricasEstouradas.join(", ")
+                    : "crítico";
+
+            detalhesEl.innerText = `Mais crítico: ${maisCritico.servidor} (${metricas})`;
+        } else if (tipo === "ATENCAO" && maisCritico) {
+            const metricaAtencao =
+                (Array.isArray(maisCritico.metricasEstouradas) &&
+                    maisCritico.metricasEstouradas[0]) ||
+                maisCritico.metrica ||
+                prioridade.metrica ||
+                "rede";
+
+            detalhesEl.innerText = `Maior atenção: ${maisCritico.servidor} (${metricaAtencao})`;
+        } else {
+            detalhesEl.innerText =
+                "Nenhum risco crítico ou de atenção no intervalo.";
+        }
+    }
+
+    const taxaPerdaNum = Number((kpis && kpis.taxaPacotesPerdidosPct) || 0);
+    const taxaPerdaPct = taxaPerdaNum.toFixed(2);
+    const taxaEntreguePct = Math.max(0, 100 - taxaPerdaNum).toFixed(2);
+
+    if (perdaEl) {
+        perdaEl.innerText = `${taxaPerdaPct} / 100%`;
+    }
+
+    if (subtextoPerdaEl) {
+        subtextoPerdaEl.innerText = `${taxaEntreguePct}% dos pacotes entregues no período`;
+    }
+
+    if (atrasoEl) {
+        atrasoEl.innerText =
+            `${Number((kpis && kpis.variacaoAtrasosMs) || 0).toFixed(2)} ms`;
+    }
+}
 
     // =========================================================
     // TABELA DE RANKING
