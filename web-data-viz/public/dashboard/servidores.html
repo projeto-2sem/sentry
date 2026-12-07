@@ -859,6 +859,10 @@
         listar();
     };
 
+    setInterval(() => {
+        listar();
+    }, 900000);
+
     function listar() {
         listarSO();
 
@@ -956,7 +960,7 @@
             var total_percent = 100 - atual_percent;
             var disponivel_percent = memory_total_gb - atual;
             var swap_total = (servidoresData[posicaoServidor]["historico"]["swap_total"]
-            [servidoresData[posicaoServidor]["historico"]["swap_total"].length - 1]) / (1024 ** 3);
+            [servidoresData[posicaoServidor]["historico"]["swap_total"].length - 1]) / (1024**3);
             var swap_percent = servidoresData[posicaoServidor]["historico"]["swap_percent"]
             [servidoresData[posicaoServidor]["historico"]["swap_percent"].length - 1];
             var swap = swap_percent / 100 * swap_total;
@@ -2072,7 +2076,7 @@
         }
     }
 
-    function telaPredicao(idServidor){
+    function telaPredicao(idServidor) {
         window.location.href = `./dashboardRicardo.html?=${idServidor}`
     }
 
