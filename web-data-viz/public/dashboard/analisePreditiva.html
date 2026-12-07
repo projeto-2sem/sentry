@@ -28,7 +28,8 @@
             <div class="sidebar_mid_wrapper">
                 <ul class="sidebar_list">
                     <a href="servidores.html" id="navbar_servidores">
-                        <li class="sidebar_items selected_items"><i class="bi bi-database"></i><span class="text-sidebar">Servidores</span>
+                        <li class="sidebar_items selected_items"><i class="bi bi-database"></i><span
+                                class="text-sidebar">Servidores</span>
                         </li>
                     </a>
                     <a href="incidentes.html" id="navbar_incidentes">
@@ -40,7 +41,8 @@
                                 class="text-sidebar">Observabilidade de Rede</span></li>
                     </a>
                     <a href="equipe.html" id="navbar_equipe">
-                        <li class="sidebar_items"><i class="bi bi-people-fill"></i><span class="text-sidebar">Equipe</span>
+                        <li class="sidebar_items"><i class="bi bi-people-fill"></i><span
+                                class="text-sidebar">Equipe</span>
                         </li>
                     </a>
                     <a href="ajuda.html" id="navbar_ajuda">
@@ -136,7 +138,8 @@
                                 <h2 class="grafico-titulo">
                                     <i class="bi bi-calculator icone-azul"></i> Regressão Linear & Projeção
                                 </h2>
-                                <span class="grafico-contexto" id="contexto-regressao-txt">Histórico (T-14 a Atual) vs. Projeção • Linha tracejada vermelha = Limite de referência</span>
+                                <span class="grafico-contexto" id="contexto-regressao-txt">Histórico (T-14 a Atual) vs.
+                                    Projeção • Linha tracejada vermelha = Limite de referência</span>
                             </div>
                             <span class="equacao-reta-badge" id="equacao-reta-txt">y = 2.4x + 43.6</span>
                         </div>
@@ -149,9 +152,11 @@
                         <div class="grafico-card-header">
                             <div class="grafico-titulo-grupo">
                                 <h2 class="grafico-titulo">
-                                    <i class="bi bi-shield-shaded icone-vermelho"></i> Probabilidade de Falha Acumulada (%)
+                                    <i class="bi bi-shield-shaded icone-vermelho"></i> Probabilidade de Falha Acumulada
+                                    (%)
                                 </h2>
-                                <span class="grafico-contexto" id="contexto-risco-txt">Risco operacional acumulado (0–100%) • Alerta crítico a partir de 75%</span>
+                                <span class="grafico-contexto" id="contexto-risco-txt">Risco operacional acumulado
+                                    (0–100%) • Alerta crítico a partir de 75%</span>
                             </div>
                             <span class="grafico-meta-tag" id="meta-risco-txt">Limiar crítico: 75%</span>
                         </div>
@@ -172,28 +177,65 @@
                     </div>
 
                     <div class="blocos-diagnostico-wrapper">
-    <div class="bloco-info-direta">
-        <span class="titulo-bloco"><i class="bi bi-search icone-azul"></i> Diagnóstico da Tendência</span>
-        <p id="direto-diagnostico">
-            <span class="texto-destaque-bloco">Alta de +2.4%/h ultrapassou o limite crítico de 80% no histórico recente.</span>
-            <span class="texto-detalhe-bloco">A projeção linear aponta continuidade da elevação nos próximos marcos (+1h e +2h), puxada pelo processo <strong>svchost.exe (45.5%)</strong>.</span>
-            <span class="evidencia-tag evidencia-tag-alerta">Risco acumulado: 92% no marco Atual</span>
-        </p>
-    </div>
+                        <div class="bloco-info-direta">
+                            <span class="titulo-bloco"><i class="bi bi-search icone-azul"></i> Diagnóstico da
+                                Tendência</span>
+                            <p id="direto-diagnostico">
+                                <span class="texto-destaque-bloco">Alta de +2.4%/h ultrapassou o limite crítico de 80%
+                                    no histórico recente.</span>
+                                <span class="texto-detalhe-bloco">A projeção linear aponta continuidade da elevação nos
+                                    próximos marcos (+1h e +2h), puxada pelo processo <strong>svchost.exe
+                                        (45.5%)</strong>.</span>
+                                <span class="evidencia-tag evidencia-tag-alerta">Risco acumulado: 92% no marco
+                                    Atual</span>
+                            </p>
+                        </div>
 
-    <div class="bloco-info-direta">
-        <span class="titulo-bloco"><i class="bi bi-exclamation-diamond icone-amarelo"></i> Impacto na Operação</span>
-        <p id="direto-impacto">
-            <span class="texto-destaque-bloco">Gargalo iminente em requisições SCADA e elevação de latência.</span>
-            <span class="texto-detalhe-bloco">Se o ritmo atual se mantiver, pode haver lentidão ou travamentos na linha de produção ainda antes do encerramento do turno.</span>
-            <span class="evidencia-tag evidencia-tag-alerta">Urgência: Curto prazo (turno atual)</span>
-        </p>
-    </div>
-</div>
+                        <div class="bloco-info-direta">
+                            <span class="titulo-bloco"><i class="bi bi-exclamation-diamond icone-amarelo"></i> Impacto
+                                na Operação</span>
+                            <p id="direto-impacto">
+                                <span class="texto-destaque-bloco">Gargalo iminente em requisições SCADA e elevação de
+                                    latência.</span>
+                                <span class="texto-detalhe-bloco">Se o ritmo atual se mantiver, pode haver lentidão ou
+                                    travamentos na linha de produção ainda antes do encerramento do turno.</span>
+                                <span class="evidencia-tag evidencia-tag-alerta">Urgência: Curto prazo (turno
+                                    atual)</span>
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
             </div>
         </main>
+    </div>
+    <div id="mobile-navbar">
+        <nav class="mobile-navbar">
+            <ul class="sidebar_list_mobile">
+                <a href="servidores.html" id="mobile_servidores">
+                    <li class="sidebar_items_mobile selected_items"><i class="bi bi-database"></i></li>
+                </a>
+                <a href="incidentes.html" id="mobile_incidentes">
+                    <li class="sidebar_items_mobile"><i class="bi bi-exclamation-triangle-fill"></i></li>
+                </a>
+                <a href="observabilidade-rede.html" id="mobile_rede">
+                    <li class="sidebar_items_mobile"><i class="bi bi-broadcast"></i>
+                    </li>
+                </a>
+                <a href="equipe.html" id="mobile_equipe">
+                    <li class="sidebar_items_mobile"><i class="bi bi-people-fill"></i>
+                    </li>
+                </a>
+                <a href="ajuda.html" id="mobile_ajuda">
+                    <li class="sidebar_items_mobile"><i class="bi bi-headset"></i>
+                    </li>
+                </a>
+                <a href="../index.html">
+                    <li class="sidebar_items_mobile"><i class="bi bi-box-arrow-in-right"></i>
+                    </li>
+                </a>
+            </ul>
+        </nav>
     </div>
 </body>
 

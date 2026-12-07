@@ -66,6 +66,24 @@ a {
   background-color: #0f172a;
 }
 
+.sidebar_list_mobile {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+  }
+  .sidebar_items_mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 48px;
+    border: 1px solid #263248;
+    border-top: 3px solid #38bdf8;
+    border-radius: 9px;
+    background-color: #172c46;
+  }
+
 .sidebar_logo img {
   width: 45px;
   height: 45px;
@@ -961,4 +979,11 @@ main {
     font-size: 1.25rem;
     padding: 0.5rem 0.75rem;
   }
+
+  .selected_items {
+  
+  border-top: 3px solid #38bdf8;
+  border-left: none;
+  
+}
 }

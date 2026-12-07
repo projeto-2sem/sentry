@@ -9,10 +9,16 @@ function diaAtual() {
 function escreverNavbar(cargo) {
     if (cargo.toLowerCase() == "gestor") {
         document.getElementById("navbar_servidores").style.display = "none";
+
+        document.getElementById("mobile_servidores").style.display = "none";
     } else {
         document.getElementById("navbar_incidentes").style.display = "none";
         document.getElementById("navbar_rede").style.display = "none";
         document.getElementById("navbar_equipe").style.display = "none";
+
+        document.getElementById("mobile_incidentes").style.display = "none";
+        document.getElementById("mobile_rede").style.display = "none";
+        document.getElementById("mobile_equipe").style.display = "none";
 
     }
 
