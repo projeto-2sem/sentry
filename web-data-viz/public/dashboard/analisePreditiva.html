@@ -204,9 +204,7 @@
 <script>
     const usarMock = false;
 
-    if (typeof escrevernavbar === "function") {
-        escrevernavbar(sessionStorage.CARGO);
-    }
+    escreverNavbar(sessionStorage.CARGO);
 
     const elNomeUsuario = document.getElementById("nome_usuario");
     const elCargoUsuario = document.getElementById("cargo_usuario");
