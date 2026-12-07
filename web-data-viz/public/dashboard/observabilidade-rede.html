@@ -26,7 +26,8 @@
             <div class="sidebar_mid_wrapper">
                 <ul class="sidebar_list">
                     <a href="servidores.html" id="navbar_servidores">
-                        <li class="sidebar_items"><i class="bi bi-database"></i><span class="text-sidebar">Servidores</span>
+                        <li class="sidebar_items"><i class="bi bi-database"></i><span
+                                class="text-sidebar">Servidores</span>
                         </li>
                     </a>
                     <a href="incidentes.html" id="navbar_incidentes">
@@ -38,7 +39,8 @@
                                 class="text-sidebar">Observabilidade de Rede</span></li>
                     </a>
                     <a href="equipe.html" id="navbar_equipe">
-                        <li class="sidebar_items"><i class="bi bi-people-fill"></i><span class="text-sidebar">Equipe</span>
+                        <li class="sidebar_items"><i class="bi bi-people-fill"></i><span
+                                class="text-sidebar">Equipe</span>
                         </li>
                     </a>
                     <a href="ajuda.html" id="navbar_ajuda">
@@ -272,6 +274,8 @@
     let dadosOuroRaw = [];
     let ultimoPayloadGrafico = null;
     let modoGraficoAtual = "latencia_jitter";
+    let intervaloAtualizacaoOuro = null;
+    let atualizandoDadosOuro = false;
 
     const ORDEM_ESTADO = { CRITICO: 0, ATENCAO: 1, OK: 2 };
     const COR_STATUS = {
@@ -886,7 +890,6 @@
     // CONFIGURAÇÃO DOS TICKS  x valores em periodos
     // =========================================================
 
-
     function formatarRotuloEixoX(label) {
         const str = String(label || "");
         // Mantém P+1..P+4 intactos
@@ -909,7 +912,6 @@
 
         return `${dia}/${mes} ${hora}:${min}`;
     }
-
 
     function configurarTicksPeriodo() {
         return {
@@ -954,6 +956,7 @@
             }
         };
     }
+
     function atualizarGraficoPrincipal(payload) {
         ultimoPayloadGrafico = payload;
 
@@ -1051,7 +1054,7 @@
 
             const jitterPointColors = jitter.map(function (_, idx) {
                 if (ancoraIndex === null || idx <= ancoraIndex) {
-                    return "#3b82f6";
+                    return "#a855f7";
                 }
 
                 const previsao = predicao[
@@ -1090,7 +1093,7 @@
                     label: "Jitter",
                     unidade: "ms",
                     data: jitter,
-                    borderColor: "#3b82f6",
+                    borderColor: "#a855f7",
                     borderWidth: 2.5,
                     backgroundColor: "transparent",
                     fill: false,
@@ -1348,6 +1351,7 @@
             });
         });
     }
+
     // =========================================================
     // TRATAMENTO DE DADOS
     // =========================================================
@@ -1380,18 +1384,38 @@
             .toLowerCase();
     }
 
+    function extrairRegiaoItem(item) {
+        if (!item || typeof item !== "object") return "";
+
+        const candidata = item.regiao ?? item.region ?? item.cidade ?? "";
+        const texto = String(candidata).trim();
+
+        if (
+            texto &&
+            texto.toLowerCase() !== "undefined" &&
+            texto.toLowerCase() !== "null"
+        ) {
+            return texto;
+        }
+
+        const host = String(item.apelido || item.hostname || "").toLowerCase();
+        if (host.includes("-sjc-")) return "Sao Jose dos Campos";
+        if (host.includes("-sp-")) return "São Paulo";
+
+        return "";
+    }
+
     function obterRegioesDosRegistros(registros) {
         const mapaRegioes = new Map();
 
         (registros || []).forEach(function (item) {
-            const regiaoOriginal = String(item.regiao || "").trim();
+            const regiaoValida = extrairRegiaoItem(item);
+            if (!regiaoValida) return;
 
-            if (!regiaoOriginal) return;
-
-            const chave = normalizarTextoRegiao(regiaoOriginal);
+            const chave = normalizarTextoRegiao(regiaoValida);
 
             if (!mapaRegioes.has(chave)) {
-                mapaRegioes.set(chave, regiaoOriginal);
+                mapaRegioes.set(chave, regiaoValida);
             }
         });
 
@@ -1491,7 +1515,6 @@
         }
     }
 
-
     function obterIntervaloPeriodoAno(registros) {
         const periodoRaw = (document.getElementById("selectPeriodo")?.value || "mensal").toLowerCase();
         const periodo = periodoRaw === "anual" ? "ano" : (periodoRaw === "mensal" ? "mes" : (periodoRaw === "semanal" ? "semana" : periodoRaw));
@@ -1552,6 +1575,7 @@
             dataFim
         };
     }
+
     function filtrarDadosOuro(registros, ignorarRegiao = false) {
         const regiaoSelecionada =
             document.getElementById("regiaoSelect")?.value || "";
@@ -1571,7 +1595,7 @@
 
             if (ignorarRegiao || !regiaoAlvo) return true;
 
-            return normalizarTextoRegiao(item.regiao) === regiaoAlvo;
+            return normalizarTextoRegiao(extrairRegiaoItem(item)) === regiaoAlvo;
         });
     }
 
@@ -1664,6 +1688,7 @@
 
         return `Operação estável dentro dos limites (${perda}% perda, ${jitter} ms jitter, ${latencia} ms latência).`;
     }
+
     function agregarServidores(registros, limitesAtivo = {}) {
         const mapa = new Map();
 
@@ -1688,11 +1713,13 @@
                     ? `Servidor ${idServidor}`
                     : "Servidor");
 
+            const regiaoItem = extrairRegiaoItem(item);
+
             if (!mapa.has(chave)) {
                 mapa.set(chave, {
                     idServidor: idServidor,
                     servidor: rotulo,
-                    regiao: item.regiao || "",
+                    regiao: regiaoItem,
                     latencias: [],
                     jitters: [],
                     perdas: []
@@ -1700,6 +1727,9 @@
             }
 
             const grupo = mapa.get(chave);
+            if (!grupo.regiao && regiaoItem) {
+                grupo.regiao = regiaoItem;
+            }
 
             grupo.latencias.push(Number(item.net_latency_ms || 0));
             grupo.jitters.push(Number(item.net_jitter_ms || 0));
@@ -1717,8 +1747,8 @@
         };
 
         return Array.from(mapa.values()).map(function (g) {
-            const latenciaTipicaMs = avg(g.latencias);
-            const jitterTipicoMs = avg(g.jitters);
+            const latenciaTipicaMs = calcularMediana(g.latencias) ?? 0;
+            const jitterTipicoMs = calcularMediana(g.jitters) ?? 0;
             const perdaMediaPct = avg(g.perdas);
 
             const limitesServidor = resolverLimitesServidor(g, limitesAtivo);
@@ -1742,103 +1772,59 @@
         });
     }
 
-    // =========================================================
-    // RESUMO DAS REGIÕES
-    // =========================================================
-
     function renderizarResumoRegioesNavbar(
-        registrosPeriodo,
-        regiaoSelecionada,
-        limitesPorServidor = {}
-    ) {
-        const container = document.getElementById("resumoRegioesNavbar");
+    registrosPeriodo,
+    regiaoSelecionada,
+    limitesPorServidor = {}
+) {
+    const container = document.getElementById("resumoRegioesNavbar");
 
-        if (!container) return;
+    if (!container) return;
 
-        const listaRegistros = Array.isArray(registrosPeriodo) ? registrosPeriodo : [];
-        let regioes = obterRegioesDosRegistros(listaRegistros);
-
-        if ((!Array.isArray(regioes) || regioes.length === 0) && regiaoSelecionada) {
-            regioes = [regiaoSelecionada];
-        }
-
-        const resumo = (regioes || []).map(function (regiao) {
-            const alvo = normalizarTextoRegiao(regiao);
-
-            const itensRegiao = listaRegistros.filter(function (r) {
-                const regiaoItem = (r && (r.regiao || r.region)) || regiaoSelecionada || "";
-                return normalizarTextoRegiao(regiaoItem) === alvo;
-            });
-
-            const servidoresRegiao = agregarServidores(itensRegiao, limitesPorServidor);
-
-            return {
-                regiao: regiao,
-                criticos: servidoresRegiao.filter(function (s) {
-                    return normalizarEstado(s.estadoRede || s.estado) === "CRITICO";
-                }).length,
-                atencao: servidoresRegiao.filter(function (s) {
-                    return normalizarEstado(s.estadoRede || s.estado) === "ATENCAO";
-                }).length
-            };
-        });
-
-        const ordenadas = resumo.slice().sort(function (a, b) {
-            if (b.criticos !== a.criticos) {
-                return b.criticos - a.criticos;
-            }
-
-            if (b.atencao !== a.atencao) {
-                return b.atencao - a.atencao;
-            }
-
-            return String(a.regiao || "").localeCompare(String(b.regiao || ""));
-        });
-
-        container.innerHTML = ordenadas.map(function (item) {
-            const active =
-                normalizarTextoRegiao(item.regiao) ===
-                    normalizarTextoRegiao(regiaoSelecionada)
-                    ? "active"
-                    : "";
-
-            const regiaoSegura = escaparAtributoHtml(item.regiao);
-
-            return `
-            <button type="button"
-                class="regiao-kpi-item ${active}"
-                data-regiao="${regiaoSegura}">
-
-                <span class="regiao-kpi-nome">
-                    ${regiaoSegura}
-                </span>
-
-                <span class="regiao-kpi-contagem">
-                    <span class="kpi-dot critico"></span>${item.criticos}
-                </span>
-
-                <span class="regiao-kpi-contagem">
-                    <span class="kpi-dot atencao"></span>${item.atencao}
-                </span>
-            </button>
-        `;
-        }).join("");
-
-        container.querySelectorAll(".regiao-kpi-item").forEach(function (botao) {
-            botao.addEventListener("click", function () {
-                const regiao = botao.getAttribute("data-regiao");
-                const select = document.getElementById("regiaoSelect");
-
-                if (!select || normalizarTextoRegiao(select.value) === normalizarTextoRegiao(regiao)) {
-                    return;
-                }
-
-                select.value = regiao;
-                select.dispatchEvent(new Event("change", { bubbles: true }));
-            });
-        });
+    const regiaoAtiva = String(regiaoSelecionada || "").trim();
+    if (!regiaoAtiva) {
+        container.innerHTML = "";
+        return;
     }
 
+    const alvo = normalizarTextoRegiao(regiaoAtiva);
+    const listaRegistros = Array.isArray(registrosPeriodo) ? registrosPeriodo : [];
+
+    const itensRegiao = listaRegistros.filter(function (r) {
+        return normalizarTextoRegiao(extrairRegiaoItem(r)) === alvo;
+    });
+
+    const servidoresRegiao = agregarServidores(itensRegiao, limitesPorServidor);
+
+    const criticos = servidoresRegiao.filter(function (s) {
+        return normalizarEstado(s.estadoRede || s.estado) === "CRITICO";
+    }).length;
+
+    const atencao = servidoresRegiao.filter(function (s) {
+        return normalizarEstado(s.estadoRede || s.estado) === "ATENCAO";
+    }).length;
+
+    const regiaoSegura = escaparAtributoHtml(regiaoAtiva);
+
+    container.innerHTML = `
+        <button type="button"
+            class="regiao-kpi-item active"
+            data-regiao="${regiaoSegura}">
+
+            <span class="regiao-kpi-nome">
+                ${regiaoSegura}
+            </span>
+
+            <span class="regiao-kpi-contagem">
+                <span class="kpi-dot critico"></span>${criticos}
+            </span>
+
+            <span class="regiao-kpi-contagem">
+                <span class="kpi-dot atencao"></span>${atencao}
+            </span>
+        </button>
+    `;
+}
     function calcularImpactoServidor(item) {
         return Number(item.latenciaTipicaMs || 0) +
             Number(item.jitterTipicoMs || 0) +
@@ -1953,6 +1939,7 @@
                 `${Number((kpis && kpis.variacaoAtrasosMs) || 0).toFixed(2)} ms`;
         }
     }
+
     // =========================================================
     // TABELA DE RANKING
     // =========================================================
@@ -2076,7 +2063,7 @@
         });
 
         const limitesPorServidor = await buscarLimitesNoBanco(regiaoSelecionada);
-
+        
         const historico = consolidarHistoricoRegional(filtrados);
 
         const limitesGrafico = obterLimitesAtuaisParaGrafico(
@@ -2177,10 +2164,10 @@
             }, 0) / qtd
             : 0;
 
-        const mediaAtraso = qtd > 0
-            ? filtrados.reduce(function (acc, r) {
-                return acc + Number(r.net_latency_ms || 0);
-            }, 0) / qtd
+        const variacaoAtrasosMs = qtd > 0
+            ? (calcularMediana(filtrados.map(function (r) {
+                return r.net_jitter_ms;
+            })) ?? 0)
             : 0;
 
         const totaisPacotes = extrairTotaisPacotes(filtrados);
@@ -2239,13 +2226,12 @@
         atualizarCardPrioridade({
             cardPrioridade: cardPrioridade,
             taxaPacotesPerdidosPct: mediaPerda,
-            variacaoAtrasosMs: mediaAtraso,
+            variacaoAtrasosMs: variacaoAtrasosMs,
             totalPacotes: totaisPacotes.totalPacotes,
             pacotesPerdidos: totaisPacotes.pacotesPerdidos
         }, rankingDados);
 
         atualizarTabelaRanking(rankingDados);
-
     }
 
     // =========================================================
@@ -2306,6 +2292,30 @@
             );
         }
     }
+
+    async function atualizarDadosOuroAutomatico() {
+        if (document.hidden || atualizandoDadosOuro) return;
+
+        atualizandoDadosOuro = true;
+        try {
+            await carregarDadosOuro("/analytics/dados-s3");
+        } finally {
+            atualizandoDadosOuro = false;
+        }
+    }
+
+    function iniciarIntervaloAtualizacaoOuro(ms = 30000) {
+        if (intervaloAtualizacaoOuro) {
+            clearInterval(intervaloAtualizacaoOuro);
+            intervaloAtualizacaoOuro = null;
+        }
+
+        intervaloAtualizacaoOuro = setInterval(
+            atualizarDadosOuroAutomatico,
+            ms
+        );
+    }
+
     // buscando limites configurados no banco
 
     async function buscarLimitesNoBanco(regiao = "") {
@@ -2414,7 +2424,8 @@
 
         iniciarGraficos();
 
-        carregarDadosOuro("/analytics/dados-s3");
+        atualizarDadosOuroAutomatico();
+        iniciarIntervaloAtualizacaoOuro(30000);
 
         preencherUsuario();
     });
