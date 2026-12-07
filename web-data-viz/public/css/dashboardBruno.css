@@ -3,9 +3,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap');
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  text-decoration: none;
+  list-style-type: none;
 }
 
 html, body {
@@ -30,6 +32,11 @@ html, body {
   position: fixed;
   border-right: 1px solid #263248;
   background-color: #0f172a;
+  
+}
+
+.sidebar_bot_leave{
+    color: #fff;
 }
 
 .sidebar_logo img {
