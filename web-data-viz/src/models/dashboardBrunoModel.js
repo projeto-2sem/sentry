@@ -7,6 +7,7 @@ function buscarAlertas() {
             a.servidorId,
             a.componente,
             a.tipo_alerta,
+            a.prioridade,
             a.created_at,
             s.apelido,
             s.hostname,
