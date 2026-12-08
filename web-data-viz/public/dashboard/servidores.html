@@ -1331,11 +1331,31 @@
             const historico = servidorAlerta.historico;
             const horarios = historico.horarios || [];
             let qualClass = situacoes[i] == "CRÍTICO" ? "tipo_critico" : "tipo_atencao";
+            const serieAlerta = historico[componentes[i]] || [];
+            const indiceLeitura = serieAlerta.length - 1;
+            const obterValorNaLeitura = (serie) => {
+                if (Array.isArray(serie)) return serie[indiceLeitura];
+                return serie;
+            };
+            const perdaPacoteBruta = obterValorNaLeitura(historico.perdaPacote) ?? historico.perdaPacoteVal;
+            const perdaPacote = typeof perdaPacoteBruta === "string"
+                ? parseFloat(perdaPacoteBruta)
+                : perdaPacoteBruta;
 
             alertas.push({
-                titulo: `${servidorAlerta.hostname} - ${componentes[i].toUpperCase()}`,
+                idServidor: servidorAlerta.idServidor,
+                servidor: servidorAlerta.hostname,
+                componente: componentes[i],
                 gravidade: situacoes[i],
-                quando: horarios[horarios.length - 1] || "Horário não disponível"
+                quando: horarios[indiceLeitura] || "Horário não disponível",
+                snapshot: {
+                    cpu: obterValorNaLeitura(historico.cpu),
+                    ram: obterValorNaLeitura(historico.ram),
+                    disco: obterValorNaLeitura(historico.disco),
+                    perdaPacote: perdaPacote !== undefined
+                        ? perdaPacote
+                        : historico.perdaPacoteVal
+                }
             });
 
             tabela.innerHTML += `

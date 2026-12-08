@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>SENTRY | Alerta — Simulação</title>
+  <title>SENTRY | Detalhes do alerta</title>
 
   <link rel="icon" href="../assets/imgs/logo_oficial.png">
   <link rel="stylesheet" href="../css/dashboards.css">
@@ -125,6 +125,17 @@
       font-size: 13px;
     }
 
+    .processes-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+    }
+
+    .processes-columns h4 {
+      margin: 0 0 8px;
+      color: #cbd5e1;
+    }
+
     .process-bar {
       height: 9px;
       margin-top: 12px;
@@ -133,6 +144,11 @@
     @media (max-width: 900px) {
       .kpi-cards-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .processes-columns {
+        grid-template-columns: 1fr;
+        gap: 24px;
       }
     }
 
@@ -210,19 +226,18 @@
               <div style="display:flex; gap:12px; align-items:center;">
                 <a href="servidores.html" class="back-link"><i class="bi bi-arrow-left"></i> Voltar</a>
                 <div>
-                  <h1>SRV-SIM-01</h1>
+                  <h1 id="alert-server">—</h1>
                   <div style="display:flex; align-items:center; gap:8px;">
-                    <time style="color:#94a3b8; font-size:20x;">10/11/2026 14:32:10</time>
-                    <span class="sim-small"></span>
+                  <time id="alert-time" style="color:#94a3b8; font-size:20px;">—</time>
                   </div>
                 </div>
               </div>
 
               <div style="display:flex; gap:12px; align-items:center;">
-                <div class="severity-badge severity-critico">Crítico</div>
+                <div class="severity-badge" id="alert-severity">—</div>
               </div>
             </div>
-            <div class="sim-badge"></div>
+            <div class="sim-badge" id="alert-component">Dados registrados no momento do alerta</div>
           </div>
         </div>
       </header>
@@ -233,40 +248,38 @@
             <div class="kpi-cards-grid">
               <article class="kpi-card kpi-highlight">
                 <span>Disco</span>
-                <h2>94.5%</h2>
-                <div class="sim-small">Utilizado: 945 GB / 1000 GB</div>
+                <h2 id="alert-disk">—</h2>
+                <div class="sim-small">No momento do alerta</div>
               </article>
               <article class="kpi-card">
                 <span>Memória (RAM)</span>
-                <h2>88.2%</h2>
-                <div class="sim-small">8.8 GB / 10 GB</div>
+                <h2 id="alert-ram">—</h2>
+                <div class="sim-small">No momento do alerta</div>
               </article>
               <article class="kpi-card">
                 <span>CPU</span>
-                <h2>92.1%</h2>
-                <div class="sim-small"></div>
+                <h2 id="alert-cpu">—</h2>
+                <div class="sim-small">No momento do alerta</div>
               </article>
               <article class="kpi-card">
                 <span>Perda de Pacotes</span>
-                <h2>4.8%</h2>
-                <div class="sim-small"></div>
+                <h2 id="alert-packet-loss">—</h2>
+                <div class="sim-small">No momento do alerta</div>
               </article>
             </div>
           </div>
-
           <div class="metrics-right-panel">
             <div class="processes-panel">
-              <h3><i class="bi bi-list-ul"></i> Top Consumers
-                <span style="margin-left:auto; font-size:13px; color:#94a3b8;">Ordenar por:
-                  <select id="simSort" style="background:none; color:#fff; border:none;">
-                    <option value="cpu">CPU (%)</option>
-                    <option value="ram">RAM (MB)</option>
-                  </select>
-                </span>
-              </h3>
-
-              <div id="simProcessList">
-                <!-- items populated by script -->
+              <h3><i class="bi bi-list-ul"></i> Processos no momento do alerta</h3>
+              <div class="processes-columns">
+                <section>
+                  <h4>Maior uso de CPU</h4>
+                  <div id="alert-processes-cpu"></div>
+                </section>
+                <section>
+                  <h4>Maior uso de memória</h4>
+                  <div id="alert-processes-ram"></div>
+                </section>
               </div>
             </div>
           </div>

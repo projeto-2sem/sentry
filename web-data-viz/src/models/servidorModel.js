@@ -164,6 +164,77 @@ async function buscarS3(empresaId, vetorId) {
 
 }
 
+function normalizarTimestamp(timestamp) {
+    const correspondencia = String(timestamp || "").match(
+        /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2}):(\d{2})/
+    );
+    return correspondencia
+        ? `${correspondencia[1]} ${correspondencia[2]}:${correspondencia[3]}:${correspondencia[4]}`
+        : null;
+}
+
+async function buscarLeituraPorTimestamp(empresaId, idServidor, timestamp) {
+    const bucketName = "amzn-datalake-medalion-sentry";
+    const timestampAlvo = normalizarTimestamp(timestamp);
+    if (!timestampAlvo) {
+        throw new Error("Timestamp inválido para buscar a leitura do alerta.");
+    }
+    const timestampAlvoMs = Date.parse(`${timestampAlvo.replace(" ", "T")}Z`);
+
+    const prefixo = `ouro/${empresaId}/${idServidor}/`;
+    const arquivos = [];
+    let continuationToken;
+
+    do {
+        const resposta = await s3ClientInstance.send(new ListObjectsV2Command({
+            Bucket: bucketName,
+            Prefix: prefixo,
+            ContinuationToken: continuationToken
+        }));
+
+        arquivos.push(...(resposta.Contents || []).filter(arquivo => arquivo.Key.endsWith(".json")));
+        continuationToken = resposta.IsTruncated ? resposta.NextContinuationToken : undefined;
+    } while (continuationToken);
+
+    const candidatos = arquivos
+        .map(arquivo => {
+            const correspondencia = arquivo.Key.match(
+                /(\d{4}-\d{2}-\d{2})-(\d{2})-(\d{2})-(\d{2})\.json$/
+            );
+            if (!correspondencia) return null;
+
+            return {
+                ...arquivo,
+                timestampArquivo: `${correspondencia[1]} ${correspondencia[2]}:${correspondencia[3]}:${correspondencia[4]}`,
+                timestampArquivoMs: Date.parse(
+                    `${correspondencia[1]}T${correspondencia[2]}:${correspondencia[3]}:${correspondencia[4]}Z`
+                )
+            };
+        })
+        .filter(arquivo => arquivo && Number.isFinite(arquivo.timestampArquivoMs))
+        .sort((a, b) =>
+            Math.abs(a.timestampArquivoMs - timestampAlvoMs) -
+            Math.abs(b.timestampArquivoMs - timestampAlvoMs)
+        );
+
+    for (const arquivo of candidatos) {
+        const resposta = await s3ClientInstance.send(new GetObjectCommand({
+            Bucket: bucketName,
+            Key: arquivo.Key
+        }));
+        const conteudo = await resposta.Body.transformToString();
+        const json = JSON.parse(conteudo);
+        const registros = Array.isArray(json.registros) ? json.registros : [];
+        const leitura = registros.find(registro =>
+            normalizarTimestamp(registro.timestamp) === timestampAlvo
+        );
+
+        if (leitura) return leitura;
+    }
+
+    return null;
+}
+
 
 function listarServidoresEmpresa(idEmpresa) {
 
@@ -243,6 +314,7 @@ module.exports = {
     listarSO,
     adicionar,
     buscarS3,
+    buscarLeituraPorTimestamp,
     buscarAlertasK,
     listarServidoresEmpresa,
     listarAlertasPorComponenteEPeriodo
