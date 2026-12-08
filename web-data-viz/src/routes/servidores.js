@@ -33,6 +33,10 @@ router.get("/bucarS3/:vetorId",validarJWT,function (req, res) {
     servidorController.buscarS3(req, res);
 });
 
+router.get("/:idServidor/processos", validarJWT, function (req, res) {
+    servidorController.buscarProcessosAlerta(req, res);
+});
+
 router.get("/predicao/:idEmpresa/:idServidor", function (req, res) {
     servidorController.buscarPredicaoBucket(req, res);
 });

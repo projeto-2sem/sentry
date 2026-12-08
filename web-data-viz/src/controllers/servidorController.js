@@ -181,6 +181,26 @@ function adicionar(req, res) {
         });
 }
 
+function extrairProcessos(leitura, tipo) {
+    const ehCpu = tipo === "cpu";
+    const chavePrefixo = ehCpu ? "processo_" : "processo_ram_";
+    const regex = ehCpu
+        ? /^(.*?) \(PID: (\d+), CPU: ([\d.]+)%\)$/
+        : /^(.*?) \(PID: (\d+), RAM: ([\d.]+) GB\)$/;
+
+    return Array.from({ length: 5 }, (_, indice) => {
+        const valor = leitura[`${chavePrefixo}${indice + 1}`];
+        const correspondencia = typeof valor === "string" ? valor.match(regex) : null;
+        if (!correspondencia) return null;
+
+        return {
+            nome: correspondencia[1],
+            pid: Number(correspondencia[2]),
+            [ehCpu ? "cpuPercent" : "ramGb"]: Number(correspondencia[3])
+        };
+    }).filter(Boolean);
+}
+
 async function buscarS3(req, res) {
     const empresaId = req.user.empresaId;
     const vetorId = req.params.vetorId.split(",").map(Number);
@@ -220,6 +240,43 @@ async function buscarS3(req, res) {
     } catch (erro) {
         console.log(erro);
         res.status(500).json({ erro: "Erro ao buscar dados do S3" });
+    }
+}
+
+async function buscarProcessosAlerta(req, res) {
+    const empresaId = req.user && req.user.empresaId;
+    const idServidor = Number(req.params.idServidor);
+    const timestamp = req.query.timestamp;
+
+    if (!empresaId || !Number.isInteger(idServidor) || idServidor <= 0 || !timestamp) {
+        return res.status(400).json({
+            erro: "Empresa, servidor e timestamp do alerta são obrigatórios."
+        });
+    }
+
+    try {
+        const leitura = await servidorModel.buscarLeituraPorTimestamp(
+            empresaId,
+            idServidor,
+            timestamp
+        );
+
+        if (!leitura) {
+            return res.status(404).json({
+                erro: "Não foi encontrada uma leitura de processos para o momento do alerta."
+            });
+        }
+
+        return res.status(200).json({
+            timestamp: leitura.timestamp,
+            processosCpu: extrairProcessos(leitura, "cpu"),
+            processosRam: extrairProcessos(leitura, "ram")
+        });
+    } catch (erro) {
+        console.error("Erro ao buscar processos do momento do alerta:", erro);
+        return res.status(500).json({
+            erro: "Erro ao buscar os processos do momento do alerta."
+        });
     }
 }
 
@@ -336,6 +393,7 @@ module.exports = {
     listarSO,
     adicionar,
     buscarS3,
+    buscarProcessosAlerta,
     buscarAlertasK,
     listarServidoresEmpresa,
     buscarAlertasPorComponente,
