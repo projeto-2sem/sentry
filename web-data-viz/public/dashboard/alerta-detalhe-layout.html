@@ -317,84 +317,127 @@
   </div>
   <script src="../js/global-functions.js"></script>
   <script>
-    // Simulated processes
-    const processes = [
-      { nome: 'backup_worker', pid: 4210, cpu: 38.6, ramMB: 1536 },
-      { nome: 'java -jar app.jar', pid: 3321, cpu: 21.4, ramMB: 2048 },
-      { nome: 'postgres', pid: 516, cpu: 12.2, ramMB: 1024 },
-      { nome: 'nginx', pid: 110, cpu: 4.2, ramMB: 128 }
-    ];
-
-    const listRoot = document.getElementById('simProcessList');
-    const sortSelect = document.getElementById('simSort');
-
-    function renderProcesses(sortBy = 'cpu') {
-      listRoot.innerHTML = '';
-      const sorted = processes.slice().sort((a, b) => (b[sortBy] || 0) - (a[sortBy] || 0));
-      sorted.forEach((p, idx) => {
-        const item = document.createElement('div');
-        item.className = 'process-item';
-        item.innerHTML = `
-          <div class="process-info">
-            <div style="display:flex; gap:12px; align-items:center;">
-              <strong class="process-name">#${idx + 1} ${p.nome}</strong>
-              <small style="color:#94a3b8">PID: ${p.pid}</small>
-            </div>
-            <div style="width:40%; display:flex; justify-content:flex-end; align-items:center; gap:8px;">
-              <small style="color:#94a3b8">${sortBy === 'cpu' ? p.cpu + '%' : p.ramMB + ' MB'}</small>
-            </div>
-          </div>
-          <div class="process-bar"><span style="width:${Math.min(100, sortBy === 'cpu' ? p.cpu : (p.ramMB / 2048 * 100))}%"></span></div>
-        `;
-        listRoot.appendChild(item);
-      });
-    }
-
-    sortSelect.addEventListener('change', () => renderProcesses(sortSelect.value));
-    renderProcesses('cpu');
-  </script>
-
-  <script>
     escreverNavbar(sessionStorage.CARGO)
   </script>
 
   <script>
-      // Aplica dados do alerta selecionado (via sessionStorage) no layout de detalhe
-      (function () {
-        try {
-          const raw = sessionStorage.getItem('ALERTA_SELECIONADO');
-          if (!raw) return;
-          const alerta = JSON.parse(raw);
+    (function () {
+      const listaProcessosCpu = document.getElementById('alert-processes-cpu');
+      const listaProcessosRam = document.getElementById('alert-processes-ram');
+      const raw = sessionStorage.getItem('ALERTA_SELECIONADO');
+      if (!raw) {
+        listaProcessosCpu.textContent = 'Dados do alerta não disponíveis.';
+        listaProcessosRam.textContent = 'Dados do alerta não disponíveis.';
+        return;
+      }
 
-          if (alerta.titulo) {
-            const h1 = document.querySelector('main h1') || document.querySelector('h1');
-            if (h1) h1.textContent = alerta.titulo;
-          }
+      let alerta;
+      try {
+        alerta = JSON.parse(raw);
+      } catch (erro) {
+        console.error('Não foi possível ler o alerta selecionado:', erro);
+        listaProcessosCpu.textContent = 'Não foi possível carregar os dados do alerta.';
+        listaProcessosRam.textContent = 'Não foi possível carregar os dados do alerta.';
+        return;
+      }
 
-          if (alerta.gravidade) {
-            const badge = document.querySelector('.severity-badge');
-            if (badge) {
-              const g = (alerta.gravidade || '').toUpperCase();
-              // normaliza texto exibido
-              if (g === 'CRÍTICO' || g === 'CRITICO') badge.textContent = 'Crítico';
-              else if (g === 'ATENÇÃO' || g === 'ATENCAO') badge.textContent = 'Atenção';
-              else badge.textContent = alerta.gravidade;
+      document.getElementById('alert-server').textContent =
+        alerta.servidor || alerta.titulo || 'Servidor';
+      document.getElementById('alert-time').textContent =
+        alerta.quando || 'Horário não disponível';
+      document.getElementById('alert-component').textContent =
+        `Componente em alerta: ${(alerta.componente || '—').toUpperCase()}`;
 
-              badge.classList.remove('severity-critico', 'severity-atencao', 'severity-estavel');
-              if (g === 'CRÍTICO' || g === 'CRITICO') badge.classList.add('severity-critico');
-              else if (g === 'ATENÇÃO' || g === 'ATENCAO') badge.classList.add('severity-atencao');
-              else badge.classList.add('severity-estavel');
-            }
-          }
+      const snapshot = alerta.snapshot || {};
+      document.getElementById('alert-cpu').textContent =
+        snapshot.cpu === undefined ? '—' : `${snapshot.cpu}%`;
+      document.getElementById('alert-ram').textContent =
+        snapshot.ram === undefined ? '—' : `${snapshot.ram}%`;
+      document.getElementById('alert-disk').textContent =
+        snapshot.disco === undefined ? '—' : `${snapshot.disco}%`;
+      document.getElementById('alert-packet-loss').textContent =
+        snapshot.perdaPacote === undefined ? '—' : `${snapshot.perdaPacote}%`;
 
-          if (alerta.quando) {
-            const timeEl = document.querySelector('main time') || document.querySelector('time');
-            if (timeEl) timeEl.textContent = alerta.quando;
-          }
-        } catch (e) {
-          console.warn('Erro ao aplicar alerta selecionado:', e);
+      const badge = document.getElementById('alert-severity');
+      const gravidade = (alerta.gravidade || '').toUpperCase();
+      if (gravidade === 'CRÍTICO' || gravidade === 'CRITICO') {
+        badge.textContent = 'Crítico';
+        badge.classList.add('severity-critico');
+      } else if (gravidade === 'ATENÇÃO' || gravidade === 'ATENCAO') {
+        badge.textContent = 'Atenção';
+        badge.classList.add('severity-atencao');
+      } else {
+        badge.textContent = alerta.gravidade || '—';
+        badge.classList.add('severity-estavel');
+      }
+
+      function renderProcessos(container, processos, campo, unidade) {
+        container.textContent = '';
+        if (!Array.isArray(processos) || processos.length === 0) {
+          container.textContent = 'Não há processos registrados nesta leitura.';
+          return;
         }
-      })();
+
+        processos.forEach((processo, indice) => {
+          const valor = Number(processo[campo]);
+          const item = document.createElement('div');
+          item.className = 'process-item';
+
+          const info = document.createElement('div');
+          info.className = 'process-info';
+          const nome = document.createElement('strong');
+          nome.className = 'process-name';
+          nome.textContent = `#${indice + 1} ${processo.nome}`;
+          const pid = document.createElement('small');
+          pid.textContent = `PID: ${processo.pid}`;
+          info.append(nome, pid);
+
+          const barra = document.createElement('div');
+          barra.className = 'process-bar';
+          const progresso = document.createElement('span');
+          progresso.style.width = `${Math.max(0, Math.min(100, valor))}%`;
+          barra.appendChild(progresso);
+
+          const metrica = document.createElement('small');
+          metrica.textContent = `${valor.toFixed(1)} ${unidade}`;
+          item.append(info, barra, metrica);
+          container.appendChild(item);
+        });
+      }
+
+      listaProcessosCpu.textContent = 'Carregando processos da leitura do alerta...';
+      listaProcessosRam.textContent = 'Carregando processos da leitura do alerta...';
+      if (!alerta.idServidor || !alerta.quando || alerta.quando === 'Horário não disponível') {
+        listaProcessosCpu.textContent = 'Servidor ou horário do alerta inválido.';
+        listaProcessosRam.textContent = 'Servidor ou horário do alerta inválido.';
+        return;
+      }
+
+      const headers = {};
+      if (sessionStorage.TOKEN) {
+        headers.Authorization = `Bearer ${sessionStorage.TOKEN}`;
+      }
+
+      fetch(
+        `/servidores/${encodeURIComponent(alerta.idServidor)}/processos?timestamp=${encodeURIComponent(alerta.quando)}`,
+        { headers }
+      )
+        .then(resposta => {
+          if (!resposta.ok) {
+            throw new Error(`Falha ao buscar processos (HTTP ${resposta.status}).`);
+          }
+          return resposta.json();
+        })
+        .then(dados => {
+          renderProcessos(listaProcessosCpu, dados.processosCpu, 'cpuPercent', '%');
+          renderProcessos(listaProcessosRam, dados.processosRam, 'ramGb', 'GB');
+        })
+        .catch(erro => {
+          console.error('Erro ao carregar processos do momento do alerta:', erro);
+          listaProcessosCpu.textContent = 'Não foi possível carregar os processos desta leitura.';
+          listaProcessosRam.textContent = 'Não foi possível carregar os processos desta leitura.';
+        });
+    })();
   </script>
 </body>
 
