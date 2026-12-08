@@ -269,7 +269,7 @@ function buscarAlertasPorComponente(req, res) {
         });
 }
 
-const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
+const { S3Client, GetObjectCommand, ListObjectsV2Command } = require("@aws-sdk/client-s3");
 
 const credentialsConfig = {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
@@ -293,32 +293,153 @@ async function streamParaTexto(stream) {
     return Buffer.concat(chunks).toString("utf-8");
 }
 
+
+async function obterUltimaChaveOuro(bucket, idEmpresa, idServidor) {
+    const prefixo = `ouro/${idEmpresa}/${idServidor}/`;
+    let continuationToken = undefined;
+    const objetos = [];
+
+    do {
+        const respostaLista = await s3Client.send(
+            new ListObjectsV2Command({
+                Bucket: bucket,
+                Prefix: prefixo,
+                ContinuationToken: continuationToken
+            })
+        );
+
+        for (const item of respostaLista.Contents || []) {
+            if (item.Key && item.Key.endsWith(".json")) {
+                objetos.push(item);
+            }
+        }
+
+        continuationToken = respostaLista.IsTruncated ? respostaLista.NextContinuationToken : undefined;
+    } while (continuationToken);
+
+    if (objetos.length === 0) {
+        return null;
+    }
+
+    objetos.sort((a, b) => {
+        const diffTempo = new Date(b.LastModified || 0) - new Date(a.LastModified || 0);
+        if (diffTempo !== 0) return diffTempo;
+        return String(b.Key).localeCompare(String(a.Key));
+    });
+
+    return objetos[0].Key;
+}
+
 async function buscarPredicaoBucket(req, res) {
     try {
         const { idEmpresa, idServidor } = req.params;
-        const key = `ouro/${idEmpresa}/${idServidor}/dados.json`;
 
-        const comando = new GetObjectCommand({
-            Bucket: process.env.BUCKET_NAME,
-            Key: key
-        });
+        if (!idEmpresa || !idServidor) {
+            return res.status(400).json({
+                mensagem: "Os parâmetros idEmpresa e idServidor são obrigatórios."
+            });
+        }
 
-        const respostaS3 = await s3Client.send(comando);
+        if (!process.env.BUCKET_NAME) {
+            return res.status(500).json({
+                mensagem: "Variável de ambiente BUCKET_NAME não configurada."
+            });
+        }
+
+        let apelidoServidor = null;
+        let hostnameBanco = null;
+        const limitesCriticos = { cpu: 80, ram: 80, disco: 80 };
+
+        try {
+            const servidoresEmpresa = await servidorModel.listarServidoresEmpresa(idEmpresa);
+            const servidorEncontrado = Array.isArray(servidoresEmpresa)
+                ? servidoresEmpresa.find(s => String(s.idServidor) === String(idServidor))
+                : null;
+
+            if (servidorEncontrado) {
+                apelidoServidor = servidorEncontrado.apelido || null;
+                hostnameBanco = servidorEncontrado.hostname || null;
+            }
+
+            if (typeof servidorModel.listarMedicoesServidor === "function") {
+                const medicoes = await servidorModel.listarMedicoesServidor(idServidor);
+                (medicoes || []).forEach((m) => {
+                    const tipo = String(m.tipoMetrica || m.apelido || "").toLowerCase();
+                    const crit = Number(m.limiteCritico);
+                    if (!Number.isNaN(crit) && crit > 0) {
+                        if (tipo.includes("cpu")) limitesCriticos.cpu = crit;
+                        else if (tipo.includes("ram") || tipo.includes("memory")) limitesCriticos.ram = crit;
+                        else if (tipo.includes("disk") || tipo.includes("disco")) limitesCriticos.disco = crit;
+                    }
+                });
+            }
+        } catch (errBanco) {
+            console.warn("Aviso ao consultar metadados do servidor no banco:", errBanco.message);
+        }
+
+        const key = await obterUltimaChaveOuro(process.env.BUCKET_NAME, idEmpresa, idServidor);
+
+        if (!key) {
+            return res.status(404).json({
+                mensagem: `Nenhum arquivo .json encontrado em ouro/${idEmpresa}/${idServidor}/.`
+            });
+        }
+
+        const respostaS3 = await s3Client.send(
+            new GetObjectCommand({
+                Bucket: process.env.BUCKET_NAME,
+                Key: key
+            })
+        );
+
         const conteudoTexto = await streamParaTexto(respostaS3.Body);
         const dadosJson = JSON.parse(conteudoTexto);
 
-        const basePredicao = dadosJson.dashboard_predicao || dadosJson;
-        const payload = basePredicao[idServidor] || basePredicao;
+        const predicaoBruta = dadosJson.dashboard_predicao || dadosJson;
+        const predicaoServidor =
+            predicaoBruta && typeof predicaoBruta === "object" && predicaoBruta[idServidor]
+                ? predicaoBruta[idServidor]
+                : predicaoBruta;
 
-        return res.status(200).json(payload);
+        const registros = Array.isArray(dadosJson.registros) ? dadosJson.registros : [];
+        const ultimoRegistro = registros.length > 0 ? registros[registros.length - 1] : null;
+
+        const apelidoFinal =
+            apelidoServidor ||
+            dadosJson.apelido ||
+            (ultimoRegistro && ultimoRegistro.apelido) ||
+            hostnameBanco ||
+            (ultimoRegistro && ultimoRegistro.hostname) ||
+            null;
+
+        return res.status(200).json({
+            arquivoKey: key,
+            apelido: apelidoFinal,
+            hostname: hostnameBanco || dadosJson.hostname || (ultimoRegistro && ultimoRegistro.hostname) || null,
+            limitesCriticos,
+            registros,
+            dashboard_predicao: predicaoServidor,
+            cpu: predicaoServidor && predicaoServidor.cpu ? predicaoServidor.cpu : undefined,
+            ram: predicaoServidor && predicaoServidor.ram ? predicaoServidor.ram : undefined,
+            disco: predicaoServidor && predicaoServidor.disco ? predicaoServidor.disco : undefined
+        });
     } catch (erro) {
         console.error("Erro ao buscar predição no bucket:", erro);
+
+        if (erro.name === "NoSuchKey" || erro.$metadata?.httpStatusCode === 404) {
+            return res.status(404).json({
+                mensagem: "Arquivo de predição não encontrado no bucket.",
+                detalhe: erro.message
+            });
+        }
+
         return res.status(500).json({
             mensagem: "Erro ao consultar dados no bucket",
             detalhe: erro.message
         });
     }
 }
+
 
 
 

@@ -1936,10 +1936,11 @@
                 botao.disabled = false;
             });
     });
-
-    function telaPredicao(idServidor) {
-        window.location.href = `./analisePreditiva.html?=${idServidor}`
-    }
+function telaPredicao(idServidor) {
+    const idEmpresa = sessionStorage.ID_EMPRESA || "1";
+    sessionStorage.ID_SERVIDOR_SELECIONADO = idServidor;
+    window.location.href = `./analisePreditiva.html?idEmpresa=${encodeURIComponent(idEmpresa)}&idServidor=${encodeURIComponent(idServidor)}`;
+}
 
 </script>
 
