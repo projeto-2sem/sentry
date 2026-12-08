@@ -271,6 +271,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="../js/global-functions.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
     escreverNavbar(sessionStorage.CARGO)
     var alertas = [];
@@ -1012,123 +1013,212 @@
         }
     });
 
-    function formatarAlertaParaRelatorio(alerta) {
+function escaparHtml(texto) {
+    return String(texto)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
 
-        var tipo = "ALERTA";
-        var componente = "RECURSO";
+function formatarAlertaParaRelatorio(alerta) {
+    var tipo = "ALERTA";
+    var componente = "RECURSO";
 
-        if (alerta.tipo_alerta != null && alerta.tipo_alerta != "") {
-            tipo = alerta.tipo_alerta.toUpperCase();
-        }
-
-        if (alerta.componente != null && alerta.componente != "") {
-            componente = alerta.componente;
-        }
-
-        var servidor = buscarNomeServidor(alerta);
-
-        var valorTexto = "";
-        var macTexto = "";
-
-        if (alerta.valor != null) {
-            valorTexto = " em " + alerta.valor + "%";
-        }
-
-        if (alerta.mac != null && alerta.mac != "") {
-            macTexto = " (MAC: " + alerta.mac + ")";
-        }
-
-        return "[" + tipo + "] " + componente + valorTexto +
-            " no servidor " + servidor + macTexto;
+    if (alerta.tipo_alerta != null && alerta.tipo_alerta != "") {
+        tipo = alerta.tipo_alerta.toUpperCase();
     }
 
-    document.getElementById("botaoRelatorio").addEventListener("click", function () {
+    if (alerta.componente != null && alerta.componente != "") {
+        componente = alerta.componente;
+    }
 
-        var botao = document.getElementById("botaoRelatorio");
+    var servidor = buscarNomeServidor(alerta);
 
-        var listaFiltrada = filtrarAlertas();
+    var valorTexto = "";
+    var macTexto = "";
 
-        var alertasFormatados = [];
+    if (alerta.valor != null) {
+        valorTexto = " em " + alerta.valor + "%";
+    }
 
-        for (var i = 0; i < listaFiltrada.length; i++) {
+    if (alerta.mac != null && alerta.mac != "") {
+        macTexto = " (MAC: " + alerta.mac + ")";
+    }
 
-            var alertaFormatado = formatarAlertaParaRelatorio(listaFiltrada[i]);
+    return "[" + tipo + "] " + componente + valorTexto +
+        " no servidor " + servidor + macTexto;
+}
 
-            alertasFormatados.push(alertaFormatado);
+function montarHtmlRelatorio(dados) {
+    var linhasAlertasHtml = "";
+
+    if (dados.alertas.length === 0) {
+        linhasAlertasHtml = `
+            <tr>
+                <td>Nenhum alerta encontrado para o filtro selecionado.</td>
+            </tr>
+        `;
+    } else {
+        for (var i = 0; i < dados.alertas.length; i++) {
+            linhasAlertasHtml += `
+                <tr>
+                    <td>${escaparHtml(dados.alertas[i])}</td>
+                </tr>
+            `;
         }
+    }
 
-        var payload = {
+    return `
+        <div style="
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            color: #ffffff;
+            background-color: #0B1624;
+            min-height: 100%;
+            box-sizing: border-box;
+        ">
+            <div style="
+                padding-bottom: 15px;
+                margin-bottom: 24px;
+                border-bottom: 1px solid #334155;
+                text-align: center;
+            ">
+                <h1 style="color: #2F81F7; margin: 0 0 6px 0; font-size: 24px;">
+                    Relatório de Monitoramento Sentry
+                </h1>
+                <p style="color: #cbd5e1; margin: 4px 0; font-size: 13px;">
+                    Data de geração: <span>${escaparHtml(dados.dataGeracao)}</span>
+                </p>
+                <p style="font-size: 13px; color: #94a3b8; margin: 4px 0;">
+                    Período: <strong>${escaparHtml(dados.periodo)}</strong> |
+                    Ano: <strong>${escaparHtml(dados.ano)}</strong> |
+                    Servidores afetados: <strong>${dados.totalServidores}</strong> |
+                    Métrica predominante: <strong>${escaparHtml(dados.metricaPredominante)}</strong> (<span>${dados.quantidadeMetrica}</span>)
+                </p>
+            </div>
 
-            periodo: document.getElementById("selectPeriodo").value,
+            <h2 style="color: #ffffff; margin-top: 24px; margin-bottom: 10px; font-size: 18px;">
+                Resumo dos alertas
+            </h2>
 
-            ano: document.getElementById("selectAno").value || "Atual",
+            <table style="
+                width: 100%;
+                margin-bottom: 24px;
+                border-collapse: separate;
+                border-spacing: 10px 0;
+            ">
+                <tr>
+                    <td style="width: 25%; padding: 12px; border: 1px solid #334155; border-radius: 8px; background-color: #111c30; vertical-align: top;">
+                        <h2 style="font-size: 13px; margin: 0 0 8px 0; color: #94a3b8;">Total de alertas</h2>
+                        <p style="font-size: 22px; font-weight: bold; color: #ffffff; margin: 0;">${dados.totalAlertas}</p>
+                    </td>
 
-            totalServidores: Number(document.getElementById("totalServidores").innerText) || 0,
+                    <td style="width: 25%; padding: 12px; border: 1px solid #334155; border-radius: 8px; background-color: #111c30; vertical-align: top;">
+                        <h2 style="font-size: 13px; margin: 0 0 8px 0; color: #94a3b8;">Alertas críticos</h2>
+                        <p style="font-size: 22px; font-weight: bold; color: #ef4444; margin: 0;">${dados.alertasCriticos}</p>
+                    </td>
 
-            metricaPredominante: document.getElementById("metricaPredominante").innerText || "-",
+                    <td style="width: 25%; padding: 12px; border: 1px solid #334155; border-radius: 8px; background-color: #111c30; vertical-align: top;">
+                        <h2 style="font-size: 13px; margin: 0 0 8px 0; color: #94a3b8;">Alertas de atenção</h2>
+                        <p style="font-size: 22px; font-weight: bold; color: #facc15; margin: 0;">${dados.alertasAtencao}</p>
+                    </td>
 
-            quantidadeMetrica: Number(document.getElementById("quantidadeMetrica").innerText) || 0,
+                    <td style="width: 25%; padding: 12px; border: 1px solid #334155; border-radius: 8px; background-color: #111c30; vertical-align: top;">
+                        <h2 style="font-size: 13px; margin: 0 0 8px 0; color: #94a3b8;">Servidores afetados</h2>
+                        <p style="font-size: 22px; font-weight: bold; color: #ffffff; margin: 0;">${dados.totalServidores}</p>
+                    </td>
+                </tr>
+            </table>
 
-            alertas: alertasFormatados
-        };
+            <h2 style="color: #ffffff; margin-top: 24px; margin-bottom: 10px; font-size: 18px;">
+                Alertas emitidos:
+            </h2>
 
-        botao.disabled = true;
+            <table style="width: 100%; margin-top: 12px; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #334155; padding: 10px; text-align: left; font-size: 13px; background-color: #0f172a; color: #ffffff;">
+                            Alertas
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${linhasAlertasHtml.replace(/<td>/g, '<td style="border: 1px solid #334155; padding: 10px; text-align: left; font-size: 13px; color: #e2e8f0; background-color: #111c30;">')}
+                </tbody>
+            </table>
 
-        mostrarStatus("Gerando relatório PDF...", false);
+            <div style="margin-top: 32px; font-size: 12px; color: #94a3b8;">
+                <p style="margin: 4px 0;">[BETA] Não nos responsabilizamos por possíveis falhas no relatório</p>
+            </div>
+        </div>
+    `;
+}
 
-        fetch("http://localhost:8080/dashboardBruno/relatorio", {
+document.getElementById("botaoRelatorio").addEventListener("click", function () {
+    var botao = document.getElementById("botaoRelatorio");
+    var listaFiltrada = filtrarAlertas();
 
-            method: "POST",
+    var alertasFormatados = [];
+    var totalCriticos = 0;
+    var totalAtencao = 0;
 
-            headers: {
-                "Content-Type": "application/json"
-            },
+    for (var i = 0; i < listaFiltrada.length; i++) {
+        alertasFormatados.push(formatarAlertaParaRelatorio(listaFiltrada[i]));
 
-            body: JSON.stringify(payload)
+        var tipo = (listaFiltrada[i].tipo_alerta || "").toUpperCase();
+        if (tipo === "CRITICO" || tipo === "CRÍTICO") {
+            totalCriticos++;
+        } else if (tipo === "ATENCAO" || tipo === "ATENÇÃO" || tipo === "ALERTA") {
+            totalAtencao++;
+        }
+    }
+
+    var selectPeriodo = document.getElementById("selectPeriodo");
+    var periodoTexto = selectPeriodo.options[selectPeriodo.selectedIndex].text;
+
+    var dadosRelatorio = {
+        dataGeracao: new Date().toLocaleString("pt-BR"),
+        periodo: periodoTexto,
+        ano: document.getElementById("selectAno").value || "Atual",
+        totalServidores: Number(document.getElementById("totalServidores").innerText) || 0,
+        metricaPredominante: document.getElementById("metricaPredominante").innerText || "-",
+        quantidadeMetrica: Number(document.getElementById("quantidadeMetrica").innerText) || 0,
+        totalAlertas: listaFiltrada.length,
+        alertasCriticos: totalCriticos,
+        alertasAtencao: totalAtencao,
+        alertas: alertasFormatados
+    };
+
+    botao.disabled = true;
+    mostrarStatus("Gerando relatório PDF...", false);
+
+    var containerTemp = document.createElement("div");
+    containerTemp.innerHTML = montarHtmlRelatorio(dadosRelatorio);
+
+    var opcoesPdf = {
+        margin: 0,
+        filename: "relatorio-sentry.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, backgroundColor: "#0B1624" },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+    };
+
+    html2pdf()
+        .set(opcoesPdf)
+        .from(containerTemp)
+        .save()
+        .then(function () {
+            mostrarStatus("Relatório PDF gerado", false);
+            botao.disabled = false;
         })
-
-            .then(function (resposta) {
-
-                if (resposta.ok == false) {
-                    throw new Error("Erro ao gerar relatório PDF");
-                }
-
-                return resposta.blob();
-            })
-
-            .then(function (blob) {
-
-                var urlBlob = window.URL.createObjectURL(blob);
-
-                var linkDownload = document.createElement("a");
-
-                linkDownload.href = urlBlob;
-                linkDownload.download = "relatorio-sentry.pdf";
-
-                document.body.appendChild(linkDownload);
-
-                linkDownload.click();
-
-                document.body.removeChild(linkDownload);
-
-                setTimeout(function () {
-                    window.URL.revokeObjectURL(urlBlob);
-                }, 1000);
-
-                mostrarStatus("Relatório PDF gerado", false);
-
-                botao.disabled = false;
-            })
-
-            .catch(function (erro) {
-
-                console.log(erro);
-
-                mostrarStatus("Erro ao gerar relatório PDF", true);
-
-                botao.disabled = false;
-            });
-    });
+        .catch(function (erro) {
+            console.error(erro);
+            mostrarStatus("Erro ao gerar relatório PDF", true);
+            botao.disabled = false;
+        });
+});
 
     buscarAlertas();
 

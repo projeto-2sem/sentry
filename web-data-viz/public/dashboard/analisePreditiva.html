@@ -240,6 +240,11 @@
 <script>
     const usarMock = false;
     const INTERVALO_CICLO_MINUTOS = 15;
+    const LIMITE_CRITICO_PADRAO = 80;
+    const INTERVALO_ATUALIZACAO_MS = 5 * 60 * 1000; // 5 minutos
+
+    let idIntervaloAtualizacao = null;
+    let buscandoAtualizacao = false;
 
     if (typeof escreverNavbar === "function") {
         escreverNavbar(sessionStorage.CARGO);
@@ -287,28 +292,32 @@
     const pluginAncora = {
         id: "pluginAncora",
         afterDatasetsDraw(grafico, _args, opcoesPlugin) {
-            if (!opcoesPlugin || opcoesPlugin.valor === undefined || opcoesPlugin.valor === null) return;
+            const valorAncora = (opcoesPlugin && opcoesPlugin.valor !== undefined && opcoesPlugin.valor !== null)
+                ? opcoesPlugin.valor
+                : LIMITE_CRITICO_PADRAO;
             const { ctx, chartArea, scales } = grafico;
             if (!chartArea || !scales?.y) return;
 
-            const posY = scales.y.getPixelForValue(opcoesPlugin.valor);
+            const posY = scales.y.getPixelForValue(valorAncora);
             if (posY < chartArea.top || posY > chartArea.bottom) return;
+
+            const rotuloAncora = (opcoesPlugin && opcoesPlugin.rotulo) || `Limite Crítico (${valorAncora}%)`;
 
             ctx.save();
             ctx.beginPath();
-            ctx.setLineDash(opcoesPlugin.tracejado || [6, 5]);
-            ctx.lineWidth = opcoesPlugin.espessura || 1.5;
-            ctx.strokeStyle = opcoesPlugin.cor || "#ef4444";
+            ctx.setLineDash((opcoesPlugin && opcoesPlugin.tracejado) || [6, 5]);
+            ctx.lineWidth = (opcoesPlugin && opcoesPlugin.espessura) || 1.5;
+            ctx.strokeStyle = (opcoesPlugin && opcoesPlugin.cor) || "#ef4444";
             ctx.moveTo(chartArea.left, posY);
             ctx.lineTo(chartArea.right, posY);
             ctx.stroke();
 
-            if (opcoesPlugin.rotulo) {
+            if (rotuloAncora) {
                 ctx.font = "600 11px 'Geist Mono', monospace";
-                ctx.fillStyle = opcoesPlugin.cor || "#ef4444";
+                ctx.fillStyle = (opcoesPlugin && opcoesPlugin.cor) || "#ef4444";
                 ctx.textAlign = "right";
                 ctx.textBaseline = "bottom";
-                ctx.fillText(opcoesPlugin.rotulo, chartArea.right - 4, posY - 3);
+                ctx.fillText(rotuloAncora, chartArea.right - 4, posY - 3);
             }
             ctx.restore();
         }
@@ -317,8 +326,8 @@
     const dadosComp = {
         cpu: {
             unidadeEixoY: "% (CPU)",
-            limiteAncora: 80,
-            rotuloAncora: "Limite Crítico (80%)",
+            limiteAncora: LIMITE_CRITICO_PADRAO,
+            rotuloAncora: `Limite Crítico (${LIMITE_CRITICO_PADRAO}%)`,
             limiarRisco: 75,
             rotuloRisco: "Alerta Crítico (75%)",
             contextoRegressao: "11 pontos (15 em 15 min) • 5 anteriores, Atual no centro e 5 futuros",
@@ -346,8 +355,8 @@
         },
         ram: {
             unidadeEixoY: "% (RAM)",
-            limiteAncora: 80,
-            rotuloAncora: "Limite Crítico (80%)",
+            limiteAncora: LIMITE_CRITICO_PADRAO,
+            rotuloAncora: `Limite Crítico (${LIMITE_CRITICO_PADRAO}%)`,
             limiarRisco: 75,
             rotuloRisco: "Alerta Crítico (75%)",
             contextoRegressao: "11 pontos (15 em 15 min) • 5 anteriores, Atual no centro e 5 futuros",
@@ -375,8 +384,8 @@
         },
         disco: {
             unidadeEixoY: "% (Disco)",
-            limiteAncora: 80,
-            rotuloAncora: "Limite Crítico (80%)",
+            limiteAncora: LIMITE_CRITICO_PADRAO,
+            rotuloAncora: `Limite Crítico (${LIMITE_CRITICO_PADRAO}%)`,
             limiarRisco: 75,
             rotuloRisco: "Alerta Crítico (75%)",
             contextoRegressao: "11 pontos (15 em 15 min) • 5 anteriores, Atual no centro e 5 futuros",
@@ -570,9 +579,8 @@
 
     const PASSOS_ANTES = 6;
     const PASSOS_DEPOIS = 4;
-    const TOTAL_PONTOS_JANELA = PASSOS_ANTES + 1 + PASSOS_DEPOIS; 
-    const IDX_ATUAL = PASSOS_ANTES; 
-  
+    const TOTAL_PONTOS_JANELA = PASSOS_ANTES + 1 + PASSOS_DEPOIS;
+    const IDX_ATUAL = PASSOS_ANTES;
 
     function montarLabelsDinamicos11(labelsJson, registros) {
         const formatarHHMM = (dataObj) => {
@@ -581,7 +589,6 @@
             return `${hh}:${mm}`;
         };
 
-      
         let dtBase = null;
         if (Array.isArray(registros) && registros.length > 0) {
             for (let i = registros.length - 1; i >= 0; i--) {
@@ -603,7 +610,6 @@
             }
         }
 
-     
         if (!dtBase && Array.isArray(labelsJson) && labelsJson.length > 0) {
             const idxRefJson = Math.min(IDX_ATUAL, labelsJson.length - 1);
             const candidatoAtual = labelsJson[idxRefJson] || labelsJson[labelsJson.length - 1];
@@ -614,14 +620,12 @@
             }
         }
 
-      
         if (!dtBase) {
             dtBase = new Date();
             const minsArredondados = Math.floor(dtBase.getMinutes() / INTERVALO_CICLO_MINUTOS) * INTERVALO_CICLO_MINUTOS;
             dtBase.setMinutes(minsArredondados, 0, 0);
         }
 
-    
         const labelsCompletos = [];
         for (let offset = -PASSOS_ANTES; offset <= PASSOS_DEPOIS; offset++) {
             const dtPonto = new Date(dtBase.getTime() + offset * INTERVALO_CICLO_MINUTOS * 60 * 1000);
@@ -632,26 +636,22 @@
         return labelsCompletos;
     }
 
-function normalizarSerie11(arr, isReal = false) {
+    function normalizarSerie11(arr, isReal = false) {
         const lista = Array.isArray(arr) ? arr : [];
 
         if (isReal) {
-          
             const validos = lista
                 .filter((v) => v !== null && v !== undefined && !Number.isNaN(Number(v)))
                 .map(Number);
 
-       
-            const qtdHistorico = IDX_ATUAL + 1; 
+            const qtdHistorico = IDX_ATUAL + 1;
             const hist7 = validos.slice(-qtdHistorico);
 
             const padEsq = Array(Math.max(0, qtdHistorico - hist7.length)).fill(null);
-
             const padDir = Array(PASSOS_DEPOIS).fill(null);
 
             return [...padEsq, ...hist7, ...padDir];
         }
-
 
         const validosProj = lista.map((v) =>
             v !== null && v !== undefined && !Number.isNaN(Number(v)) ? Number(v) : null
@@ -668,7 +668,7 @@ function normalizarSerie11(arr, isReal = false) {
     function aplicarDadosJson(base, itemApi, limiteCriticoApi, registros) {
         if (!itemApi || typeof itemApi !== "object") return base;
 
-        const limiteCrit = Number(limiteCriticoApi || base.limiteAncora || 80);
+        const limiteCrit = Number(limiteCriticoApi ?? base.limiteAncora ?? LIMITE_CRITICO_PADRAO);
         const labelsFinais = montarLabelsDinamicos11(itemApi.labels, registros);
         const realFinais = normalizarSerie11(itemApi.real, true);
         const tendenciaFinais = normalizarSerie11(itemApi.tendencia, false);
@@ -741,7 +741,6 @@ function normalizarSerie11(arr, isReal = false) {
         const item = dadosComp[tipo];
         if (!item) return;
 
-        // Garante cálculo e cores padronizadas mesmo em modo mock/offline
         const valoresReais = (item.real || [])
             .filter((v) => v !== null && v !== undefined && !Number.isNaN(Number(v)))
             .map(Number);
@@ -751,7 +750,7 @@ function normalizarSerie11(arr, isReal = false) {
         const taxaAtual = Number.isFinite(item.taxaAtualNum)
             ? item.taxaAtualNum
             : extrairInclinacaoEquacao(item.equacao, calcularInclinacaoPorCiclo(valoresReais));
-        const limiteCrit = Number(item.limiteAncora || 80);
+        const limiteCrit = Number(item.limiteAncora ?? LIMITE_CRITICO_PADRAO);
 
         const rupturaCalc = calcularRupturaEstimada(usoAtual, taxaAtual, limiteCrit);
         const coresPadrao = resolverCoresPadronizadas(usoAtual, taxaAtual, limiteCrit, rupturaCalc.cor);
@@ -809,8 +808,9 @@ function normalizarSerie11(arr, isReal = false) {
         const tendencia11 = (item.tendencia || []).slice(-11);
         const risco11 = (item.risco || []).slice(-11);
 
-        const idxAtual = Math.floor(labels11.length / 2); 
         const raiosReal = labels11.map((_, idx) => (idx === IDX_ATUAL ? 6 : 3));
+        const valorLimiteRegressao = Number(item.limiteAncora ?? LIMITE_CRITICO_PADRAO);
+        const rotuloLimiteRegressao = item.rotuloAncora || `Limite Crítico (${valorLimiteRegressao}%)`;
 
         const ctxReg = document.getElementById("graficoRegressao").getContext("2d");
         if (grafRegressao) grafRegressao.destroy();
@@ -849,8 +849,8 @@ function normalizarSerie11(arr, isReal = false) {
                 plugins: {
                     legend: { labels: { color: "#fff", font: { size: 11 } } },
                     pluginAncora: {
-                        valor: item.limiteAncora,
-                        rotulo: item.rotuloAncora,
+                        valor: valorLimiteRegressao,
+                        rotulo: rotuloLimiteRegressao,
                         cor: "#ef4444",
                         tracejado: [5, 4],
                         espessura: 1.5
@@ -968,21 +968,19 @@ function normalizarSerie11(arr, isReal = false) {
         });
     }
 
-    async function inicializarDashboard() {
-        if (usarMock) {
-            mudarComponente(compAtual);
-            return;
-        }
+    async function buscarDadosBucket() {
+        if (usarMock || buscandoAtualizacao) return;
+        buscandoAtualizacao = true;
 
         try {
-        const params = new URLSearchParams(window.location.search);
-        const idEmpresa = params.get("idEmpresa") || sessionStorage.ID_EMPRESA || "1";
-        const idServidor =
-            params.get("idServidor") ||
-            sessionStorage.ID_SERVIDOR_SELECIONADO ||
-            "1";
+            const params = new URLSearchParams(window.location.search);
+            const idEmpresa = params.get("idEmpresa") || sessionStorage.ID_EMPRESA || "1";
+            const idServidor =
+                params.get("idServidor") ||
+                sessionStorage.ID_SERVIDOR_SELECIONADO ||
+                "1";
 
-        const resposta = await fetch(`/servidores/predicao/${encodeURIComponent(idEmpresa)}/${encodeURIComponent(idServidor)}`);
+            const resposta = await fetch(`/servidores/predicao/${encodeURIComponent(idEmpresa)}/${encodeURIComponent(idServidor)}`);
             if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
 
             const dadosRes = await resposta.json();
@@ -1012,9 +1010,32 @@ function normalizarSerie11(arr, isReal = false) {
         } catch (erro) {
             console.warn("API indisponível, usando dados mockados:", erro);
         } finally {
+            buscandoAtualizacao = false;
             mudarComponente(compAtual);
         }
     }
 
+    function iniciarAtualizacaoPeriodica() {
+        if (idIntervaloAtualizacao !== null) {
+            clearInterval(idIntervaloAtualizacao);
+        }
+        idIntervaloAtualizacao = setInterval(buscarDadosBucket, INTERVALO_ATUALIZACAO_MS);
+    }
+
+    async function inicializarDashboard() {
+        if (usarMock) {
+            mudarComponente(compAtual);
+            return;
+        }
+
+        await buscarDadosBucket();
+        iniciarAtualizacaoPeriodica();
+    }
+
     window.addEventListener("DOMContentLoaded", inicializarDashboard);
+    window.addEventListener("beforeunload", () => {
+        if (idIntervaloAtualizacao !== null) {
+            clearInterval(idIntervaloAtualizacao);
+        }
+    });
 </script>

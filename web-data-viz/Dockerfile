@@ -1,16 +1,12 @@
-FROM node:22-bookworm-slim
+FROM node:20-alpine
 
 WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci
+RUN npm install
 
 COPY . .
-
-ENV APP_PORT=3333
-ENV APP_HOST=0.0.0.0
-ENV AMBIENTE_PROCESSO=producao
 
 EXPOSE 3333
 
