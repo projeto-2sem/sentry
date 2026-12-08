@@ -2504,3 +2504,133 @@ select {
             border-color: var(--third-color);
             background-color: var(--hover);
         }
+        main.ajuda-main-simples {
+    margin-left: 15.5rem;
+    width: calc(100% - 15.5rem);
+    min-height: 100vh;
+    padding: 2rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    background-image: none;
+}
+
+.ajuda-centro-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 3rem;
+}
+
+.ajuda-card-simples {
+    width: 100%;
+    max-width: 680px;
+    background-color: var(--second-color);
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.ajuda-card-simples h2 {
+    font-family: "Geist Mono", monospace;
+    font-size: 1.55rem;
+    color: #ffffff;
+    line-height: 1.35;
+}
+
+.ajuda-card-simples p {
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.95rem;
+    color: #94a3b8;
+    margin-bottom: 0.75rem;
+}
+
+.ajuda-form-input {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ajuda-form-input input {
+    flex: 1;
+    width: auto;
+    height: 48px;
+    padding: 0 16px;
+    background-color: #cbd5e1;
+    color: #0b1120;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ajuda-form-input input::placeholder {
+    color: #475569;
+}
+
+.ajuda-form-input input:focus {
+    border-color: var(--third-color);
+    box-shadow: 0 0 0 3px rgba(47, 129, 247, 0.25);
+}
+
+.ajuda-form-input button {
+    width: 52px;
+    height: 48px;
+    flex-shrink: 0;
+    background-color: var(--third-color);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.15rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.ajuda-form-input button:hover {
+    background-color: #2563eb;
+}
+
+.ajuda-resposta-box {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 1rem 1.25rem;
+    background-color: var(--first-color);
+    border: 1px solid #263248;
+    border-left: 3px solid var(--third-color);
+    border-radius: 10px;
+    text-align: left;
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.95rem;
+    color: #e2e8f0;
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    main.ajuda-main-simples {
+        margin-left: 0;
+        width: 100%;
+        padding: 1.5rem 1.25rem 5.5rem;
+    }
+
+    .ajuda-card-simples {
+        padding: 1.75rem 1.25rem;
+    }
+
+    .ajuda-card-simples h2 {
+        font-size: 1.25rem;
+    }
+}
