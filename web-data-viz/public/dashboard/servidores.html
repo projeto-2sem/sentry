@@ -145,7 +145,7 @@
                                 <button class="btn-buscar" onclick="pesquisarServidor()"><span> Buscar </span></button>
                             </div>
                             <div class="server-list" id="serverList">
-                                
+
                             </div>
                         </div>
                     </div>
@@ -335,22 +335,22 @@
             <div class="bodyCard">
                 <div class="inputComTxt">
                     <span class="txtInput">HostName <span class="txtDestaque">*</span></span>
-                    <input type="text" id="ipt_hostName_create" placeholder="Ex: SRV-APP-02">
+                    <input type="text" id="ipt_hostName_create" placeholder="Ex: SRV-APP-02" value="SRV-APP-07">
                 </div>
 
                 <div class="inputComTxt">
                     <span class="txtInput">Apelido <span class="txtDestaque">*</span></span>
-                    <input type="text" id="ipt_apelido_create" placeholder="Ex: Servidor de Homologação">
+                    <input type="text" id="ipt_apelido_create" placeholder="Ex: Servidor de Homologação" value="srv-07">
                 </div>
 
                 <div class="inputComTxt">
                     <span class="txtInput">Modelo <span class="txtDestaque">*</span></span>
-                    <input id="ipt_modelo_create" placeholder="Ex: Dell PowerEdge R750">
+                    <input id="ipt_modelo_create" placeholder="Ex: Dell PowerEdge R750" value="Dell PowerEdge R750">
                 </div>
 
                 <div class="inputComTxt">
                     <span class="txtInput">MAC Address <span class="txtDestaque">*</span></span>
-                    <input type="text" id="ipt_mac_create" placeholder="00:50:56:a3:4c:14">
+                    <input type="text" id="ipt_mac_create" placeholder="00:50:56:a3:4c:14" value="00:50:56:a3:4c:14">
                 </div>
 
                 <div class="inputComTxt">
@@ -360,7 +360,7 @@
 
                 <div class="inputComTxt">
                     <span class="txtInput">Região do Brasil <span class="txtDestaque">*</span></span>
-                    <input id="ipt_regiao" placeholder="São-Paulo">
+                    <input id="ipt_regiao" placeholder="São-Paulo" value="São-Paulo">
                 </div>
 
                 <div class="inputComTxt" style="margin-top: 10px;">
@@ -471,7 +471,7 @@
 
             <div class="card-footer">
                 <button type="button" class="btn-cancelar" onclick="fecharCard('cardCreateSection')">Cancelar</button>
-                <button type="button" class="btn-editar" onclick="adicionarServidor()">Obter Script</button>
+                <button type="button" class="btn-editar" id="adicionarServidor">Obter Script</button>
             </div>
         </div>
     </div>
@@ -513,7 +513,7 @@
 <script>
     escreverNavbar(sessionStorage.CARGO)
     idServidorAtual = 0;
-    
+
 
     function abrirCardCreateComponentes(card, idServidor) {
         idServidorAtual = idServidor;
@@ -1873,85 +1873,69 @@
         document.getElementById("cardCreateSection").style.display = "flex";
     }
 
+    document.getElementById("adicionarServidor").addEventListener("click", function () {
 
-    function adicionarServidor() {
-        var hostNameVar = document.getElementById("ipt_hostName_create").value;
-        var apelidoVar = document.getElementById("ipt_apelido_create").value;
-        var modeloVar = document.getElementById("ipt_modelo_create").value;
-        var macVar = document.getElementById("ipt_mac_create").value;
-        var sistemaOperacionalVar = document.getElementById("ipt_SO_create").value;
-        var regiaoVar = document.getElementById("ipt_regiao").value;
-        var cpuVar = document.getElementById("chk_cpu").checked;
-        var ramVar = document.getElementById("chk_ram").checked;
-        var discoVar = document.getElementById("chk_disco").checked;
-        var redeVar = document.getElementById("chk_rede").checked;
-        var atencaoCpuVar = document.getElementById("ipt_atencao_cpu").value;
-        var atencaoRamVar = document.getElementById("ipt_atencao_ram").value;
-        var atencaoDiscoVar = document.getElementById("ipt_atencao_disco").value;
-        var atencaoPacoteVar = document.getElementById("ipt_atencao_pacote").value;
-        var atencaoAtrasoVar = document.getElementById("ipt_atencao_atraso").value;
-        var atencaoLatenciaVar = document.getElementById("ipt_atencao_latencia").value;
-        var criticoCpuVar = document.getElementById("ipt_critico_cpu").value;
-        var criticoRamVar = document.getElementById("ipt_critico_ram").value;
-        var criticoDiscoVar = document.getElementById("ipt_critico_disco").value;
-        var criticoPacoteVar = document.getElementById("ipt_critico_pacote").value;
-        var criticoAtrasoVar = document.getElementById("ipt_critico_atraso").value;
-        var criticoLatenciaVar = document.getElementById("ipt_critico_latencia").value;
+        const hostname = document.getElementById("ipt_hostName_create").value;
+        const mac = document.getElementById("ipt_mac_create").value;
 
-        if (!hostNameVar || !apelidoVar || !modeloVar || !macVar || !sistemaOperacionalVar || !regiaoVar) {
-            alert("Preencha todos os campos obrigatórios!");
+        if (!hostname || !mac) {
+            alert("Preencha os campos obrigatórios (HostName e MAC Address)!");
             return;
         }
 
-        if (!cpuVar && !ramVar && !discoVar && !redeVar) {
-            alert("Selecione pelo menos uma métrica para monitorar!");
-            return;
-        }
+        var botao = document.getElementById("adicionarServidor");
 
-        fetch("/servidores/adicionar", {
-            method: "POST",
-            headers: obterHeadersAuth(),
-            body: JSON.stringify({
-                hostName: hostNameVar,
-                apelido: apelidoVar,
-                modeloId: modeloVar,
-                macAddress: macVar,
-                sistemaOperacional: sistemaOperacionalVar,
-                regiao: regiaoVar,
-                cpu: cpuVar,
-                ram: ramVar,
-                disco: discoVar,
-                rede: redeVar,
-                atencaoCpu: Number(atencaoCpuVar),
-                atencaoRam: Number(atencaoRamVar),
-                atencaoDisco: Number(atencaoDiscoVar),
-                atencaoPacote: Number(atencaoPacoteVar),
-                atencaoAtraso: Number(atencaoAtrasoVar),
-                atencaoLatencia: Number(atencaoLatenciaVar),
-                criticoCpu: Number(criticoCpuVar),
-                criticoRam: Number(criticoRamVar),
-                criticoDisco: Number(criticoDiscoVar),
-                criticoPacote: Number(criticoPacoteVar),
-                criticoAtraso: Number(criticoAtrasoVar),
-                criticoLatencia: Number(criticoLatenciaVar)
+        botao.disabled = true;
+
+        fetch("http://localhost:8080/servidores/script", {
+            method: "POST"
+        })
+
+            .then(function (resposta) {
+
+                if (resposta.ok == false) {
+                    throw new Error("Erro ao gerar script python");
+                }
+
+                return resposta.blob();
             })
-        }).then(function (resposta) {
-            if (resposta.ok) {
-                alert("Servidor adicionado com sucesso!");
-                fecharCard("cardCreateSection");
-                listar();
-            } else {
-                alert("Houve um erro ao tentar adicionar o servidor (Não autorizado).");
-            }
-        }).catch(function (erro) {
-            console.error(`Erro na requisição de cadastro: ${erro}`);
-        });
 
-        alert(`Script gerado com sucesso para ${hostname} (MAC: ${mac})!`);
-        fecharCard('cardCreateSection');
-    }
+            .then(function (blob) {
 
-    
+                var urlBlob = window.URL.createObjectURL(blob);
+
+                var linkDownload = document.createElement("a");
+
+                linkDownload.href = urlBlob;
+                linkDownload.download = "molde_server.py";
+
+                document.body.appendChild(linkDownload);
+
+                linkDownload.click();
+
+                document.body.removeChild(linkDownload);
+
+                setTimeout(function () {
+                    window.URL.revokeObjectURL(urlBlob);
+                }, 1000);
+
+                alert(`Script gerado com sucesso para ${hostname} (MAC: ${mac})!`);
+
+                botao.disabled = false;
+
+                fecharCard('cardCreateSection');
+
+            })
+
+            .catch(function (erro) {
+
+                console.log(erro);
+
+                alert("Erro ao gerar script python", true);
+
+                botao.disabled = false;
+            });
+    });
 
     function telaPredicao(idServidor) {
         window.location.href = `./analisePreditiva.html?=${idServidor}`
