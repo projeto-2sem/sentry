@@ -110,7 +110,7 @@ main.no-scroll-main {
 }
 
 .kpi-retangulo-comp {
-  background-color: var(--second-color);
+  background-color: var(--kpi-color);
   border: 1px solid #1e293b;
   border-left: 6px solid var(--third-color);
   border-radius: 10px;

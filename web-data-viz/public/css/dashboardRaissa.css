@@ -491,7 +491,7 @@ main {
 }
 
 .kpi-retangulo-comp {
-  background-color: var(--second-color);
+  background-color: #111c30;
   border: 1px solid #1e293b;
   border-left: 5px solid var(--third-color);
   border-radius: 8px;

@@ -650,9 +650,7 @@ a {
   #sidebar{
     display: none;
   }
-  .container{
-    /* border: 1px solid red; */
-  }
+
   .dashboard{
     width: 100%;
     /* border: 1px solid blue; */
