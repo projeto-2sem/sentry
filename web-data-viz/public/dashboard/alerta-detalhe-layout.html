@@ -12,7 +12,7 @@
   <style>
     /* Pequenas customizações para a página de simulação */
     .sim-badge {
-      font-size: 12px;
+      font-size: 15px;
       color: #94a3b8;
     }
 
@@ -29,7 +29,7 @@
     }
 
     .sim-small {
-      font-size: 13px;
+      font-size: 15px;
       color: #94a3b8;
     }
 
@@ -40,7 +40,7 @@
       display: flex;
       gap: 10px;
       align-items: center;
-      font-size: 17px;
+      font-size: 19px;
       font-weight: 600;
       padding: 15px 14px;
       border: 1px solid #263248;
@@ -49,7 +49,7 @@
     }
 
     .back-link i {
-      font-size: 20px;
+      font-size: 22px;
     }
 
     .back-link:hover {
@@ -59,7 +59,7 @@
     .severity-badge {
       min-width: 110px;
       padding: 12px 18px;
-      font-size: 16px;
+      font-size: 18px;
       text-align: center;
     }
 
@@ -70,6 +70,15 @@
     main {
       width: calc(100% - 250px);
       margin-left: 14.5%;
+      font-size: 18px;
+    }
+
+    #alert-server {
+      font-size: 2.25rem;
+    }
+
+    #alert-time {
+      font-size: 22px !important;
     }
 
     .metrics-content {
@@ -89,6 +98,36 @@
       margin-bottom: 0;
     }
 
+    .kpi-cards-grid .kpi-card {
+      background: linear-gradient(145deg, #294967, #203b58);
+      border-color: #3b5875;
+      box-shadow: 0 4px 14px rgba(8, 18, 32, 0.25);
+    }
+
+    .kpi-cards-grid .kpi-card span {
+      color: #d7e3f0;
+      font-size: 1rem;
+    }
+
+    .kpi-cards-grid .kpi-card h2 {
+      font-size: 1.9rem;
+    }
+
+    .kpi-cards-grid .kpi-card .sim-small {
+      font-size: 0.95rem;
+    }
+
+    .kpi-cards-grid .kpi-card-alerta {
+      background-color: #ef4444;
+      background-image: none;
+      border-color: #dc2626;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+    }
+
+    .kpi-cards-grid .kpi-card-alerta span {
+      color: #fff;
+    }
+
     .processes-panel {
       width: 100%;
       min-height: 360px;
@@ -105,12 +144,12 @@
     }
 
     .processes-panel h3 {
-      font-size: 20px;
+      font-size: 24px;
       margin-bottom: 28px;
     }
 
     .processes-panel select {
-      font-size: 15px;
+      font-size: 17px;
       padding: 6px;
     }
 
@@ -119,11 +158,11 @@
     }
 
     .process-name {
-      font-size: 16px;
+      font-size: 18px;
     }
 
     .process-item small {
-      font-size: 13px;
+      font-size: 15px;
     }
 
     .processes-columns {
@@ -135,6 +174,11 @@
     .processes-columns h4 {
       margin: 0 0 8px;
       color: #cbd5e1;
+      font-size: 19px;
+    }
+
+    .processes-columns > section > div {
+      font-size: 16px;
     }
 
     .process-bar {
@@ -248,22 +292,22 @@
         <div class="metrics-content">
           <div class="metrics-left-panel">
             <div class="kpi-cards-grid">
-              <article class="kpi-card kpi-highlight">
+              <article class="kpi-card kpi-highlight" id="card-disk">
                 <span>Disco</span>
                 <h2 id="alert-disk">—</h2>
                 <div class="sim-small">No momento do alerta</div>
               </article>
-              <article class="kpi-card">
+              <article class="kpi-card" id="card-ram">
                 <span>Memória (RAM)</span>
                 <h2 id="alert-ram">—</h2>
                 <div class="sim-small">No momento do alerta</div>
               </article>
-              <article class="kpi-card">
+              <article class="kpi-card" id="card-cpu">
                 <span>CPU</span>
                 <h2 id="alert-cpu">—</h2>
                 <div class="sim-small">No momento do alerta</div>
               </article>
-              <article class="kpi-card">
+              <article class="kpi-card" id="card-packet-loss">
                 <span>Perda de Pacotes</span>
                 <h2 id="alert-packet-loss">—</h2>
                 <div class="sim-small">No momento do alerta</div>
@@ -359,6 +403,26 @@
         snapshot.disco === undefined ? '—' : `${snapshot.disco}%`;
       document.getElementById('alert-packet-loss').textContent =
         snapshot.perdaPacote === undefined ? '—' : `${snapshot.perdaPacote}%`;
+
+      const componenteNormalizado = (alerta.componente || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[\s_-]/g, '');
+      const cardIdPorComponente = {
+        cpu: 'card-cpu',
+        ram: 'card-ram',
+        memoria: 'card-ram',
+        disco: 'card-disk',
+        pacote: 'card-packet-loss',
+        perdapacote: 'card-packet-loss',
+        perdapacotes: 'card-packet-loss',
+        perdadepacotes: 'card-packet-loss'
+      };
+      const cardId = cardIdPorComponente[componenteNormalizado];
+      if (cardId) {
+        document.getElementById(cardId).classList.add('kpi-card-alerta');
+      }
 
       const badge = document.getElementById('alert-severity');
       const gravidade = (alerta.gravidade || '').toUpperCase();
